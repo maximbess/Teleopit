@@ -8,21 +8,23 @@ from __future__ import annotations
 
 import os
 
-LADDER_CODE_VERSION = "weighted-body-targets-5s"
+LADDER_CODE_VERSION = "latched-pose-welds"
 LADDER_CODE_VERSION_NOTES = (
-    "Episodes last 5 seconds. The reset writes the climbing keyframe, then "
+    "Episodes last 5 seconds. The reset writes a pose from the bank, then "
     "moves one limb inside a 25 cm ball. The other three limbs and the head "
     "stay on the measured points. Each point has a weight in [0, 1]: limbs "
     "start firm, one limb is softened half the time, and the head is usually "
     "a soft tether. Targets and weights stay fixed until the next reset. "
-    "Welds stay inactive. The grip action is still two dimensions and does "
-    "not latch. Each second pays 1.25 minus the capped weighted distance, "
-    "plus twice the weighted drop in per-point distance. A reset and a "
-    "weight that was zero on the previous step pay no drop. Ground contact "
-    "pays nothing from either term and ends the episode. Action rate, "
-    "self-collision, joint limits, and ankle acceleration stay on. The "
-    "deadline bootstraps; touching the ground does not. Latch attachment "
-    "code remains in the climb command and is not wired."
+    "A hand the sampled pose marks as latched starts welded. A grip command "
+    "of -1 opens that weld in one second, and a weld force above 100 N opens "
+    "it immediately. Each open pose latch then costs 1 per second until the "
+    "next reset. A pose that leaves a hand free does not weld it. Each "
+    "second pays 1.25 minus the capped weighted distance, plus twice the "
+    "weighted drop in per-point distance. A reset and a weight that was zero "
+    "on the previous step pay no drop. Ground contact pays nothing from "
+    "either tracking term and ends the episode. Action rate, self-collision, "
+    "joint limits, and ankle acceleration stay on. The deadline bootstraps; "
+    "touching the ground does not."
 )
 
 

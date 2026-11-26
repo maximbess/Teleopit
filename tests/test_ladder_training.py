@@ -318,12 +318,39 @@ def test_grip_marker_is_red_when_latched_and_blue_when_open() -> None:
     assert grip_marker_rgba(True, 0.5) == pytest.approx((1.0, 0.0, 0.0, 0.55))
 
 
+def test_load_ladder_poses_reads_every_json_file(tmp_path) -> None:
+    from train_mimic.tasks.tracking.config.ladder_init import (
+        LADDER_POSE_BANK,
+        load_ladder_poses,
+    )
+
+    (tmp_path / "b.json").write_text(
+        '{"name":"b","root_pos":[0,0,1],"root_rot":[1,0,0,0],'
+        '"joint_pos":{"left_knee_joint":0.2},"latched":[true,false]}\n'
+    )
+    (tmp_path / "a.json").write_text(
+        '{"name":"a","root_pos":[0,0,1],"root_rot":[1,0,0,0],'
+        '"joint_pos":{"right_knee_joint":0.3},"latched":[false,true]}\n'
+    )
+    loaded = load_ladder_poses(tmp_path)
+    assert [pose.name for pose in loaded] == ["a", "b"]
+    assert loaded[0].latched == (False, True)
+    assert loaded[1].joint_pos["left_knee_joint"] == pytest.approx(0.2)
+    assert LADDER_POSE_BANK[0].name == ""
+    assert [pose.name for pose in LADDER_POSE_BANK[1:]] == [pose.name for pose in load_ladder_poses()]
+
+
 def test_ladder_task_moves_one_body_point() -> None:
+    from train_mimic.tasks.tracking.config.ladder_init import (
+        LADDER_INITIAL_POSE,
+        load_ladder_poses,
+    )
     from train_mimic.tasks.tracking.mdp.body_targets import (
         TARGET_ALIVE_RATE,
         TARGET_BALL_RADIUS_M,
         TARGET_GAIN_SCALE,
         BodyPointTargetCommandCfg,
+        latch_break_reward,
         target_gain_reward,
         target_position_reward,
     )
@@ -340,6 +367,7 @@ def test_ladder_task_moves_one_body_point() -> None:
     assert set(cfg.rewards) == {
         "target_pos",
         "target_gain",
+        "latch_break",
         "action_rate_l2",
         "joint_limit",
         "feet_acc",
@@ -347,8 +375,10 @@ def test_ladder_task_moves_one_body_point() -> None:
     }
     assert cfg.rewards["target_pos"].func is target_position_reward
     assert cfg.rewards["target_gain"].func is target_gain_reward
+    assert cfg.rewards["latch_break"].func is latch_break_reward
     assert cfg.rewards["target_pos"].weight == 1.0
     assert cfg.rewards["target_gain"].weight == 1.0
+    assert cfg.rewards["latch_break"].weight == 1.0
     assert TARGET_ALIVE_RATE == pytest.approx(1.25)
     assert TARGET_GAIN_SCALE == pytest.approx(2.0)
     assert cfg.rewards["action_rate_l2"].func is action_rate_l2
@@ -362,9 +392,15 @@ def test_ladder_task_moves_one_body_point() -> None:
     assert cfg.terminations["touched_ground"].func.__name__ == "ladder_touched_ground"
     assert cfg.curriculum == {}
     ladder_cmd = cfg.commands["ladder"]
-    assert ladder_cmd.latches_enabled is False
+    assert ladder_cmd.latches_enabled is True
     assert ladder_cmd.target_ball_radius == pytest.approx(TARGET_BALL_RADIUS_M)
-    assert len(ladder_cmd.pose_bank) == 1
+    loaded = load_ladder_poses()
+    assert loaded
+    assert len(ladder_cmd.pose_bank) == 1 + len(loaded)
+    assert ladder_cmd.pose_bank[0].root_pos == LADDER_INITIAL_POSE.root_pos
+    assert tuple(pose.name for pose in ladder_cmd.pose_bank[1:]) == tuple(
+        pose.name for pose in loaded
+    )
     assert ladder_cmd.point_names == (
         "left_hand",
         "right_hand",
@@ -384,7 +420,7 @@ def test_ladder_task_moves_one_body_point() -> None:
     assert load_runner_cls(LADDER_RL_TASK) is LadderOnPolicyRunner
 
     play_cfg = make_g1_ladder_rl_env_cfg(play=True)
-    assert play_cfg.commands["ladder"].latches_enabled is False
+    assert play_cfg.commands["ladder"].latches_enabled is True
     assert set(play_cfg.rewards) == set(cfg.rewards)
     assert play_cfg.episode_length_s == int(1e9)
 

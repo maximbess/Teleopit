@@ -1,0 +1,7 @@
+# MuJoCo check for a ladder pose. Used by scripts/dev/validate_ladder_poses.py.
+width: 1280
+height: 720
+hold_s: 0.5
+timestep: 0.005
+attach_distance: 0.14
+penetration_m: 0.01

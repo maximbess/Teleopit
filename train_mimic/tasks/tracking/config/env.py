@@ -731,7 +731,7 @@ def make_g1_ladder_rl_env_cfg(
             ground_contact_sensor_name=_LADDER_GROUND_CONTACT_SENSOR,
             pose_bank=LADDER_POSE_BANK,
             target_ball_radius=mdp.TARGET_BALL_RADIUS_M,
-            latches_enabled=False,
+            latches_enabled=True,
             debug_vis=True,
         ),
     }
@@ -797,6 +797,12 @@ def make_g1_ladder_rl_env_cfg(
         # Twice the weighted drop in per-point distance. A reset pays 0.
         "target_gain": RewardTermCfg(
             func=mdp.target_gain_reward,
+            weight=1.0,
+            params={"command_name": "ladder"},
+        ),
+        # One per second for each hand the sampled pose welded that is now open.
+        "latch_break": RewardTermCfg(
+            func=mdp.latch_break_reward,
             weight=1.0,
             params={"command_name": "ladder"},
         ),

@@ -6,6 +6,8 @@ import torch
 
 from train_mimic.tasks.tracking.mdp.body_targets import (
     COMMAND_DIM,
+    LATCH_BAR_LENGTH_M,
+    LATCH_BREAK_RATE,
     PRIVILEGED_DIM,
     TARGET_ALIVE_RATE,
     TARGET_BALL_RADIUS_M,
@@ -19,10 +21,13 @@ from train_mimic.tasks.tracking.mdp.body_targets import (
     sample_active_indices,
     sample_ball_offsets,
     sample_point_weights,
+    latch_bar_span,
+    latch_break_rate,
     target_gain_rate,
     target_position_rate,
     weighted_distance_sum,
 )
+from train_mimic.tasks.tracking.mdp.body_targets import BodyPointTargetCommand
 
 
 def test_ball_offsets_are_volume_uniform_and_inside_the_radius() -> None:
@@ -220,6 +225,88 @@ def test_command_stays_35d_and_a_zero_weight_hides_the_error() -> None:
     torch.testing.assert_close(privileged[:, :5], distances)
     torch.testing.assert_close(
         privileged[:, 5], weighted_distance_sum(distances, weights)
+    )
+
+
+def test_latch_bar_grows_from_the_left_end() -> None:
+    empty, empty_center = latch_bar_span(0.0)
+    half, half_center = latch_bar_span(0.5)
+    full, full_center = latch_bar_span(1.0)
+    assert empty == 0.0
+    assert empty_center == pytest_approx(-0.5 * LATCH_BAR_LENGTH_M)
+    assert half == pytest_approx(0.5 * LATCH_BAR_LENGTH_M)
+    assert half_center == pytest_approx(-0.25 * LATCH_BAR_LENGTH_M)
+    assert full == pytest_approx(LATCH_BAR_LENGTH_M)
+    assert full_center == pytest_approx(0.0)
+
+
+def test_latch_panel_follows_each_hand() -> None:
+    class _Folder:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args) -> bool:
+            return False
+
+    class _Gui:
+        def add_folder(self, name: str) -> _Folder:
+            return _Folder()
+
+        def add_markdown(self, text: str):
+            return type("Caption", (), {"content": text})()
+
+        def add_progress_bar(self, value: float):
+            return type("Bar", (), {"value": value, "color": None})()
+
+    command = object.__new__(BodyPointTargetCommand)
+    command._gui_env = lambda: 0
+    command._target_caption = None
+    command.grip_progress = torch.tensor([[0.4, 1.0]])
+    command.attached = torch.tensor([[False, True]])
+    command._latch_gui_bars = []
+    command._latch_gui_captions = []
+    command.create_gui("ladder", type("Server", (), {"gui": _Gui()})(), lambda: 0)
+    command._update_latch_gui(0)
+    assert command._latch_gui_bars[0].value == pytest_approx(40.0)
+    assert command._latch_gui_bars[0].color == (40, 90, 220)
+    assert command._latch_gui_captions[0].content == "Left 40% open"
+    assert command._latch_gui_bars[1].value == pytest_approx(100.0)
+    assert command._latch_gui_bars[1].color == (220, 50, 50)
+    assert command._latch_gui_captions[1].content == "Right 100% latched"
+
+
+def test_an_open_pose_latch_pays_once_per_hand() -> None:
+    pose_latched = torch.tensor([[True, True], [False, True], [False, False]])
+    attached = torch.tensor([[True, False], [False, True], [False, False]])
+    rate = latch_break_rate(pose_latched, attached)
+    torch.testing.assert_close(
+        rate, torch.tensor([-LATCH_BREAK_RATE, 0.0, 0.0])
+    )
+
+
+def test_a_second_of_release_opens_only_the_pose_latch() -> None:
+    from types import SimpleNamespace
+
+    command = object.__new__(BodyPointTargetCommand)
+    command.latches_enabled = True
+    command.pose_latched = torch.tensor([[True, False]])
+    command.attached = torch.tensor([[True, False]])
+    command.grip_progress = torch.tensor([[1.0, 0.0]])
+    command.grip_request = torch.zeros(1, 2)
+    command._weld_ids = torch.tensor([3, 4])
+    data = SimpleNamespace(eq_active=torch.ones(1, 8))
+    command._env = SimpleNamespace(
+        device="cpu", step_dt=0.02, sim=SimpleNamespace(data=data)
+    )
+    for _ in range(49):
+        command.apply_grip_requests(torch.tensor([[-1.0, -1.0]]))
+    assert command.attached.tolist() == [[True, False]]
+    command.apply_grip_requests(torch.tensor([[-1.0, -1.0]]))
+    assert command.attached.tolist() == [[False, False]]
+    assert data.eq_active[0, 3].item() == 0.0
+    assert data.eq_active[0, 4].item() == 1.0
+    assert latch_break_rate(command.pose_latched, command.attached).item() == (
+        -LATCH_BREAK_RATE
     )
 
 

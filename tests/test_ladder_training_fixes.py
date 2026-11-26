@@ -31,11 +31,12 @@ def test_deadline_bootstraps_and_the_reward_is_the_body_targets() -> None:
     assert set(cfg.rewards) == {
         "target_pos",
         "target_gain",
+        "latch_break",
         "action_rate_l2",
         "joint_limit",
         "feet_acc",
         "self_collisions",
     }
-    assert cfg.commands["ladder"].latches_enabled is False
+    assert cfg.commands["ladder"].latches_enabled is True
     assert "remaining_time" not in cfg.observations["actor"].terms
     assert "remaining_time" not in cfg.observations["critic_history"].terms

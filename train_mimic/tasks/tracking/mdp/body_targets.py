@@ -1,9 +1,9 @@
 """Track five body points with continuous penalty weights.
 
 One limb target moves inside a ball. The other points stay where they were
-measured, and the head weight is a soft tether. Latches are not used. The
-grip action is still accepted so the policy width matches the ladder action,
-and the welds are forced inactive.
+measured, and the head weight is a soft tether. A hand the sampled pose
+marks as latched starts welded to the rung. Opening that weld, by the grip
+action or by the weld force, pays a penalty until the next reset.
 """
 
 from __future__ import annotations
@@ -18,7 +18,16 @@ import torch
 
 from mjlab.managers import CommandTerm, CommandTermCfg
 
-from .ladder import episode_reward_caption, install_episode_sum_reward_logs
+from .ladder import (
+    GRIP_TRAVEL_S,
+    WELD_FORCE_LIMIT_N,
+    _matrix_to_quaternion,
+    _torch_view,
+    episode_reward_caption,
+    grip_latch_caption,
+    install_episode_sum_reward_logs,
+    weld_translational_force,
+)
 
 if TYPE_CHECKING:
     from mjlab.envs import ManagerBasedRlEnv
@@ -44,6 +53,12 @@ TARGET_BALL_RADIUS_M = 0.25
 TARGET_ALIVE_RATE = 1.25
 TARGET_DISTANCE_CAP_M = 1.0
 TARGET_GAIN_SCALE = 2.0
+# Per second, for each hand the sampled pose welded that is now open.
+# The manager multiplies by the control step.
+LATCH_BREAK_RATE = 1.0
+# World-space bar drawn above each grip. It grows along +y from its left end.
+LATCH_BAR_LENGTH_M = 0.10
+LATCH_BAR_ABOVE_M = 0.10
 # The first four sites are the limbs. The head is a tether, not a swing point.
 NUM_LIMB_POINTS = 4
 COMMAND_DIM = 35
@@ -291,19 +306,19 @@ class BodyPointTargetCommand(CommandTerm):
     One limb target moves inside the ball. The other targets stay on the
     points measured after that pose is written. Targets and weights stay
     fixed until the next reset.
-    ``latches_enabled`` is false: grip actions are stored and both welds are
-    cleared every update.
+    With latches enabled, a hand the sampled pose marks as latched is welded
+    after the reset forward. A grip command of -1 opens that weld in one
+    second. A weld whose translational force exceeds 100 N opens on its own.
+    Either break keeps paying until the next reset. A pose that leaves a
+    hand free never welds it.
     """
 
     cfg: BodyPointTargetCommandCfg
 
     def __init__(self, cfg: BodyPointTargetCommandCfg, env: ManagerBasedRlEnv) -> None:
         super().__init__(cfg, env)
-        if cfg.latches_enabled:
-            raise ValueError(
-                "Body-point targets keep the welds off. Latch attachment stays "
-                "on LadderClimbCommand."
-            )
+        if len(cfg.weld_names) != 2 or len(cfg.anchor_body_names) != 2:
+            raise ValueError("weld_names and anchor_body_names must name both hands")
         if len(cfg.site_names) != len(cfg.point_names):
             raise ValueError("site_names and point_names must have the same length")
         if len(cfg.site_names) == 0:
@@ -316,7 +331,7 @@ class BodyPointTargetCommand(CommandTerm):
             raise ValueError("rung_site_names must contain the ladder rungs")
 
         self.robot = env.scene[cfg.entity_name]
-        self.latches_enabled = False
+        self.latches_enabled = bool(cfg.latches_enabled)
         self.pose_bank = tuple(cfg.pose_bank)
         model = env.sim.mj_model
         self._site_ids = torch.tensor(
@@ -355,16 +370,41 @@ class BodyPointTargetCommand(CommandTerm):
             dtype=torch.long,
             device=self.device,
         )
+        self._hand_site_ids = torch.tensor(
+            [
+                self._required_id(mujoco.mjtObj.mjOBJ_SITE, name)
+                for name in ("left_grip_site", "right_grip_site")
+            ],
+            dtype=torch.long,
+            device=self.device,
+        )
+        anchor_mocap_ids: list[int] = []
+        if self.latches_enabled:
+            for body_name in cfg.anchor_body_names:
+                body_id = self._required_id(mujoco.mjtObj.mjOBJ_BODY, body_name)
+                mocap_id = int(model.body_mocapid[body_id])
+                if mocap_id < 0:
+                    raise ValueError(f'Body {body_name!r} must have mocap="true"')
+                anchor_mocap_ids.append(mocap_id)
+        self._anchor_mocap_ids = torch.tensor(
+            anchor_mocap_ids or [0, 0],
+            dtype=torch.long,
+            device=self.device,
+        )
         joint_rows = [
             joint_targets_from_patterns(self.robot.joint_names, pose.joint_pos)
             for pose in self.pose_bank
         ]
         root_rows = [(*pose.root_pos, *pose.root_rot) for pose in self.pose_bank]
+        latched_rows = [pose.latched for pose in self.pose_bank]
         self._pose_joints = torch.tensor(
             joint_rows, dtype=torch.float32, device=self.device
         )
         self._pose_root = torch.tensor(
             root_rows, dtype=torch.float32, device=self.device
+        )
+        self._pose_latched = torch.tensor(
+            latched_rows, dtype=torch.bool, device=self.device
         )
         self.pose_index = torch.zeros(self.num_envs, dtype=torch.long, device=self.device)
         self.swing_index = torch.zeros(
@@ -393,8 +433,23 @@ class BodyPointTargetCommand(CommandTerm):
         self.grip_request = torch.zeros(
             self.num_envs, 2, dtype=torch.float32, device=self.device
         )
+        self.pose_latched = torch.zeros(
+            self.num_envs, 2, dtype=torch.bool, device=self.device
+        )
+        self.attached = torch.zeros(
+            self.num_envs, 2, dtype=torch.bool, device=self.device
+        )
+        self.grip_progress = torch.zeros(
+            self.num_envs, 2, dtype=torch.float32, device=self.device
+        )
+        self._pending_latch = torch.zeros(
+            self.num_envs, dtype=torch.bool, device=self.device
+        )
         self._target_caption = None
         self._gui_env = None
+        self._latch_gui_bars: list = []
+        self._latch_gui_captions: list = []
+        self._latch_bar_handles: dict[tuple[int, int], tuple] = {}
         self._current_marker_handle = None
         self._current_marker_count = 0
         self._target_marker_handle = None
@@ -454,15 +509,30 @@ class BodyPointTargetCommand(CommandTerm):
         return pack_privileged(self.point_distances(), self.point_weights)
 
     def apply_grip_requests(self, request: torch.Tensor) -> None:
-        """Store the two grip actions and leave both welds inactive."""
+        """Store the grip actions. A latched hand opens after one second of -1."""
 
         self.grip_request = request.to(device=self.device, dtype=torch.float32).clamp(
             -1.0, 1.0
         )
-        self._force_welds_off()
+        if not self.latches_enabled:
+            self._force_welds_off()
+            return
+        step = float(self._env.step_dt) / GRIP_TRAVEL_S
+        for hand_id in (0, 1):
+            held = self.pose_latched[:, hand_id] & self.attached[:, hand_id]
+            progress = (
+                self.grip_progress[:, hand_id] + self.grip_request[:, hand_id] * step
+            )
+            progress = progress.clamp(0.0, 1.0)
+            progress = torch.where(held, progress, self.grip_progress[:, hand_id])
+            progress = torch.where(
+                progress <= 1.0e-4, torch.zeros_like(progress), progress
+            )
+            self.grip_progress[:, hand_id] = progress
+            self._release(torch.where(held & (progress <= 1.0e-4))[0], hand_id)
 
     def refresh_after_reset(self) -> None:
-        """Sample targets from the pose written by the reset, without latching."""
+        """Sample targets and weld the hands the new pose marked as latched."""
 
         self._update_command()
 
@@ -504,7 +574,14 @@ class BodyPointTargetCommand(CommandTerm):
         self._point_dist_prev.copy_(distances)
         self._point_weights_prev.copy_(self.point_weights)
         self._point_valid[:] = True
-        self._reward_cache = {"target_pos": position, "target_gain": gain}
+        if self.latches_enabled:
+            self._release_over_force_welds()
+        latch = latch_break_rate(self.pose_latched, self.attached)
+        self._reward_cache = {
+            "target_pos": position,
+            "target_gain": gain,
+            "latch_break": latch,
+        }
         self._reward_cache_step = step_id
         return self._reward_cache
 
@@ -517,15 +594,19 @@ class BodyPointTargetCommand(CommandTerm):
         self._point_weights_prev[env_ids] = 0.0
         self._reward_cache_step = -1
         self.grip_request[env_ids] = 0.0
+        self.grip_progress[env_ids] = 0.0
+        self.attached[env_ids] = False
         self._write_pose(env_ids)
         self._force_welds_off(env_ids)
 
     def _update_command(self) -> None:
-        self._force_welds_off()
+        if not self.latches_enabled:
+            self._force_welds_off()
         pending = torch.where(self._pending_targets)[0]
         if pending.numel() > 0:
             self._assign_sampled_targets(pending)
             self._pending_targets[pending] = False
+        self._engage_pending_latches()
         self._update_target_caption()
 
     def _assign_sampled_targets(self, env_ids: torch.Tensor) -> None:
@@ -556,6 +637,12 @@ class BodyPointTargetCommand(CommandTerm):
         count = int(env_ids.numel())
         choice = torch.randint(0, len(self.pose_bank), (count,), device=self.device)
         self.pose_index[env_ids] = choice
+        if self.latches_enabled:
+            self.pose_latched[env_ids] = self._pose_latched[choice]
+            self._pending_latch[env_ids] = True
+        else:
+            self.pose_latched[env_ids] = False
+            self._pending_latch[env_ids] = False
         self.robot.write_root_link_pose_to_sim(self._pose_root[choice], env_ids)
         self.robot.write_root_link_velocity_to_sim(
             torch.zeros(count, 6, device=self.device), env_ids
@@ -575,6 +662,59 @@ class BodyPointTargetCommand(CommandTerm):
         )
         for weld_id in self._weld_ids.tolist():
             data.eq_active[ids, int(weld_id)] = False
+
+    def _engage_pending_latches(self) -> None:
+        """Weld each hand the new pose marked, at the grip site after forward."""
+
+        if not self.latches_enabled:
+            return
+        pending = torch.where(self._pending_latch)[0]
+        if pending.numel() == 0:
+            return
+        data = self._env.sim.data
+        for hand_id in (0, 1):
+            close = pending[self.pose_latched[pending, hand_id]]
+            if close.numel() == 0:
+                continue
+            site_id = int(self._hand_site_ids[hand_id].item())
+            mocap_id = int(self._anchor_mocap_ids[hand_id].item())
+            weld_id = int(self._weld_ids[hand_id].item())
+            hand_pos = data.site_xpos[close, site_id]
+            hand_mat = _as_rotation_matrix(data.site_xmat[close, site_id])
+            data.mocap_pos[close, mocap_id] = hand_pos
+            data.mocap_quat[close, mocap_id] = _matrix_to_quaternion(hand_mat)
+            data.eq_active[close, weld_id] = True
+        self.attached[pending] = self.pose_latched[pending]
+        self.grip_progress[pending] = self.pose_latched[pending].to(dtype=torch.float32)
+        self._pending_latch[pending] = False
+
+    def _release(self, env_ids: torch.Tensor, hand_id: int) -> None:
+        if env_ids.numel() == 0:
+            return
+        weld_id = int(self._weld_ids[hand_id].item())
+        self._env.sim.data.eq_active[env_ids, weld_id] = False
+        self.attached[env_ids, hand_id] = False
+        self.grip_progress[env_ids, hand_id] = 0.0
+
+    def _release_over_force_welds(self) -> None:
+        """Open a pose latch whose weld force exceeds 100 N."""
+
+        if not bool(self.attached.any()):
+            return
+        data = self._env.sim.data
+        efc = data.efc
+        force = weld_translational_force(
+            _torch_view(efc.force),
+            _torch_view(efc.type),
+            _torch_view(efc.id),
+            _torch_view(data.ne),
+            self._weld_ids,
+        )
+        for hand_id in (0, 1):
+            env_ids = torch.where(
+                self.attached[:, hand_id] & (force[:, hand_id] > WELD_FORCE_LIMIT_N)
+            )[0]
+            self._release(env_ids, hand_id)
 
     def _on_ground(self) -> torch.Tensor:
         sensor = self._env.scene[self.cfg.ground_contact_sensor_name]
@@ -650,11 +790,13 @@ class BodyPointTargetCommand(CommandTerm):
         if not enabled:
             self._set_marker_visible(self._current_marker_handle, False)
             self._set_marker_visible(self._target_marker_handle, False)
+            self._set_latch_bars_visible(False)
             return
         env_indices = list(visualizer.get_env_indices(body_xpos.shape[0]))
         if not env_indices:
             self._set_marker_visible(self._current_marker_handle, False)
             self._set_marker_visible(self._target_marker_handle, False)
+            self._set_latch_bars_visible(False)
             return
         offset = np.asarray(scene_offset, dtype=np.float64)
         current = self.point_pos_w.detach().cpu().numpy()
@@ -691,6 +833,7 @@ class BodyPointTargetCommand(CommandTerm):
             opacities=np.asarray(target_opacities, dtype=np.float32),
         )
         self._target_marker_count = len(target_positions)
+        self._paint_latch_bars(visualizer, offset, env_indices)
 
     @staticmethod
     def _offset_point(point: np.ndarray, offset: np.ndarray) -> np.ndarray:
@@ -761,13 +904,108 @@ class BodyPointTargetCommand(CommandTerm):
             self._target_marker_faces = np.asarray(sphere.faces, dtype=np.uint32)
         return self._target_marker_vertices, self._target_marker_faces
 
+    def _paint_latch_bars(self, visualizer, offset: np.ndarray, env_indices: list[int]) -> None:
+        """A horizontal bar 10 cm above each grip. Red and full means latched."""
+
+        hands = self.point_pos_w[:, :2].detach().cpu().numpy()
+        progress = self.grip_progress.detach().cpu().numpy()
+        attached = self.attached.detach().cpu().numpy()
+        wanted: set[tuple[int, int]] = set()
+        for batch in env_indices:
+            for hand_id, side in enumerate(("Left", "Right")):
+                key = (int(batch), hand_id)
+                wanted.add(key)
+                center = self._offset_point(hands[batch, hand_id], offset)
+                center[2] += LATCH_BAR_ABOVE_M
+                self._sync_latch_bar(
+                    visualizer,
+                    key,
+                    center,
+                    float(progress[batch, hand_id]),
+                    bool(attached[batch, hand_id]),
+                    side,
+                )
+        for key, handles in self._latch_bar_handles.items():
+            if key not in wanted:
+                for handle in handles:
+                    handle.visible = False
+
+    def _sync_latch_bar(
+        self,
+        visualizer,
+        key: tuple[int, int],
+        center: np.ndarray,
+        progress: float,
+        latched: bool,
+        side: str,
+    ) -> None:
+        track, fill, label = self._latch_bar_handles.get(key, (None, None, None))
+        batch, hand_id = key
+        if track is None:
+            track = visualizer.server.scene.add_box(
+                f"/debug/latch_track/{batch}_{hand_id}",
+                color=(55, 55, 55),
+                dimensions=(0.012, LATCH_BAR_LENGTH_M, 0.012),
+                opacity=0.45,
+                cast_shadow=False,
+                receive_shadow=False,
+                side="double",
+            )
+            fill = visualizer.server.scene.add_box(
+                f"/debug/latch_fill/{batch}_{hand_id}",
+                color=(220, 50, 50),
+                dimensions=(0.014, LATCH_BAR_LENGTH_M, 0.014),
+                cast_shadow=False,
+                receive_shadow=False,
+                side="double",
+            )
+            label = visualizer.server.scene.add_label(
+                f"/debug/latch_label/{batch}_{hand_id}",
+                grip_latch_caption(side, latched, progress),
+                position=(0.0, 0.0, 0.0),
+                font_size_mode="screen",
+                font_screen_scale=0.7,
+                anchor="bottom-center",
+                depth_test=False,
+            )
+            self._latch_bar_handles[key] = (track, fill, label)
+        fill_length, fill_offset = latch_bar_span(progress)
+        track_pos = np.asarray(center, dtype=np.float32)
+        fill_pos = track_pos.copy()
+        fill_pos[1] += np.float32(fill_offset)
+        fill_pos[2] += np.float32(0.004)
+        label_pos = track_pos.copy()
+        label_pos[2] += np.float32(0.035)
+        track.position = tuple(float(channel) for channel in track_pos)
+        track.visible = True
+        fill.position = tuple(float(channel) for channel in fill_pos)
+        fill.dimensions = (0.014, max(fill_length, 1.0e-4), 0.014)
+        fill.color = (220, 50, 50) if latched else (40, 90, 220)
+        fill.visible = fill_length > 1.0e-3
+        label.position = tuple(float(channel) for channel in label_pos)
+        label.text = grip_latch_caption(side, latched, progress)
+        label.visible = True
+
+    def _set_latch_bars_visible(self, visible: bool) -> None:
+        for handles in self._latch_bar_handles.values():
+            for handle in handles:
+                handle.visible = visible
+
     def create_gui(self, name, server, get_env_idx, on_change=None, request_action=None) -> None:
-        """Show the swing limb, the five weights, and the weighted distance."""
+        """Show the swing limb, the five weights, and each hand's latch."""
 
         del name, on_change, request_action
         self._gui_env = get_env_idx
         with server.gui.add_folder("Body targets"):
             self._target_caption = server.gui.add_markdown("**Target:** —")
+        self._latch_gui_bars = []
+        self._latch_gui_captions = []
+        with server.gui.add_folder("Hand latch"):
+            for side in ("Left", "Right"):
+                self._latch_gui_captions.append(
+                    server.gui.add_markdown(grip_latch_caption(side, False, 0.0))
+                )
+                self._latch_gui_bars.append(server.gui.add_progress_bar(0.0))
 
     def _update_target_caption(self) -> None:
         handle = self._target_caption
@@ -790,6 +1028,21 @@ class BodyPointTargetCommand(CommandTerm):
             f"**Weighted distance:** {distance:.3f} m\n\n"
             f"{episode_reward_caption(self._episode_reward_total(env_idx))}"
         )
+        self._update_latch_gui(env_idx)
+
+    def _update_latch_gui(self, env_idx: int) -> None:
+        bars = self._latch_gui_bars
+        if not bars:
+            return
+        for hand_id, side in enumerate(("Left", "Right")):
+            progress = float(self.grip_progress[env_idx, hand_id].item())
+            latched = bool(self.attached[env_idx, hand_id].item())
+            clamped = min(max(progress, 0.0), 1.0)
+            bars[hand_id].value = clamped * 100.0
+            bars[hand_id].color = (220, 50, 50) if latched else (40, 90, 220)
+            self._latch_gui_captions[hand_id].content = grip_latch_caption(
+                side, latched, clamped
+            )
 
     def _episode_reward_total(self, env_idx: int) -> float:
         manager = getattr(self._env, "reward_manager", None)
@@ -810,10 +1063,14 @@ class BodyPointTargetCommandCfg(CommandTermCfg):
     torso_body_name: str = "torso_link"
     rung_site_names: tuple[str, ...] = ()
     weld_names: tuple[str, str] = ("left_grip_weld", "right_grip_weld")
+    anchor_body_names: tuple[str, str] = (
+        "left_grip_anchor_body",
+        "right_grip_anchor_body",
+    )
     ground_contact_sensor_name: str = "ladder_ground_contact"
     pose_bank: tuple[LadderPose, ...] = ()
     target_ball_radius: float = TARGET_BALL_RADIUS_M
-    latches_enabled: bool = False
+    latches_enabled: bool = True
 
     def build(self, env: ManagerBasedRlEnv) -> BodyPointTargetCommand:
         return BodyPointTargetCommand(self, env)
@@ -835,10 +1092,42 @@ def target_position_reward(env: ManagerBasedRlEnv, command_name: str) -> torch.T
     return _body_targets(env, command_name).reward_terms()["target_pos"]
 
 
+def latch_bar_span(progress: float, *, length: float = LATCH_BAR_LENGTH_M) -> tuple[float, float]:
+    """Fill length and center offset for a bar that grows from its left end.
+
+    The track is centered at 0 and runs along +y. Progress 0 is an empty bar.
+    Progress 1 fills the track and the fill center sits on the track center.
+    """
+
+    clamped = min(max(float(progress), 0.0), 1.0)
+    fill = length * clamped
+    center = -0.5 * length + 0.5 * fill
+    return fill, center
+
+
+def latch_break_rate(
+    pose_latched: torch.Tensor, attached: torch.Tensor
+) -> torch.Tensor:
+    """Negative rate for each hand the pose welded that is now open.
+
+    Both arguments are boolean tensors shaped ``(num_envs, 2)``. One open
+    hand costs ``LATCH_BREAK_RATE`` per second. The manager multiplies by dt.
+    """
+
+    broken = pose_latched & ~attached
+    return -LATCH_BREAK_RATE * broken.to(dtype=torch.float32).sum(dim=-1)
+
+
 def target_gain_reward(env: ManagerBasedRlEnv, command_name: str) -> torch.Tensor:
     """Rate for twice the weighted drop in per-point distance since the previous step."""
 
     return _body_targets(env, command_name).reward_terms()["target_gain"]
+
+
+def latch_break_reward(env: ManagerBasedRlEnv, command_name: str) -> torch.Tensor:
+    """Per second, minus one for each pose latch that is open."""
+
+    return _body_targets(env, command_name).reward_terms()["latch_break"]
 
 
 def body_target_rung_endpoints(env: ManagerBasedRlEnv, command_name: str) -> torch.Tensor:

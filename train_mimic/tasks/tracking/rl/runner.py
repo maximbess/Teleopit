@@ -165,8 +165,9 @@ def _recover_nonfinite_ladder_steps(
     """Reset worlds whose step went non-finite and keep the transition finite.
 
     The returned observation for those worlds is zero and the episode ends.
-    The simulator state is a pose from the bank with fresh targets. The welds
-    stay inactive, so the next step does not integrate a NaN.
+    The simulator state is a pose from the bank with fresh targets. Pose
+    latches are welded again after the forward, so the next step does not
+    integrate a NaN.
     """
 
     bad = _nonfinite_env_mask(obs, rewards)

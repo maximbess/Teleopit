@@ -36,7 +36,7 @@ flowchart LR
 
 ---
 
-## Phase 1 — Continuous 5-Point Penalty Weights & Chained Subgoals (Welds Off)
+## Phase 1 — Continuous 5-Point Penalty Weights (Welds Off)
 
 **Objective:** Replace `one_hot(5)` with continuous `point_weights` $w_i \in [0, 1]^5$ and leave all grip/weld behavior, action dimensions, and the keyframe reset pose unchanged (`latches_enabled = False`, `31D` actions, `35D` command). Resets stay on `LADDER_INITIAL_POSE`. One target and weight vector is sampled at reset and held until the episode ends. Targets, errors, and rewards are torso-frame distances on a constant-slope ladder, so translating the body by whole rungs does not change the tracking problem.
 
@@ -54,23 +54,23 @@ flowchart LR
   $$d_{\mathbf{w}} = \sum_{i=0}^{4} w_i \|\mathbf{p}_i - \mathbf{p}_i^*\|$$
   with rate `1.25 - min(d_w, 1.0)` (`0.0` on ground contact).
 - **`target_gain`:** Track per-point `_point_dist_prev: (E, 5)` and `_point_valid: (E, 5)`.
-  - Set `_point_valid[e, i] = False` on env reset, whenever point $i$'s target is reassigned, or when `point_weights[e, i]` was `0.0` on the prior step.
+  - Set `_point_valid[e, i] = False` on env reset, and also withhold gain when `point_weights[e, i]` was `0.0` on the prior step.
   - Put $w_i$ **outside** the step difference:
     $$g_{\mathbf{w}} = \frac{\text{TARGET\_GAIN\_SCALE}}{\Delta t} \sum_{i=0}^{4} w_i \, \mathbb{I}[\text{valid}_i] \big(d_{i,\text{prev}} - d_{i,\text{curr}}\big)$$
-    (`0.0` on ground contact), so changing `point_weights` mid-episode on a stationary body produces **zero** fake reward spike.
+    (`0.0` on ground contact). The first step after reset pays no distance drop.
 
-### 3. Sampling & Mid-Episode Chaining (`body_targets.py`, `env.py`)
+### 3. Sampling (`body_targets.py`, `env.py`)
 - Increase `TARGET_BALL_RADIUS_M` from `0.20` to **`0.25`** so full 1-rung steps ($\approx 0.1994\text{ m}$) sit comfortably inside the ball.
 - **Anchor-Biased Continuous Weight Sampler (`sample_point_weights`):**
   1. Draw all 4 limb weights high by default: $w_{\text{limbs}} \sim \text{Uniform}(0.75, 1.0)$.
   2. With $50\%$ probability per env, pick 1 limb $k$ and soften its weight to $w_k \sim \text{Uniform}(0.05, 0.75)$ (covering compliant swing and clearance via-point regimes while keeping at least 3 limbs firmly anchored).
   3. Draw `head` weight from a soft-tether-biased mixture: $70\%$ from $\text{Uniform}(0.05, 0.35)$, $25\%$ from $\text{Uniform}(0.35, 1.0)$, and $5\%$ at `0.0`.
-- **Keyframe Reset:** Keep writing `LADDER_INITIAL_POSE` with no rung offset. Set `episode_length_s` to **`5.0`** seconds. Do not resample targets or weights mid-episode.
+- **Keyframe Reset:** Keep writing `LADDER_INITIAL_POSE` with no rung offset. Set `episode_length_s` to **`5.0`** seconds. Sample one target and one weight vector at reset and hold both until the episode ends. There is no hold-radius advance and no subgoal timer.
 - **Viser Debug Visualization:** Scale target sphere opacity with `point_weights` (hide at `0.0`) and display the 5 weights in the Viser `"Body targets"` panel.
-- Bump `LADDER_CODE_VERSION` to `"weighted-body-targets"`.
+- Bump `LADDER_CODE_VERSION` to `"weighted-body-targets-5s"`.
 
 ### Phase 1 Verification Gate
-- Unit tests in `tests/test_body_targets.py` and `tests/test_ladder_training.py` verify weighted `target_pos` / `target_gain`, zero gain impulse on mid-episode weight or target changes, and unchanged `35D` command / `31D` action shapes.
+- Unit tests in `tests/test_body_targets.py` and `tests/test_ladder_training.py` verify weighted `target_pos` / `target_gain`, zero gain on the first step after reset, a 5-second episode, and unchanged `35D` command / `31D` action shapes.
 - Viser check confirms single-leg and single-arm moves under soft `head` weight (`~0.15`) shift the torso naturally without falling.
 
 ---
@@ -107,9 +107,9 @@ Enable `latches_enabled = True` in `BodyPointTargetCommand` and track `grip_cmd`
   - Append `hand_attached (2D)` and `grip_cmd (2D)` to `command` (`[point_weights(5), hand_attached(2), grip_cmd(2), targets_torso(15), errors_torso(15)]`) so both the MLP and the 10-step Temporal CNN see whether each hand is currently welded or free, and whether it is trying to grab or let go.
   - Append nearest-rung distances (`2D`) to `critic_privileged` (`6D -> 8D`).
   - *(Optional clean-up in Phase 2 since shapes already change from `35D -> 39D`: drop the unused 2D `LadderGripActionCfg` so actions become pure `29D` joint targets, or keep `31D` if desired.)*
-- **Latch-consistent target sampling:**
+- **Latch-consistent target sampling:** One target per episode, sampled at reset and held until timeout.
   - Never sample a moving ball target on a hand that stays welded (`hand_attached == 1` and `grip_cmd == 1`).
-  - During mid-episode transitions, include **`1 -> 0` let-go moves** (release weld + assign a nearby clearance/reach target) and **`0 -> 1` grab moves** (place hand target on an adjacent rung with `target_rung` set so the controller learns to reach the bar, slow down, and lock on).
+  - Separate episodes cover **`1 -> 0` let-go moves** (release weld + assign a nearby clearance/reach target) and **`0 -> 1` grab moves** (place the hand target on an adjacent rung with `target_rung` set so the controller learns to reach the bar, slow down, and lock on). Do not switch the target during the episode.
 - **Viser Latch Readout:** Color hand spheres red when welded and blue when open, alongside the weighted target spheres.
 - **External Planner Hook:** Add `set_command(targets_w, point_weights, grip_cmd, target_rung=None, env_ids=None)` so a planner can drive targets, weights, and grab/let-go directly.
 - Bump `LADDER_CODE_VERSION` to `"weighted-latch-body-targets"`.

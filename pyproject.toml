@@ -70,6 +70,10 @@ recording = [
     "imageio[ffmpeg]",
 ]
 dexhand = []
+pose-bank = [
+    "openai",
+    "playwright",
+]
 
 [tool.setuptools.packages.find]
 where = ["."]
