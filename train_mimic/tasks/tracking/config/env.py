@@ -794,8 +794,7 @@ def make_g1_ladder_rl_env_cfg(
             weight=1.0,
             params={"command_name": "ladder"},
         ),
-        # Twice the weighted drop in per-point distance. A reset or a new
-        # subgoal pays 0.
+        # Twice the weighted drop in per-point distance. A reset pays 0.
         "target_gain": RewardTermCfg(
             func=mdp.target_gain_reward,
             weight=1.0,
@@ -820,7 +819,7 @@ def make_g1_ladder_rl_env_cfg(
     }
 
     terminations = {
-        # The 8 s deadline bootstraps. Touching the ground does not.
+        # The 5 s deadline bootstraps. Touching the ground does not.
         "time_out": TerminationTermCfg(func=mdp.time_out, time_out=True),
         "touched_ground": TerminationTermCfg(
             func=mdp.ladder_touched_ground,
@@ -915,7 +914,7 @@ def make_g1_ladder_rl_env_cfg(
             ),
         ),
         decimation=4,
-        episode_length_s=8.0,
+        episode_length_s=5.0,
     )
 
     _configure_self_collision_reward(cfg, primary_pattern=r".*_link")

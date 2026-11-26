@@ -356,7 +356,7 @@ def test_ladder_task_moves_one_body_point() -> None:
     assert cfg.rewards["joint_limit"].weight == -1.0
     assert cfg.rewards["feet_acc"].weight == pytest.approx(-2.5e-6)
     assert cfg.rewards["self_collisions"].weight == pytest.approx(-0.1)
-    assert cfg.episode_length_s == pytest.approx(8.0)
+    assert cfg.episode_length_s == pytest.approx(5.0)
     assert cfg.terminations["time_out"].time_out is True
     assert set(cfg.terminations) == {"time_out", "touched_ground"}
     assert cfg.terminations["touched_ground"].func.__name__ == "ladder_touched_ground"

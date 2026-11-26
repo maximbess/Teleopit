@@ -31,14 +31,14 @@ flowchart LR
      - $w_{\text{head}} \approx 0.10\text{--}0.25$: soft torso tether that yields easily when the controller needs an $8\text{--}10\text{ cm}$ CoM shift to lift a leg, while gently preventing torso twist or drift.
      - $w_i = 0.0$: completely unconstrained point.
 3. **Stage Weighting First (Phase 1), Then Poses + Hand Grabbing Together (Phase 2):**
-   - Phase 1 changes **only** target weighting, sampling, and mid-episode target updates—leaving grip action dimensions, weld-off behavior, and the keyframe reset pose untouched so every change is exercised immediately.
+   - Phase 1 changes **only** target weighting and sampling—leaving grip action dimensions, weld-off behavior, and the keyframe reset pose untouched so every change is exercised immediately. Targets stay fixed for the whole episode.
    - Hand grab/release rules and latch observations are introduced in Phase 2 *together* with LLM-generated latched and unlatched poses, where single-hand hangs, mid-air reaches, and releases immediately test every grab/release path.
 
 ---
 
 ## Phase 1 — Continuous 5-Point Penalty Weights & Chained Subgoals (Welds Off)
 
-**Objective:** Replace `one_hot(5)` with continuous `point_weights` $w_i \in [0, 1]^5$, add in-episode target transitions, and leave all grip/weld behavior, action dimensions, and the keyframe reset pose unchanged (`latches_enabled = False`, `31D` actions, `35D` command). Resets stay on `LADDER_INITIAL_POSE`. Targets, errors, and rewards are torso-frame distances on a constant-slope ladder, so translating the body by whole rungs does not change the tracking problem.
+**Objective:** Replace `one_hot(5)` with continuous `point_weights` $w_i \in [0, 1]^5$ and leave all grip/weld behavior, action dimensions, and the keyframe reset pose unchanged (`latches_enabled = False`, `31D` actions, `35D` command). Resets stay on `LADDER_INITIAL_POSE`. One target and weight vector is sampled at reset and held until the episode ends. Targets, errors, and rewards are torso-frame distances on a constant-slope ladder, so translating the body by whole rungs does not change the tracking problem.
 
 ### 1. Continuous `point_weights` in `BodyPointTargetCommand` (`train_mimic/tasks/tracking/mdp/body_targets.py`)
 - Store `self.point_weights: torch.Tensor` of shape `(E, 5)` (`float32`, clamped to `[0.0, 1.0]`).
@@ -65,8 +65,7 @@ flowchart LR
   1. Draw all 4 limb weights high by default: $w_{\text{limbs}} \sim \text{Uniform}(0.75, 1.0)$.
   2. With $50\%$ probability per env, pick 1 limb $k$ and soften its weight to $w_k \sim \text{Uniform}(0.05, 0.75)$ (covering compliant swing and clearance via-point regimes while keeping at least 3 limbs firmly anchored).
   3. Draw `head` weight from a soft-tether-biased mixture: $70\%$ from $\text{Uniform}(0.05, 0.35)$, $25\%$ from $\text{Uniform}(0.35, 1.0)$, and $5\%$ at `0.0`.
-- **Keyframe Reset:** Keep writing `LADDER_INITIAL_POSE` with no rung offset.
-- **In-Episode Chained Subgoals:** Increase `episode_length_s` to **`8.0`** seconds and sample a new target + weight vector mid-episode (without resetting physics or CNN history) when firm points ($w_i \ge 0.5$) stay within `0.035 m` for `12` steps (`0.24 s`) or when a `1.5–2.0 s` subgoal timer expires.
+- **Keyframe Reset:** Keep writing `LADDER_INITIAL_POSE` with no rung offset. Set `episode_length_s` to **`5.0`** seconds. Do not resample targets or weights mid-episode.
 - **Viser Debug Visualization:** Scale target sphere opacity with `point_weights` (hide at `0.0`) and display the 5 weights in the Viser `"Body targets"` panel.
 - Bump `LADDER_CODE_VERSION` to `"weighted-body-targets"`.
 
@@ -131,7 +130,7 @@ Enable `latches_enabled = True` in `BodyPointTargetCommand` and track `grip_cmd`
    - Test all four latch states (`(0,0)`, `(1,0)`, `(0,1)`, `(1,1)`), compliant via-point weights (`w ≈ 0.5`), firm contact weights (`w = 1.0`), soft `head` tethering (`w_head ≈ 0.15`), `1 -> 0` releases under load, and `0 -> 1` rung grabs.
 
 ### Phase 3 Verification Gate
-- Steady-state error `< 0.04 m` on firm points ($w_i \ge 0.75$), reliable rung capture (`> 95%`) on `0 -> 1` commands, and `< 2%` fall rate across 8-second chained episodes.
+- Steady-state error `< 0.04 m` on firm points ($w_i \ge 0.75$), reliable rung capture (`> 95%`) on `0 -> 1` commands, and `< 2%` fall rate across 5-second episodes.
 
 ---
 

@@ -46,10 +46,6 @@ TARGET_DISTANCE_CAP_M = 1.0
 TARGET_GAIN_SCALE = 2.0
 # The first four sites are the limbs. The head is a tether, not a swing point.
 NUM_LIMB_POINTS = 4
-FIRM_WEIGHT = 0.5
-FIRM_HOLD_DISTANCE_M = 0.035
-FIRM_HOLD_STEPS = 12
-SUBGOAL_TIME_RANGE_S = (1.5, 2.0)
 COMMAND_DIM = 35
 PRIVILEGED_DIM = 6
 
@@ -178,25 +174,6 @@ def sample_point_weights(
     return weights.clamp(0.0, 1.0), swing
 
 
-def sample_subgoal_times(
-    count: int,
-    *,
-    generator: torch.Generator | None = None,
-    device: torch.device | str | None = None,
-    low: float = SUBGOAL_TIME_RANGE_S[0],
-    high: float = SUBGOAL_TIME_RANGE_S[1],
-) -> torch.Tensor:
-    """Uniform subgoal lifetimes in seconds. Shape ``(count,)``."""
-
-    if count < 0:
-        raise ValueError(f"count must be >= 0, got {count}")
-    if high < low:
-        raise ValueError(f"high must be >= low, got {low} and {high}")
-    return low + (high - low) * torch.rand(
-        count, generator=generator, device=device
-    )
-
-
 def point_gain_valid(
     stored_valid: torch.Tensor, previous_weights: torch.Tensor
 ) -> torch.Tensor:
@@ -312,8 +289,8 @@ class BodyPointTargetCommand(CommandTerm):
     """Sample a keyframe pose, then weighted targets for five body points.
 
     One limb target moves inside the ball. The other targets stay on the
-    points measured after that pose is written. A later subgoal resamples
-    the targets and weights without writing the pose again.
+    points measured after that pose is written. Targets and weights stay
+    fixed until the next reset.
     ``latches_enabled`` is false: grip actions are stored and both welds are
     cleared every update.
     """
@@ -411,12 +388,6 @@ class BodyPointTargetCommand(CommandTerm):
         self._point_weights_prev = torch.zeros(
             self.num_envs, self.num_points, dtype=torch.float32, device=self.device
         )
-        self._subgoal_time_left = torch.zeros(
-            self.num_envs, dtype=torch.float32, device=self.device
-        )
-        self._firm_hold_steps = torch.zeros(
-            self.num_envs, dtype=torch.long, device=self.device
-        )
         self._reward_cache_step = -1
         self._reward_cache: dict[str, torch.Tensor] | None = None
         self.grip_request = torch.zeros(
@@ -503,16 +474,14 @@ class BodyPointTargetCommand(CommandTerm):
         if len(resample_env_ids) > 0:
             self._resample(resample_env_ids)
         self._update_command()
-        self._advance_subgoals(dt)
         self._update_metrics()
 
     def reward_terms(self) -> dict[str, torch.Tensor]:
         """Weighted position rate and per-point distance-gain rate.
 
         Both terms share one sample. Gain is 0 on the first call after a
-        reset, after a target rewrite, and when the previous weight was 0.
-        Changing the weights of a stationary body also pays 0. Ground contact
-        zeros both rates.
+        reset and when the previous weight was 0. Changing the weights of a
+        stationary body also pays 0. Ground contact zeros both rates.
         """
 
         step_id = int(getattr(self._env, "common_step_counter", -1))
@@ -546,7 +515,6 @@ class BodyPointTargetCommand(CommandTerm):
         self._point_valid[env_ids] = False
         self._point_dist_prev[env_ids] = 0.0
         self._point_weights_prev[env_ids] = 0.0
-        self._firm_hold_steps[env_ids] = 0
         self._reward_cache_step = -1
         self.grip_request[env_ids] = 0.0
         self._write_pose(env_ids)
@@ -575,38 +543,7 @@ class BodyPointTargetCommand(CommandTerm):
         self.point_weights[env_ids] = weights
         self.swing_index[env_ids] = swing
         self._point_valid[env_ids] = False
-        self._firm_hold_steps[env_ids] = 0
-        self._subgoal_time_left[env_ids] = sample_subgoal_times(count, device=self.device)
         self._reward_cache_step = -1
-
-    def _advance_subgoals(self, dt: float) -> None:
-        """Chain a subgoal when the firm points settle or the timer expires.
-
-        This does not write a pose and does not reset observation history.
-        """
-
-        armed = ~self._pending_targets
-        if not bool(armed.any()):
-            return
-        self._subgoal_time_left[armed] -= float(dt)
-        distances = self.point_distances()
-        firm = self.point_weights >= FIRM_WEIGHT
-        close = distances <= FIRM_HOLD_DISTANCE_M
-        held = armed & torch.where(firm, close, torch.ones_like(close)).all(dim=-1)
-        zeros = torch.zeros_like(self._firm_hold_steps)
-        self._firm_hold_steps = torch.where(
-            held,
-            self._firm_hold_steps + 1,
-            torch.where(armed, zeros, self._firm_hold_steps),
-        )
-        advance = armed & (
-            (self._subgoal_time_left <= 0.0)
-            | (self._firm_hold_steps >= FIRM_HOLD_STEPS)
-        )
-        env_ids = advance.nonzero(as_tuple=False).flatten()
-        if env_ids.numel() == 0:
-            return
-        self._assign_sampled_targets(env_ids)
 
     def _update_metrics(self) -> None:
         distances = self.point_distances()
