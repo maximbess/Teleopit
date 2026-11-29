@@ -1,6 +1,7 @@
 """Reconstruct the right-foot-first IK seed and its three-contact equilibrium witnesses."""
 
 import argparse
+from itertools import product
 from pathlib import Path
 
 import mujoco
@@ -57,6 +58,22 @@ MIXED = np.array(
 )
 
 
+def ladder_contact_rows(model, regions):
+    env = [
+        g
+        for g in range(model.ngeom)
+        if regions[g] == "environment" and model.geom(g).name
+    ]
+    bodies = {
+        model.geom_bodyid[g] for g in range(model.ngeom) if regions[g] != "environment"
+    }
+    # Only this scratch model enrolls positive-distance ladder proximity contacts.
+    for g in env:
+        if "ladder_" in model.geom(g).name:
+            model.geom_margin[g] = 0.008
+    return {(g, body): i for i, (g, body) in enumerate(product(env, sorted(bodies)))}
+
+
 class SeedIK:
     def __init__(self, model, initial):
         self.body = WholeBody(model, initial)
@@ -69,29 +86,12 @@ class SeedIK:
             for i in self.body.sites
         ]
         self.regions = [region(model, b) for b in model.geom_bodyid]
-        env = [
-            g
-            for g in range(model.ngeom)
-            if self.regions[g] == "environment" and model.geom(g).name
-        ]
-        bodies = {
-            model.geom_bodyid[g]
-            for g in range(model.ngeom)
-            if self.regions[g] != "environment"
-        }
-        self.pairs = {
-            (g, body): i
-            for i, (g, body) in enumerate((g, b) for g in env for b in sorted(bodies))
-        }
+        self.pairs = ladder_contact_rows(model, self.regions)
         self.allowed = {
             "left_hand": "left_ladder_rung_07",
             "right_hand": "left_ladder_rung_07",
             "left_foot": "left_ladder_rung_02",
         }
-        # Only this scratch model enrolls positive-distance ladder proximity contacts.
-        for g in env:
-            if "ladder_" in model.geom(g).name:
-                model.geom_margin[g] = 0.008
         joint_bounds = model.jnt_range[self.body.joints]
         self.bounds = (
             np.r_[[-0.5, -0.5, -0.4, -1.8, -1.5, -1.6], joint_bounds[:, 0]],
@@ -111,8 +111,30 @@ class SeedIK:
         data.qpos[body.addr] = coordinates[6:]
         mujoco.mj_forward(model, data)
         jac, error = body.task(self.targets)
+        distance, distance_jac = self.ladder_clearance(len(coordinates))
+        errors = np.r_[-error, distance, (coordinates - self.prefer) * self.weights]
+        jacobian = np.vstack([jac, distance_jac])
+        # Right Jacobian of SO(3) maps changes of the exponential coordinates
+        # into the pelvis angular velocity used by MuJoCo's geometric Jacobian.
+        rot = coordinates[3:6]
+        angle = np.linalg.norm(rot)
+        skew = np.cross(np.eye(3), rot)
+        if angle > 1.0e-7:
+            right = (
+                np.eye(3)
+                - (1 - np.cos(angle)) / angle**2 * skew
+                + (angle - np.sin(angle)) / angle**3 * skew @ skew
+            )
+            jacobian[:, 3:6] = jacobian[:, 3:6] @ right
+        jacobian = np.vstack([jacobian, np.diag(self.weights)])
+        self.cached = coordinates.copy(), errors, jacobian
+        return errors, jacobian
+
+    def ladder_clearance(self, ncoords):
+        body, model = self.body, self.model
+        data = body.data
         distance = np.zeros(len(self.pairs))
-        distance_jac = np.zeros((len(distance), len(coordinates)))
+        distance_jac = np.zeros((len(distance), ncoords))
         point_jac = np.empty((3, model.nv))
         for contact in data.contact:
             if contact.dist >= 0.002:
@@ -133,23 +155,7 @@ class SeedIK:
                 distance[i] = gap
                 mujoco.mj_jac(model, data, point_jac, None, contact.pos, link)
                 distance_jac[i] = sign * contact.frame[:3] @ point_jac[:, body.dof]
-        errors = np.r_[-error, distance, (coordinates - self.prefer) * self.weights]
-        jacobian = np.vstack([jac, distance_jac])
-        # Right Jacobian of SO(3) maps changes of the exponential coordinates
-        # into the pelvis angular velocity used by MuJoCo's geometric Jacobian.
-        rot = coordinates[3:6]
-        angle = np.linalg.norm(rot)
-        skew = np.cross(np.eye(3), rot)
-        if angle > 1.0e-7:
-            right = (
-                np.eye(3)
-                - (1 - np.cos(angle)) / angle**2 * skew
-                + (angle - np.sin(angle)) / angle**3 * skew @ skew
-            )
-            jacobian[:, 3:6] = jacobian[:, 3:6] @ right
-        jacobian = np.vstack([jacobian, np.diag(self.weights)])
-        self.cached = coordinates.copy(), errors, jacobian
-        return errors, jacobian
+        return distance, distance_jac
 
     def solve(self, previous, preferred, weights):
         self.cached = None
