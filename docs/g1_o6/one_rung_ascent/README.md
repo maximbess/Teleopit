@@ -10,10 +10,10 @@ The 76.60 s whole-body **kinematic reference passes**. The right foot and left f
 | --- | ---: | ---: | ---: | ---: |
 | Measured launch, right foot on 3 and left still on 2, final 0.5 s mean of the unloading run | 2.25 | 10.39 | 48.92 | 272.77 |
 | Measured launch, left foot airborne after the right-foot transfer, last 1 ms sample at 18.159 s | 7.35 | 2.62 | 0.00 | 298.39 |
-| Measured launch, left foot in traverse, last 1 ms sample at 18.339 s | 3.69 | 8.50 | 0.00 | 333.51 |
+| Measured launch, left foot in traverse, last 1 ms sample at 18.819 s | 4.53 | 9.58 | 0.00 | 320.11 |
 | Independent elevated start, both hands on 8 and feet on 3, final 2 s mean of the original upper-hand trial | 6.17 | 3.22 | 152.46 | 172.48 |
 
-The traverse run included 513 consecutive milliseconds with the left foot at least 5 mm clear. Its 400 ms commanded traverse had a minimum clearance of 12.48 mm, rising to 62.79 mm at the endpoint. The left sole site ended 202.6 mm below the right sole site. The left hand, right hand and right foot stayed anchored, with maximum traverse slip of 6.76, 11.98 and 13.42 mm/s. Over the final 500 ms the four forces averaged **5.17, 5.20, 0.00 and 324.12 N**. [Traverse replay, native loads and contact timeline](left_foot_liftoff/traverse/native_replay.json)
+The left foot was airborne for the last 1.060 s. It stayed at least 5 mm clear for 0.993 s, including the entire 0.880 s commanded traverse. Minimum traverse clearance was 12.48 mm and the final clearance was 112.93 mm. The pelvis had risen 62.71 mm from launch and the center of mass 80.70 mm, against the 265.00 mm rung rise. The left hand, right hand and right foot remained anchored throughout the shift and traverse. Over the final 500 ms the four forces averaged **3.52, 8.45, 0.00 and 320.26 N**. The independent verifier checked all 41 servo targets and reproduced all 18,820 measured states and loads. [Traverse replay, native loads and contact timeline](left_foot_liftoff/traverse/native_replay.json)
 
 In the earlier liftoff run the left foot remained airborne for the final 400 ms. The whole sole stayed at least 5 mm clear for the final 333 ms and ended 32.71 mm from rung 2. Both hands kept all five digit contacts. The right foot stayed loaded on rung 3. Maximum slip for the left hand, right hand and planted foot was 6.59, 8.97 and 12.90 mm/s respectively. In a continuation that held the last command, the right thumb lost opposition at 18.246 s while the wrist still carried +22.24 N. The left shoulder contacted rung 6 at 18.273 s. [Millisecond timeline](left_foot_liftoff/native_timeline.npz) · [Exact actuator targets](left_foot_liftoff/commands.npz) · [Constant-command continuation](left_foot_liftoff/endpoint_hold.json)
 
@@ -21,7 +21,7 @@ The forces are signed upward reactions from the named rungs. The sustained-unloa
 
 A second elevated-start trial verified the full last left-hand transfer after a sustained three-limb stance. The four destination supports lasted 4.311 s. The last two seconds averaged **7.49, 1.78, 210.86 and 114.22 N** (left hand, right hand, left foot and right foot). That run also had an earlier support violation during the right-hand release. [Last-hand measurements](upper_hand_diagnostic/last_hand_receipt.json)
 
-A separate run also made the left foot the first moving limb. It traversed with a minimum clearance of 17.52 mm and supported the robot on rung 3 for the last 2.060 s. [Left-foot-first commands and measurements](left_foot_transfer/README.md)
+A separate left-foot-first run traversed with at least 17.52 mm clearance and held rung 3 for its final 2.060 s. A crossed left-foot placement allowed the opposite right foot to unload as well. It reached 2.641 mm of clearance at the last complete command boundary, below the 5 mm traverse requirement. The next command brought the moving right knee into contact with the planted left foot at 12.437 s. [Left-foot-first commands and measurements](left_foot_transfer/README.md) · [Crossed-foot measurements and first collision](left_foot_transfer/crossed_opposite_release.json)
 
 ## Kinematic reference timeline
 
