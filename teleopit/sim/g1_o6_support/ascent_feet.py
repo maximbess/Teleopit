@@ -7,8 +7,8 @@ import numpy as np
 from scipy.optimize import linprog
 
 from teleopit.sim.g1_o6.diagnostics import region
-from .pose_contacts import FINGERS, LOADED_N, contact_group
 
+from .pose_contacts import FINGERS, LOADED_N, contact_group
 
 LIMBS = ("left_hand", "right_hand", "left_foot", "right_foot")
 # Largest upward reaction while the hand was classified as grasping in either
@@ -137,7 +137,7 @@ def _load_bounds(patches, targets, foot_caps):
     groups = np.array([p.group for p in patches])
     rows, bounds = [], []
     for limb in targets:
-        for group in (FINGERS if limb.endswith("_hand") else ("sole",)):
+        for group in FINGERS if limb.endswith("_hand") else ("sole",):
             selected = (limbs == limb) & (groups == group)
             rows.append(np.r_[-np.repeat(selected, 4).astype(float), 0.0])
             bounds.append(-LOADED_N)
@@ -183,7 +183,12 @@ def _balance(dynamics, bias, limits, patches, targets, foot_caps, corridor):
     rhs = np.r_[bias[6:], -bias[6:], rhs]
     equality = np.c_[dynamics[:6], np.zeros(6)]
     score = np.r_[np.full(n, 1.0e-8), 1.0]
-    solve = dict(A_eq=equality, b_eq=bias[:6], bounds=(0.0, None), method="highs")
+    solve = {
+        "A_eq": equality,
+        "b_eq": bias[:6],
+        "bounds": (0.0, None),
+        "method": "highs",
+    }
     solution = linprog(score, A_ub=rows, b_ub=rhs, **solve)
     if not solution.success or solution.x[-1] > 1.0 + 1.0e-8:
         return solution, None, None
@@ -354,21 +359,25 @@ class StaticSupport:
         moment = np.cross(np.array([p.position for p in patches]) - com, forces).sum(
             axis=0
         )
-        return dict(
-            feasible=bool(utilization[worst] <= 1.0 + 1.0e-8),
-            force_world_N=loads.tolist(),
-            actuator_torque_Nm=torque.tolist(),
-            moment_residual_Nm=float(np.linalg.norm(moment)),
-            force_residual_N=float(
+        return {
+            "feasible": bool(utilization[worst] <= 1.0 + 1.0e-8),
+            "force_world_N": loads.tolist(),
+            "actuator_torque_Nm": torque.tolist(),
+            "moment_residual_Nm": float(np.linalg.norm(moment)),
+            "force_residual_N": float(
                 np.linalg.norm(
                     loads.sum(axis=0)
                     + self.model.body_subtreemass[pelvis.id] * self.model.opt.gravity
                 )
             ),
-            friction_margin_N=float(min(friction)),
-            torque_margin_fraction=float(1.0 - utilization[worst]),
-            limiting_joint=self.model.joint(self.model.actuator_trnid[worst, 0]).name,
-            tested_upward_hand_margin_N=(TESTED_HAND_UPWARD_N - loads[:2, 2]).tolist(),
-            tested_lower_hand_margin_N=(loads[:2, 2] - TESTED_HAND_LOWER_N).tolist(),
-            minimum_required_hand_excess_N=excess,
-        )
+            "friction_margin_N": float(min(friction)),
+            "torque_margin_fraction": float(1.0 - utilization[worst]),
+            "limiting_joint": self.model.joint(
+                self.model.actuator_trnid[worst, 0]
+            ).name,
+            "tested_upward_hand_margin_N": (
+                TESTED_HAND_UPWARD_N - loads[:2, 2]
+            ).tolist(),
+            "tested_lower_hand_margin_N": (loads[:2, 2] - TESTED_HAND_LOWER_N).tolist(),
+            "minimum_required_hand_excess_N": excess,
+        }

@@ -8,9 +8,9 @@ import numpy as np
 from scipy.optimize import least_squares
 
 from teleopit.sim.g1_o6.diagnostics import region
-from teleopit.sim.g1_o6_support.ascent import SCENE, WholeBody, launch
+from teleopit.sim.g1_o6_support.ascent import WholeBody, launch
 from teleopit.sim.g1_o6_support.ascent_feet import FeetPlan, StaticSupport
-
+from teleopit.sim.g1_o6_support.ascent_launch import load_launch_model
 
 DEST = Path("docs/g1_o6/one_rung_ascent/seeds/right_foot.npz")
 # Terminal branch found by bounded multi-start IK. Coordinates are root XYZ
@@ -74,11 +74,11 @@ class SeedIK:
             for g in range(model.ngeom)
             if self.regions[g] == "environment" and model.geom(g).name
         ]
-        bodies = set(
+        bodies = {
             model.geom_bodyid[g]
             for g in range(model.ngeom)
             if self.regions[g] != "environment"
-        )
+        }
         self.pairs = {
             (g, body): i
             for i, (g, body) in enumerate((g, b) for g in env for b in sorted(bodies))
@@ -172,16 +172,18 @@ class SeedIK:
         self.allowed["right_foot"] = (
             "left_ladder_rung_02"
             if progress <= 0.25
-            else "left_ladder_rung_03" if progress >= 0.75 else None
+            else "left_ladder_rung_03"
+            if progress >= 0.75
+            else None
         )
 
 
 def build(out):
-    model = mujoco.MjModel.from_binary_path(str(SCENE))
+    model = load_launch_model()
     native = mujoco.MjData(model)
     static = StaticSupport(model)
     initial = launch()[0]
-    search = SeedIK(mujoco.MjModel.from_binary_path(str(SCENE)), initial)
+    search = SeedIK(load_launch_model(), initial)
     launch_coordinates = np.r_[np.zeros(6), initial[search.body.addr]]
     previous = MIXED.copy()
     progress = np.linspace(0.0, 1.0, 81)

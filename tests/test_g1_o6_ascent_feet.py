@@ -1,5 +1,5 @@
-from pathlib import Path
 import json
+from pathlib import Path
 
 import mujoco
 import numpy as np
@@ -80,7 +80,7 @@ def test_control_tick_receipt_reports_load_ramp_and_missing_patch(launch, tmp_pa
 
     _, data = launch
     (tmp_path / "manifest.json").write_text(
-        json.dumps(dict(scene=str(SCENE), scene_sha256=file_hash(SCENE)))
+        json.dumps({"scene": str(SCENE), "scene_sha256": file_hash(SCENE)})
     )
     support = np.tile([7, 7, 2, 2], (4, 1))
     support[-1, 3] = 3

@@ -1,8 +1,8 @@
 """Screen every commanded G6 pose for collision, gravity equilibrium and contact load transfer."""
 
 import argparse
-from collections import defaultdict
 import json
+from collections import defaultdict
 from pathlib import Path
 
 import mujoco
@@ -12,9 +12,9 @@ from scripts.g1_o6_ascent_check import load_scene
 from teleopit.sim.g1_o6.diagnostics import region
 from teleopit.sim.g1_o6_support.ascent_feet import (
     LIMBS,
-    StaticSupport,
     TESTED_HAND_LOWER_N,
     TESTED_HAND_UPWARD_N,
+    StaticSupport,
 )
 from teleopit.sim.g1_o6_support.ladder_campaign import file_hash
 from teleopit.sim.g1_o6_support.pose_contacts import GROUPS, LOADED_N
@@ -93,43 +93,44 @@ def extrema(row, result, time, support):
         row["force_failures"] += 1
         row.setdefault(
             "first_force_failure",
-            dict(t=time, receipt=result, support_rungs=support.tolist()),
+            {"t": time, "receipt": result, "support_rungs": support.tolist()},
         )
     margins = row.setdefault("minimum", {})
     for key in MARGINS:
         value = result.get(key)
         if value is not None and (key not in margins or value < margins[key]["value"]):
-            margins[key] = dict(
-                value=value, time_s=time, limiting_joint=result["limiting_joint"]
-            )
+            margins[key] = {
+                "value": value,
+                "time_s": time,
+                "limiting_joint": result["limiting_joint"],
+            }
     excess = result.get("minimum_required_hand_excess_N")
     if excess is not None and excess > row.get("max_required_hand_excess_N", -1.0):
         row.update(max_required_hand_excess_N=excess, hand_excess_at_s=time)
-    if "torque_margin_fraction" in result and result[
-        "torque_margin_fraction"
-    ] < row.get("min_torque_margin", np.inf):
+    torque_margin = result.get("torque_margin_fraction", np.inf)
+    if torque_margin < row.get("min_torque_margin", np.inf):
         row.update(
-            min_torque_margin=result["torque_margin_fraction"],
+            min_torque_margin=torque_margin,
             force_at_s=time,
             force_receipt=result,
         )
 
 
 def record_force(log, patches, force, static, i, time, phase, support, target):
-    samples = dict(
-        index=i,
-        time=time,
-        phase=phase,
-        feasible=force["feasible"],
-        support_rungs=support,
-        com_world_m=static.data.body("pelvis").subtree_com.copy(),
-        prescribed_swing_foot_fz_N=target,
-        limiting_joint=force.get("limiting_joint", ""),
-        force_world_N=force.get("force_world_N", np.full((4, 3), np.nan)),
-        actuator_torque_Nm=force.get(
+    samples = {
+        "index": i,
+        "time": time,
+        "phase": phase,
+        "feasible": force["feasible"],
+        "support_rungs": support,
+        "com_world_m": static.data.body("pelvis").subtree_com.copy(),
+        "prescribed_swing_foot_fz_N": target,
+        "limiting_joint": force.get("limiting_joint", ""),
+        "force_world_N": force.get("force_world_N", np.full((4, 3), np.nan)),
+        "actuator_torque_Nm": force.get(
             "actuator_torque_Nm", np.full(static.model.nu, np.nan)
         ),
-    )
+    }
     for name in (
         *MARGINS,
         "force_residual_N",
@@ -190,7 +191,7 @@ def evaluate(folder, stride=1, with_forces=True):
     model = load_scene(manifest, folder)
     data = mujoco.MjData(model)
     with np.load(folder / "trajectory.npz") as archive:
-        arrays = {k: archive[k] for k in archive}
+        arrays = dict(archive)
     regions = [region(model, body) for body in model.geom_bodyid]
     rung = {i: model.geom(f"left_ladder_rung_{i:02d}").id for i in (2, 3, 7, 8)}
     static = StaticSupport(model)
@@ -206,14 +207,14 @@ def evaluate(folder, stride=1, with_forces=True):
         support = arrays["support"][i]
         row = phases.setdefault(
             phase,
-            dict(
-                first_time_s=time,
-                samples=0,
-                bad_depth_m=0.0,
-                contact_pair=[],
-                at_s=time,
-                force_failures=0,
-            ),
+            {
+                "first_time_s": time,
+                "samples": 0,
+                "bad_depth_m": 0.0,
+                "contact_pair": [],
+                "at_s": time,
+                "force_failures": 0,
+            },
         )
         row["samples"] += 1
         row["last_time_s"] = time
@@ -233,14 +234,14 @@ def evaluate(folder, stride=1, with_forces=True):
         if depth > row["bad_depth_m"]:
             row.update(bad_depth_m=depth, contact_pair=pair, at_s=time)
     worst = max(phases.values(), key=lambda phase: phase["bad_depth_m"])
-    receipt = dict(
-        stride=stride,
-        samples=len(indices),
-        trajectory_sha256=file_hash(folder / "trajectory.npz"),
-        scene_sha256=manifest["scene_sha256"],
-        phases=phases,
-        worst=worst,
-    )
+    receipt = {
+        "stride": stride,
+        "samples": len(indices),
+        "trajectory_sha256": file_hash(folder / "trajectory.npz"),
+        "scene_sha256": manifest["scene_sha256"],
+        "phases": phases,
+        "worst": worst,
+    }
     if with_forces:
         write_trace(folder, receipt, log, patches)
     (folder / "screen.json").write_text(
