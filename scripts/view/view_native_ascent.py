@@ -12,7 +12,10 @@ from PIL import Image, ImageDraw
 from scripts.view.view_one_rung_ascent import camera, camera_groups
 from teleopit.sim.g1_o6_support.ascent_launch import load_launch_model
 from teleopit.sim.g1_o6_support.ascent_native_audit import END, START
+from teleopit.sim.g1_o6_support.guards import CRITERIA
 from teleopit.sim.g1_o6_support.ladder_campaign import file_hash
+from teleopit.sim.g1_o6_support.pose_contacts import LOADED_N
+from teleopit.sim.g1_o6_support.regrasp_measure import SUPPORTS
 
 SIZE = 400
 
@@ -98,7 +101,23 @@ def panel(pixels, trace, i, receipt):
         )
     detail, color = verdict_label(receipt, t)
     d.text((610, 428), detail, fill=color)
+    d.text((9, 466), unfinished_shift_label(trace, i, receipt), fill="#edc09d")
     return np.asarray(image)
+
+
+def unfinished_shift_label(trace, i, receipt):
+    for row in receipt["transfers"]:
+        limb = row["limb"]
+        if row["complete"] or trace["phase"][i] != limb + "_shift":
+            continue
+        k = SUPPORTS.index(limb)
+        force = trace["force"][i, k, 0, 2]
+        threshold = max(
+            LOADED_N, (1 - CRITERIA.unload_reduction) * abs(row["initial_source_fz_N"])
+        )
+        name = limb.replace("_", " ").capitalize()
+        return f"{name} carries {force:.1f} N on rung {row['source_rung']}. Unload threshold {threshold:.1f} N."
+    return ""
 
 
 def verdict_label(receipt, t):

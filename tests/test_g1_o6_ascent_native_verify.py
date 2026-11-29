@@ -325,6 +325,28 @@ def test_video_distinguishes_verified_prefix_from_contact_failure():
     assert "1/4" in verdict_label(receipt, 9.0)[0]
 
 
+def test_video_reports_measured_load_during_unfinished_weight_shift():
+    from scripts.view.view_native_ascent import unfinished_shift_label
+
+    trace = {"phase": np.array(["left_foot_shift"]), "force": np.zeros((1, 4, 2, 3))}
+    trace["force"][0, 2, 0, 2] = 84.515
+    receipt = {
+        "transfers": [
+            {"limb": "right_foot", "complete": True},
+            {
+                "limb": "left_foot",
+                "complete": False,
+                "initial_source_fz_N": 304.389,
+                "source_rung": 2,
+            },
+        ]
+    }
+    assert (
+        unfinished_shift_label(trace, 0, receipt)
+        == "Left foot carries 84.5 N on rung 2. Unload threshold 60.9 N."
+    )
+
+
 def test_moving_foot_contact_on_unassigned_rung_is_localized():
     from scripts.g1_o6_ascent_native_verify import Verdict, compare_observation
 

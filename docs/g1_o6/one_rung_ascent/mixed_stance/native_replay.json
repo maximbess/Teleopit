@@ -1,0 +1,193 @@
+{
+  "scope": "Right foot transfer from rung 2 to 3 followed by left-foot weight shift. Both hands remained grasped on rung 7. Left foot remained loaded on rung 2.",
+  "full_ascent_verdict": "INCOMPLETE",
+  "first_unmet_full_ascent_check": {
+    "check": "missing_two_second_terminal_window",
+    "time_s": 15.799999999999999,
+    "frame": 15800,
+    "limb": "robot"
+  },
+  "recording_first_runner_failure": null,
+  "recording_failed_runner_samples": 0,
+  "right_foot_transfer": "PASS",
+  "left_foot_transfer": "SHIFT_ONLY",
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "completed_support_rungs": [
+    7,
+    7,
+    2,
+    3
+  ],
+  "duration_s": 15.8,
+  "native_timestep_s": 0.001,
+  "control_interval_s": 0.02,
+  "samples": 15800,
+  "source_commands_sha256": "c1ee0c9473d3e48323dfa795f2a6672d951ccbfd26267ed49dd40e20dcc98e21",
+  "source_launch_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
+  "native_recording_sha256": "49ada70721eabdc7b790d051f8f1144ba2e4ea9c2817b6cdb615a6d122299f6b",
+  "per_step_assistance_sha256": "4cfdbf7c8d287d0d675c488eb85ef04a7e3f3909c6eb1629ac776b8ff526aad9",
+  "independent_measurements_sha256": "1376899b0fa61a7b33683304014a367c3891ac53f837434163395fb7954c595d",
+  "native_video_sha256": "c82a0c7dbf1de449719df8961271775594254eb326026759a769d7201fb1d17d",
+  "frames": 238,
+  "fps": 15,
+  "final_native_sample_s": 15.799,
+  "recorded_vs_independently_integrated_max_disagreement": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "zero_assistance": {
+    "passed": true,
+    "preparation_steps": 7000,
+    "total_steps": 22800,
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "method": "Applied generalized forces and body wrenches before and after every step. Free-root actuator force and the canonical ten O6 finger equality rows checked every step."
+  },
+  "transfers": [
+    {
+      "limb": "right_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": true,
+      "started_s": 0.5,
+      "initial_source_fz_N": 165.19800529163615,
+      "minimum_traverse_clearance_m": 0.017635953052936637,
+      "destination_fz_at_confirmation_N": 9.359889974188647,
+      "events_s": {
+        "unloaded": 1.84,
+        "source_contact_lost": 2.032,
+        "cleared": 2.608,
+        "first_destination_load": 8.231,
+        "destination_confirmed": 8.73
+      },
+      "final_continuous_destination_s": 0.769,
+      "all_three_anchors_persisted": true
+    },
+    {
+      "limb": "left_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": false,
+      "started_s": 9.0,
+      "initial_source_fz_N": 304.3893016248826,
+      "minimum_traverse_clearance_m": null,
+      "destination_fz_at_confirmation_N": null,
+      "events_s": {
+        "unloaded": null,
+        "source_contact_lost": null,
+        "cleared": null,
+        "first_destination_load": null,
+        "destination_confirmed": null
+      },
+      "final_continuous_destination_s": 0.0,
+      "all_three_anchors_persisted": true
+    }
+  ],
+  "last_two_seconds_mean_fz_N": [
+    5.195339854208202,
+    12.886493003358469,
+    149.29858592219867,
+    166.98377593445713
+  ],
+  "last_half_second_mean_fz_N": [
+    2.1957737894466844,
+    13.145321237160823,
+    95.73893317932635,
+    223.65773006653274
+  ],
+  "last_half_second_min_max_fz_N": [
+    [
+      -0.6001408546164648,
+      11.966263640286083,
+      84.34370936875227,
+      204.04690632804926
+    ],
+    [
+      4.672797947024761,
+      13.929867955509806,
+      112.2225084639446,
+      237.51784345864945
+    ]
+  ],
+  "final_world_fz_N": [
+    -0.6001408546164648,
+    13.929867955509806,
+    84.51469174703857,
+    237.13960295880088
+  ],
+  "left_unload_threshold_N": 60.877860324976524,
+  "lowest_instantaneous_left_foot_fz_N": 84.34370936875227,
+  "lowest_instantaneous_left_foot_time_s": 15.78,
+  "lowest_half_second_left_foot_window_s": [
+    15.3,
+    15.799999999999999
+  ],
+  "right_foot_top_patch_final_half_second": {
+    "window_s": [
+      15.3,
+      15.8
+    ],
+    "samples": 500,
+    "count_range": [
+      2,
+      2
+    ],
+    "mean_loaded_span_xy_m": [
+      4.251809847753307e-06,
+      0.00496236238003923
+    ],
+    "mean_pressure_center_xy_m": [
+      -0.03999267543769618,
+      -0.14722325704585945
+    ],
+    "tread_x_limits_m": [
+      -0.04,
+      0.04
+    ],
+    "endpoint_extrinsic_rpy_deg": [
+      6.479470225556207,
+      -2.0650797449178193,
+      -16.96446486105488
+    ],
+    "mean_site_normal_tilt_deg": 5.670893552517764,
+    "description": "Rung-local XY extrema of sole contact points with native normal force >=0.05 N, upward normal cosine >0.5, within 3 mm of tread height and 1 mm of footprint. Pressure center uses contact normal forces. Summed RF vertical reactions match independent integration at every sample."
+  },
+  "reproduce_from_repo_root": [
+    "python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/mixed_stance/commands.npz --out outputs/g1_o6/mixed_stance_replay",
+    "python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/mixed_stance_replay --out outputs/g1_o6/mixed_stance_replay",
+    "python -m scripts.view.view_native_ascent outputs/g1_o6/mixed_stance_replay --verification outputs/g1_o6/mixed_stance_replay/verification.json --out outputs/g1_o6/mixed_stance_replay/native.mp4"
+  ],
+  "verification_exit_code": "1 because the full four-limb ascent is incomplete. Transfer events and physical measurements are retained."
+}
