@@ -115,10 +115,9 @@ class AscentServos:
             }.get(stage, 1.0)
             if moving >= 2:
                 stance = 5 - moving
-                # Slight force overdrive overcomes the two legs' residual preload.
-                transfer = self.initial_forces[moving, 2] * unload * 1.05
-                f[moving, 2] -= transfer
-                f[stance, 2] += transfer
+                transfer = self.initial_forces[moving] * unload
+                f[moving] -= transfer
+                f[stance] += transfer
                 feet[moving - 2] *= 1 - unload
                 feet[stance - 2] = 1 - feet[moving - 2]
             else:

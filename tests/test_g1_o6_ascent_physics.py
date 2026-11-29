@@ -63,3 +63,26 @@ def test_compact_launch_fixture_recovers_measured_commands_and_grips():
         q, c = open_template(DEFAULT_FIXTURE, side)
         assert q.shape == qpos.shape and c.shape == ctrl.shape
         assert np.all((c[29:35] if side == "left" else c[35:]) == 0)
+
+
+def test_swing_foot_receives_zero_commanded_force_during_traverse():
+    import mujoco
+    from teleopit.sim.g1_o6_support.ascent_launch import (
+        load_launch_model,
+        measured_launch,
+    )
+    from teleopit.sim.g1_o6_support.ascent_servos import AscentServos
+
+    model = load_launch_model()
+    data = mujoco.MjData(model)
+    data.qpos[:], data.qvel[:], data.ctrl[:] = measured_launch()
+    mujoco.mj_forward(model, data)
+    controller = AscentServos(
+        model, data, dict(phase=np.array(["right_foot_traverse"]))
+    )
+    mujoco.mj_copyData(controller.ref, model, data)
+    centers = data.site_xpos[controller.sites] + controller.patch_offsets
+    for moving in (2, 3):
+        f = controller.desired_forces(data, centers, moving, "right_foot_traverse", 0.5)
+        np.testing.assert_array_equal(f[moving], np.zeros(3))
+        assert f[5 - moving, 2] > 0
