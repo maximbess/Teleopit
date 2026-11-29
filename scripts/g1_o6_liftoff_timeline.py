@@ -17,6 +17,8 @@ from teleopit.sim.g1_o6_support.ladder_campaign import file_hash
 class SoleGeometry:
     """Eligible left-sole counterparts, ladder-only counterparts and source rung."""
 
+    query_bound_m = 0.5
+
     def __init__(self, model):
         self.model = model
         self.pairs = LimbGap(model, 2)
@@ -51,9 +53,8 @@ class SoleGeometry:
         return lower
 
     def clearance(self, data):
-        # geom_clearance queries up to 100 mm and provides a separating-plane
-        # certificate when MuJoCo returns zero for a separated convex pair.
-        best = np.full(3, 0.1)
+        # The wider query preserves clearances above 100 mm during traverse.
+        best = np.full(3, self.query_bound_m)
         nearest = [("", "")] * 3
         lower = self.lower_bounds(data)
         for k in np.argsort(lower):
@@ -64,7 +65,9 @@ class SoleGeometry:
                 continue
             a, b = int(self.pairs.a[k]), int(self.pairs.b[k])
             try:
-                distance, _ = geom_clearance(self.model, data, a, b)
+                distance, _ = geom_clearance(
+                    self.model, data, a, b, max_distance=self.query_bound_m
+                )
             except ValueError:
                 distance = 0.0
             improved = needed & (distance < best)

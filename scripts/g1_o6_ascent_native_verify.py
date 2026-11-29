@@ -8,7 +8,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from scripts.g1_o6_ascent_physics import LimbGap
+from scripts.g1_o6_ascent_physics import CONTROL_DT, LimbGap
+from teleopit.sim.g1_o6.holding import COMMAND_RATE_RAD_S
 from teleopit.sim.g1_o6_support.ascent_launch import (
     DEFAULT_FIXTURE,
     fixture,
@@ -127,6 +128,89 @@ def swing_gap(gaps, model, data, moving, touched):
     if moving not in gaps:
         gaps[moving] = LimbGap(model, moving)
     return gaps[moving].minimum(data)
+
+
+def target_slew(times, targets, preceding, names):
+    delta = np.diff(targets, axis=0, prepend=np.asarray(preceding)[None, :])
+    rates = np.abs(delta) / CONTROL_DT
+
+    def measured(index):
+        i, j = map(int, index)
+        return {
+            "target_index": i,
+            "time_s": float(times[i]),
+            "motor_index": j,
+            "motor": names[j],
+            "delta_rad": float(delta[i, j]),
+            "rate_rad_s": float(rates[i, j]),
+        }
+
+    peak = np.unravel_index(np.argmax(rates), rates.shape)
+    # The limit is inclusive. Allow only roundoff at saturated 20 ms steps.
+    over = np.argwhere(rates > COMMAND_RATE_RAD_S + 1e-10)
+    return {
+        "limit_rad_s": COMMAND_RATE_RAD_S,
+        "target_interval_s": CONTROL_DT,
+        "tested_target_motor_transitions": int(rates.size),
+        "peak": measured(peak),
+        "over_limit_motor_transitions": len(over),
+        "first_violation": measured(over[0]) if len(over) else None,
+    }
+
+
+def check_native_commands(trace, launch_ctrl, names, verdict):
+    steps = round(CONTROL_DT / DT)
+    targets = trace["ctrl"]
+    summary = target_slew(trace["time"][::steps], targets[::steps], launch_ctrl, names)
+    first = summary["first_violation"]
+    if first:
+        verdict.fail(
+            "command_slew",
+            first["target_index"] * steps,
+            first["motor"],
+            motor_index=first["motor_index"],
+            delta_rad=first["delta_rad"],
+            rate_rad_s=first["rate_rad_s"],
+            limit_rad_s=COMMAND_RATE_RAD_S,
+        )
+    changed = targets[1:] != targets[:-1]
+    changed[steps - 1 :: steps] = False
+    offclock = np.argwhere(changed)
+    summary["offclock_motor_changes"] = len(offclock)
+    if len(offclock):
+        before, j = map(int, offclock[0])
+        verdict.fail(
+            "offclock_control_change",
+            before + 1,
+            names[j],
+            motor_index=j,
+            delta_rad=float(targets[before + 1, j] - targets[before, j]),
+        )
+    summary["passed"] = first is None and not len(offclock)
+    return summary
+
+
+def command_audit(trace, launch_ctrl, model, verdict):
+    names = [model.actuator(k).name for k in range(model.nu)]
+    ascent = check_native_commands(trace, launch_ctrl, names, verdict)
+    source = fixture()
+    prep = source["preparation_ctrl"]
+    times = (np.arange(len(prep)) - len(prep)) * CONTROL_DT
+    preparation = target_slew(times, prep, source["initial_ctrl"], names)
+    bad = preparation["first_violation"]
+    if bad:
+        verdict.fail(
+            "preparation_command_slew",
+            0,
+            bad["motor"],
+            preparation_time_s=bad["time_s"],
+            rate_rad_s=bad["rate_rad_s"],
+        )
+    return {
+        "passed": ascent["passed"] and bad is None,
+        "preparation": preparation,
+        "ascent": ascent,
+    }
 
 
 def compare_observation(a, i, obs, stage, moving, verdict):
@@ -477,6 +561,7 @@ def verify(run, out, baseline=False):
     a = load_recording(run)
     v = Verdict(a["time"])
     model, d, audit, errors = prepare()
+    slew = command_audit(a, d.ctrl.copy(), model, v)
     prep_steps = len(audit.rows)
     pitch = d.geom("left_ladder_rung_08").xpos - d.geom("left_ladder_rung_07").xpos
     m, state_error = replay(a, model, d, audit, v)
@@ -516,6 +601,7 @@ def verify(run, out, baseline=False):
         "transfers": entries,
         "completed_support_rungs": end.tolist(),
         "zero_assistance": assistance,
+        "control_slew": slew,
         "max_replay_disagreement": state_error,
         "matches_recorded_state": state_error["qpos_absmax"] <= 1e-7
         and state_error["qvel_absmax"] <= 1e-5,

@@ -414,3 +414,39 @@ def test_liftoff_replay_labels_certified_gap_and_continuing_source_contact():
         unfinished_shift_label(a, 1, receipt)
         == "Left foot has left rung 2. Certified clearance at least 30.0 mm."
     )
+
+
+@pytest.mark.parametrize(
+    "last_step, passed", [(0.02000000000000002, True), (0.024576, False)]
+)
+def test_twenty_ms_control_slew_includes_every_motor(last_step, passed):
+    from scripts.g1_o6_ascent_native_verify import Verdict, check_native_commands
+
+    clock = np.arange(47) * 0.001
+    targets = np.array([[0.01, 0.0], [0.02, 0.02], [0.01, 0.02 + last_step]])
+    trace = {"time": clock, "ctrl": np.repeat(targets, 20, axis=0)[: len(clock)]}
+    v = Verdict(clock)
+    report = check_native_commands(trace, np.zeros(2), ["knee", "elbow"], v)
+    assert report["passed"] == passed
+    assert report["tested_target_motor_transitions"] == 6
+    assert report["peak"]["rate_rad_s"] == pytest.approx(last_step / 0.02)
+    if not passed:
+        assert v.first()["check"] == "command_slew"
+        assert v.first()["time_s"] == pytest.approx(0.04)
+        assert v.first()["limb"] == "elbow"
+        assert report["over_limit_motor_transitions"] == 1
+
+
+def test_checks_first_target_against_launch_and_detects_offclock_edits():
+    from scripts.g1_o6_ascent_native_verify import Verdict, check_native_commands
+
+    clock = np.arange(40) * 0.001
+    ctrl = np.zeros((40, 2))
+    ctrl[13:20, 0] = 0.005
+    v = Verdict(clock)
+    report = check_native_commands(
+        {"time": clock, "ctrl": ctrl}, np.array([0.0, 0.03]), ["knee", "elbow"], v
+    )
+    assert v.first()["check"] == "command_slew" and v.first()["frame"] == 0
+    assert v.failures["offclock_control_change"]["frame"] == 13
+    assert report["offclock_motor_changes"] == 1 and not report["passed"]

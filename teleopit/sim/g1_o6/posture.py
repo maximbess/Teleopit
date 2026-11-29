@@ -71,8 +71,10 @@ def housing_geoms(model, side):
     ]
 
 
-def geom_clearance(model, data, first, second):
-    distance = float(mujoco.mj_geomDistance(model, data, first, second, 0.1, None))
+def geom_clearance(model, data, first, second, *, max_distance=0.1):
+    distance = float(
+        mujoco.mj_geomDistance(model, data, first, second, max_distance, None)
+    )
     if distance != 0:
         return distance, "native"
     # MuJoCo can return exact zero for separated convex meshes (upstream #3383).
@@ -81,7 +83,7 @@ def geom_clearance(model, data, first, second):
     vertices = [world_vertices(model, data, g) for g in (first, second)]
     directions = np.vstack([data.geom_xmat[g].reshape(3, 3).T for g in (first, second)])
     return min(
-        0.1, separating_gap(*vertices, directions)
+        max_distance, separating_gap(*vertices, directions)
     ), "separating_plane_lower_bound"
 
 

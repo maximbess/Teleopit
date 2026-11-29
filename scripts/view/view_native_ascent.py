@@ -9,6 +9,7 @@ import mujoco
 import numpy as np
 from PIL import Image, ImageDraw
 
+from scripts.g1_o6_liftoff_timeline import SoleGeometry
 from scripts.view.view_one_rung_ascent import camera, camera_groups
 from teleopit.sim.g1_o6_support.ascent_launch import load_launch_model
 from teleopit.sim.g1_o6_support.ascent_native_audit import END, START
@@ -160,7 +161,18 @@ def verdict_label(receipt, t):
     return detail, color
 
 
-def render(run, verification, out, fps=15):
+def frame_scenery(model, data, trace, i, sole):
+    data.qpos[:] = trace["qpos"][i]
+    mujoco.mj_kinematics(model, data)
+    # Rendering uses inertial-frame positions from mj_comPos.
+    mujoco.mj_comPos(model, data)
+    mujoco.mj_camlight(model, data)
+    if sole and trace["phase"][i] in ("left_foot_lift", "left_foot_traverse"):
+        distances, _ = sole.clearance(data)
+        trace["gap"][i] = distances[0]
+
+
+def render(run, verification, out, fps=15, wide_clearance=False):
     run, verification, out = map(Path, (run, verification, out))
     if fps <= 0:
         raise ValueError("Frame rate must be positive")
@@ -168,6 +180,7 @@ def render(run, verification, out, fps=15):
     clock = a["time"]
     model = load_launch_model()
     data = mujoco.MjData(model)
+    sole = SoleGeometry(model) if wide_clearance else None
     cams = Cameras(model)
     # Select native presolver states on the 1 ms clock. The exact final observation
     # is always shown, including failures between video frame times.
@@ -178,11 +191,7 @@ def render(run, verification, out, fps=15):
         imageio.get_writer(str(out), fps=fps, quality=8) as writer,
     ):
         for i in frames:
-            data.qpos[:] = a["qpos"][i]
-            mujoco.mj_kinematics(model, data)
-            # Rendering uses inertial-frame positions from mj_comPos.
-            mujoco.mj_comPos(model, data)
-            mujoco.mj_camlight(model, data)
+            frame_scenery(model, data, a, i, sole)
             writer.append_data(panel(cams.render(model, data, renderer), a, i, r))
     meta = {
         "recording_sha256": r["recording_sha256"],
@@ -196,6 +205,7 @@ def render(run, verification, out, fps=15):
         "final_native_sample": int(frames[-1]),
         "final_native_time_s": float(clock[-1]),
         "final_fz_N": a["force"][-1, :, :, 2].sum(axis=1).tolist(),
+        "wide_left_sole_query_bound_m": sole.query_bound_m if sole else None,
         "method": "Original recorded native qpos; signed force from independent contact solver replay. Each view shows the same native sample.",
     }
     out.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
@@ -208,8 +218,17 @@ def main():
     p.add_argument("--verification", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--fps", type=float, default=15)
+    p.add_argument(
+        "--wide-clearance",
+        action="store_true",
+        help="Measure displayed left-sole clearances with a 500 mm query bound.",
+    )
     args = p.parse_args()
-    print(render(args.run, args.verification, args.out, args.fps)["video_sha256"])
+    print(
+        render(args.run, args.verification, args.out, args.fps, args.wide_clearance)[
+            "video_sha256"
+        ]
+    )
 
 
 if __name__ == "__main__":
