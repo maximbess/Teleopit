@@ -1,0 +1,190 @@
+{
+  "verified_utc_date": "2026-11-29",
+  "scope": "Native right-foot transfer, followed by measured left-foot unloading on rung 2.",
+  "left_foot_unloading_threshold_observed": true,
+  "left_foot_transfer_complete": false,
+  "full_ascent_verdict": "INCOMPLETE",
+  "first_unmet_full_ascent_check": {
+    "check": "missing_two_second_terminal_window",
+    "time_s": 16.1,
+    "frame": 16100,
+    "limb": "robot"
+  },
+  "native_guard_violations": 0,
+  "source_commands_sha256": "4cc48e314f5d395a4ceb3e3d3c4c6bb6a558a1731ba77006af97f11071c7107b",
+  "previous_mixed_stance_commands_sha256": "c1ee0c9473d3e48323dfa795f2a6672d951ccbfd26267ed49dd40e20dcc98e21",
+  "first_control_interval_different_from_previous_mixed_stance_s": 15.52,
+  "duration_s": 16.1,
+  "samples": 16100,
+  "timestep_s": 0.001,
+  "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
+  "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "recording_sha256": "f1931e00f6fb6283124cf9b2b04370e690b3d89b1bae9808ae8091541a3eb660",
+  "native_measurements_sha256": "dbb61ef7b96367d0d95cc6907408711495f57f4a7b301eb632d1fdee6cb2da42",
+  "assistance_sha256": "b01c7b2c1155be98e7cf21e63936f7322b01dc71f1de78641a530b7cac0901d0",
+  "max_recorded_vs_reintegrated_disagreement": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "zero_assistance": {
+    "passed": true,
+    "preparation_steps": 7000,
+    "steps": 23100,
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ]
+  },
+  "right_foot_transfer": {
+    "limb": "right_foot",
+    "source_rung": 2,
+    "destination_rung": 3,
+    "complete": true,
+    "started_s": 0.5,
+    "initial_source_fz_N": 165.19800529163615,
+    "minimum_traverse_clearance_m": 0.017635953052936637,
+    "destination_fz_at_confirmation_N": 9.359889974188647,
+    "events_s": {
+      "unloaded": 1.84,
+      "source_contact_lost": 2.032,
+      "cleared": 2.608,
+      "first_destination_load": 8.231,
+      "destination_confirmed": 8.73
+    },
+    "final_continuous_destination_s": 0.769,
+    "all_three_anchors_persisted": true
+  },
+  "left_foot_shift_started_s": 9.0,
+  "left_source_rung": 2,
+  "left_source_shift_initial_fz_N": 304.3893016248826,
+  "left_source_unload_threshold_N": 60.877860324976524,
+  "threshold_observation_rule": "Absolute source vertical force at most 20% of force at shift entry. Each native sample represents one millisecond. Windows include their start and exclude their stop.",
+  "below_threshold_intervals": [
+    {
+      "start_s": 15.791,
+      "stop_exclusive_s": 15.8,
+      "samples": 9
+    },
+    {
+      "start_s": 15.808,
+      "stop_exclusive_s": 15.889,
+      "samples": 81
+    },
+    {
+      "start_s": 15.92,
+      "stop_exclusive_s": 15.923,
+      "samples": 3
+    },
+    {
+      "start_s": 16.04,
+      "stop_exclusive_s": 16.042,
+      "samples": 2
+    }
+  ],
+  "total_below_threshold_samples": 95,
+  "total_below_threshold_s": 0.095,
+  "longest_continuous_below_threshold_s": 0.081,
+  "first_below_threshold_s": 15.791,
+  "first_below_threshold_fz_N": 60.54635867979205,
+  "minimum_left_fz_N": 46.998794998000605,
+  "minimum_left_fz_time_s": 15.859,
+  "final_left_fz_N": 74.73486713226178,
+  "below_threshold_at_last_sample": false,
+  "minimum_half_second_mean_left_fz_N": 70.81609171250835,
+  "minimum_half_second_mean_interval_s": [
+    15.6,
+    16.1
+  ],
+  "source_contact": {
+    "samples_with_contact": 7100,
+    "shift_samples": 7100,
+    "first_contact_lost_s": null,
+    "source_contact_absent_intervals": [],
+    "first_five_mm_clearance_s": null,
+    "first_destination_load_s": null,
+    "signed_gap_definition": "With a sole/rung native contact, the smallest native contact distance. Else minimum MuJoCo distance between rung 2 and all collidable left ankle-roll sole geoms. Negative values denote penetration.",
+    "maximum_signed_source_gap_m": -6.8518493775256e-05,
+    "maximum_signed_source_gap_time_s": 16.099,
+    "source_gap_at_minimum_force_m": -0.0002204042971238087,
+    "final_signed_source_gap_m": -6.8518493775256e-05,
+    "minimum_and_maximum_contact_count": [
+      1,
+      7
+    ]
+  },
+  "anchored_supports": {
+    "order": [
+      "left_hand",
+      "right_hand",
+      "right_foot"
+    ],
+    "rungs": [
+      7,
+      7,
+      3
+    ],
+    "stable_fraction": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "maximum_slip_m_s": [
+      0.003788746695512627,
+      0.0049421335928073835,
+      0.011583156222252491
+    ]
+  },
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "last_half_second_mean_fz_N": [
+    3.0540000824877978,
+    14.371462371525297,
+    70.81609171250467,
+    245.95354798173483
+  ],
+  "endpoint_fz_N": [
+    8.741849974140674,
+    13.848228540743984,
+    74.73486713226178,
+    240.12977042842437
+  ],
+  "completed_support_rungs": [
+    7,
+    7,
+    2,
+    3
+  ],
+  "reproduce_from_repo_root": [
+    "python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/mixed_stance/unloading/commands.npz --out outputs/g1_o6/br1_replay",
+    "python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/br1_replay --out outputs/g1_o6/br1_replay"
+  ],
+  "verification_exit_code": "1 for the incomplete four-limb ascent. The left-foot events and full native measurements are retained."
+}
