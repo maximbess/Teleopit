@@ -61,3 +61,25 @@ def test_a_changed_prefix_cannot_be_extended(tmp_path):
     np.savez(trajectory, qpos=np.ones((2, 58)), ctrl=np.zeros((2, 41)))
     with pytest.raises(ValueError, match="checked prefix"):
         read_prefix(folder, (3, 2, 1, 0), 0.045, True, {})
+
+
+def test_reference_begins_at_measured_velocity_and_settles():
+    import mujoco
+
+    from scripts.g1_o6_ascent_reference import settle_launch_motion
+    from teleopit.sim.g1_o6_support.ascent import DT, velocities
+    from teleopit.sim.g1_o6_support.ascent_launch import (
+        load_launch_model,
+        measured_launch,
+    )
+
+    model = load_launch_model()
+    q, v, _ = measured_launch()
+    poses = np.tile(q, (8, 1))
+    settle_launch_motion(model, poses, v)
+    np.testing.assert_array_equal(poses[0], q)
+    v_first = np.empty(model.nv)
+    mujoco.mj_differentiatePos(model, v_first, DT, poses[0], poses[1])
+    np.testing.assert_allclose(v_first, v, atol=1e-12)
+    np.testing.assert_array_equal(poses[-2:], np.tile(q, (2, 1)))
+    np.testing.assert_allclose(velocities(model, poses, DT)[-1], 0, atol=1e-12)

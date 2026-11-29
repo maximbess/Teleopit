@@ -260,6 +260,15 @@ def read_prefix(prefix, order, shift, spread_patch, arrays):
     return events, qprev, cprev
 
 
+def settle_launch_motion(model, poses, velocity):
+    """Match the measured launch tangent, then settle into the first four-contact hold."""
+    # Offsets in units of a control interval. Adjacent differences give the
+    # initial measured speed, a reversal to the hold pose and zero terminal speed.
+    for i, offset in enumerate((1.0, 1.25, 1.0, 0.5, 0.125), start=1):
+        poses[i] = poses[0]
+        mujoco.mj_integratePos(model, poses[i], velocity, offset * DT)
+
+
 def enforce_limits(planner, arrays):
     ik = planner.ik
     angles = arrays["qpos"][:, ik.addr]
@@ -328,6 +337,7 @@ def run(folder, order, shift, prefix=None, spread_patch=True):
     arrays = {k: np.asarray(v) for k, v in arrays.items()}
     n = len(arrays["qpos"])
     p = builder.p
+    settle_launch_motion(p.model, arrays["qpos"], p.v0)
     enforce_limits(p, arrays)
     arrays.update(
         time=np.arange(n) * DT,
@@ -335,6 +345,7 @@ def run(folder, order, shift, prefix=None, spread_patch=True):
         source_rung=np.tile(INITIAL, (n, 1)),
         destination_rung=np.tile(np.array(INITIAL) + 1, (n, 1)),
     )
+    arrays["qvel"][0] = p.v0
     folder.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(folder / "trajectory.npz", **arrays)
     manifest = {
@@ -357,7 +368,9 @@ def run(folder, order, shift, prefix=None, spread_patch=True):
         "source_directory": (ARCHIVE / "free_left_1/release").as_posix(),
         "seed_sha256": file_hash(SEED),
     }
-    (folder / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (folder / "manifest.json").write_bytes(
+        (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    )
 
 
 if __name__ == "__main__":

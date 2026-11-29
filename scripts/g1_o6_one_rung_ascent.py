@@ -190,7 +190,9 @@ def generate(order, output, knot_s=0.1, shift=1.0, setback=0.0, yaw=0.0):
         .max(axis=0)
         .tolist(),
     }
-    (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+    (output / "manifest.json").write_bytes(
+        (json.dumps(manifest, indent=2) + "\n").encode("utf-8")
+    )
     print(order, manifest["max_ik_position_error_m"], flush=True)
     return manifest
 
