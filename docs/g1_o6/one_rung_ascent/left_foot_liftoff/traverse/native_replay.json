@@ -1,0 +1,397 @@
+{
+  "verified_utc_date": "2026-11-29",
+  "scope": "Continuous physical right-foot transfer from rung 2 to 3 followed by the left foot leaving rung 2 and traversing while airborne. The left foot has yet to load rung 3.",
+  "right_foot_transfer_verdict": "PASS",
+  "left_foot_liftoff_verdict": "PASS",
+  "commanded_left_foot_traverse_verdict": "PASS",
+  "commanded_traverse_interval_s": [
+    17.94,
+    18.34
+  ],
+  "commanded_traverse_duration_s": 0.4,
+  "commanded_traverse_minimum_eligible_clearance_m": 0.012476069419892809,
+  "continuous_5mm_clearance_including_preceding_lift_s": 0.513,
+  "commanded_traverse_left_sole_displacement_xyz_m": [
+    -0.044265017221709946,
+    0.009046436876241126,
+    0.048034132946332075
+  ],
+  "left_foot_destination_loaded": false,
+  "full_ascent_verdict": "INCOMPLETE",
+  "first_unmet_full_ascent_check": {
+    "check": "missing_two_second_terminal_window",
+    "time_s": 18.34,
+    "frame": 18340,
+    "limb": "robot"
+  },
+  "recording_guard_violations": 0,
+  "command_sha256": "cd17c1c9942b010586368bca625eefc49a1c9104530d2f17987232970a86b4f7",
+  "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
+  "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "recording_sha256": "ffef10500cb9c96e2bcc57fedbfd4071d17a9ab74ffd96a86b14957034f941e7",
+  "measurements_sha256": "572b269edfc0e11161d4f93c77abaab3bef4ed434244680eba5aaef0a7e34a8b",
+  "assistance_sha256": "942612f9b0281b35cf0f7f5a58abd04dfd6b9d2486429001f9e395f3d9fbd94a",
+  "timeline_sha256": "c4a1f79ba41da244e41e75c358953f248224769cbd8422b2f605cf253c8fade9",
+  "video_sha256": "d68deaa71d6d6f7ae822b99b39bf3f660f0bbd16eb6385a7015f4a8734f21539",
+  "video_fps": 15,
+  "video_sha256_scope": "Hash of the released H.264 file. Reruns use the native sample indices recorded in the timeline.",
+  "video_frames": 277,
+  "final_video_sample_s": 18.339,
+  "duration_s": 18.34,
+  "native_samples": 18340,
+  "native_step_s": 0.001,
+  "max_native_replay_error": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "zero_assistance": {
+    "passed": true,
+    "preparation_steps": 7000,
+    "total_monitored_steps": 25340,
+    "columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ]
+  },
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "right_foot_transfer": {
+    "limb": "right_foot",
+    "source_rung": 2,
+    "destination_rung": 3,
+    "complete": true,
+    "started_s": 0.0,
+    "initial_source_fz_N": 164.31453195438246,
+    "minimum_traverse_clearance_m": 0.010458813806647808,
+    "destination_fz_at_confirmation_N": 11.341871310961672,
+    "events_s": {
+      "unloaded": 1.84,
+      "source_contact_lost": 2.032,
+      "cleared": 3.819,
+      "first_destination_load": 9.607,
+      "destination_confirmed": 10.125
+    },
+    "final_continuous_destination_s": 2.0020000000000002,
+    "all_three_anchors_persisted": true
+  },
+  "left_foot_transfer": {
+    "limb": "left_foot",
+    "source_rung": 2,
+    "destination_rung": 3,
+    "complete": false,
+    "started_s": 12.6,
+    "initial_source_fz_N": 288.7138606452143,
+    "minimum_traverse_clearance_m": 0.012476069419892809,
+    "destination_fz_at_confirmation_N": null,
+    "events_s": {
+      "unloaded": 17.12,
+      "source_contact_lost": 17.731,
+      "cleared": 17.827,
+      "first_destination_load": null,
+      "destination_confirmed": null
+    },
+    "final_continuous_destination_s": 0.0,
+    "all_three_anchors_persisted": true
+  },
+  "source_unload_threshold_N": 57.74277212904286,
+  "at_lift_entry_left_source_fz_N": 46.639120452306486,
+  "physical_milestones": {
+    "left_shift_start": {
+      "time_s": 12.6,
+      "world_fz_N": [
+        7.939038258707481,
+        2.134733933265215,
+        288.7138606452143,
+        28.696487714527045
+      ],
+      "rungs": [
+        7,
+        7,
+        2,
+        3
+      ]
+    },
+    "left_unload_first_observed": {
+      "time_s": 17.12,
+      "world_fz_N": [
+        4.244922393768773,
+        9.299170440545756,
+        57.54547540020835,
+        263.37002837550773
+      ],
+      "rungs": [
+        7,
+        7,
+        2,
+        3
+      ]
+    },
+    "lift_phase_started": {
+      "time_s": 17.6,
+      "world_fz_N": [
+        3.77412721180866,
+        9.132180425511836,
+        46.639120452306486,
+        274.4211046917999
+      ],
+      "rungs": [
+        7,
+        7,
+        2,
+        3
+      ]
+    },
+    "traverse_phase_started": {
+      "time_s": 17.94,
+      "world_fz_N": [
+        5.26910477411014,
+        4.300998395876926,
+        0.0,
+        352.46686116789164
+      ],
+      "rungs": [
+        7,
+        7,
+        0,
+        3
+      ]
+    },
+    "first_absent_source_contact": {
+      "time_s": 17.731,
+      "world_fz_N": [
+        3.272897022762079,
+        7.136498485736242,
+        0.0,
+        314.93022959914555
+      ],
+      "rungs": [
+        7,
+        7,
+        0,
+        3
+      ]
+    },
+    "uninterrupted_source_detachment_started": {
+      "time_s": 17.76,
+      "world_fz_N": [
+        6.705942442126203,
+        7.17659481624159,
+        0.0,
+        309.07954892773927
+      ],
+      "rungs": [
+        7,
+        7,
+        0,
+        3
+      ]
+    },
+    "first_5mm_all_geometry": {
+      "time_s": 17.827,
+      "world_fz_N": [
+        5.302032429934227,
+        6.8731324545288075,
+        0.0,
+        308.720818663161
+      ],
+      "rungs": [
+        7,
+        7,
+        0,
+        3
+      ]
+    },
+    "first_30mm_all_geometry": {
+      "time_s": 18.061999999999998,
+      "world_fz_N": [
+        5.406857069992807,
+        1.8076748375759983,
+        0.0,
+        324.91723649554865
+      ],
+      "rungs": [
+        7,
+        7,
+        0,
+        3
+      ]
+    },
+    "endpoint": {
+      "time_s": 18.339,
+      "world_fz_N": [
+        3.6926020910605395,
+        8.496235896691529,
+        0.0,
+        333.51087103608694
+      ],
+      "rungs": [
+        7,
+        7,
+        0,
+        3
+      ]
+    }
+  },
+  "source_absence_intervals": [
+    {
+      "start_s": 17.731,
+      "stop_exclusive_s": 17.732,
+      "samples": 1
+    },
+    {
+      "start_s": 17.743,
+      "stop_exclusive_s": 17.744,
+      "samples": 1
+    },
+    {
+      "start_s": 17.753,
+      "stop_exclusive_s": 17.759,
+      "samples": 6
+    },
+    {
+      "start_s": 17.76,
+      "stop_exclusive_s": 18.34,
+      "samples": 580
+    }
+  ],
+  "final_continuous_source_detachment_s": 0.58,
+  "final_lift_clearance_m": {
+    "all_eligible_m": 0.06278777492340148,
+    "all_ladder_m": 0.06278777492340148,
+    "source_m": 0.06278777492340148
+  },
+  "first_5mm_clearance_s": {
+    "all_eligible_m": 17.827,
+    "all_ladder_m": 17.827,
+    "source_m": 17.827
+  },
+  "first_30mm_clearance_s": {
+    "all_eligible_m": 18.061999999999998,
+    "all_ladder_m": 18.061999999999998,
+    "source_m": 18.061999999999998
+  },
+  "certified_above_5mm_intervals": [
+    {
+      "start_s": 17.827,
+      "stop_exclusive_s": 18.34,
+      "samples": 513
+    }
+  ],
+  "certified_above_30mm_intervals": [
+    {
+      "start_s": 18.062,
+      "stop_exclusive_s": 18.34,
+      "samples": 278
+    }
+  ],
+  "nearest_geom_pairs_at_endpoint_in_order_above": [
+    [
+      "left_foot_omni_019_collision",
+      "left_ladder_rung_02"
+    ],
+    [
+      "left_foot_omni_019_collision",
+      "left_ladder_rung_02"
+    ],
+    [
+      "left_foot_omni_019_collision",
+      "left_ladder_rung_02"
+    ]
+  ],
+  "clearance_method": "Minimum across collision-eligible left sole pairs, across all ladder pairs, and across rung 2 pairs. Native distances with a conservative separating-plane fallback use a 100 mm query bound; the video's online certificate is capped at 30 mm.",
+  "lift_start_left_sole_xyz_m": [
+    -0.6577306599172658,
+    0.13919772384356294,
+    0.5522937271105932
+  ],
+  "lift_end_left_sole_xyz_m": [
+    -0.7267774621922294,
+    0.10368443655666407,
+    0.614143110067677
+  ],
+  "endpoint_right_sole_height_above_left_site_m": 0.20263867472548291,
+  "left_sole_displacement_during_lift_m": [
+    -0.06904680227496363,
+    -0.03551328728689887,
+    0.061849382957083754
+  ],
+  "support_from_left_shift_through_endpoint": {
+    "limbs": [
+      "left_hand",
+      "right_hand",
+      "right_foot"
+    ],
+    "rungs": [
+      7,
+      7,
+      3
+    ],
+    "stable_fractions": [
+      1.0,
+      1.0,
+      1.0
+    ],
+    "maximum_slip_m_s": [
+      0.006764058036388874,
+      0.011981849578883643,
+      0.013425316781688188
+    ],
+    "opposed_grasp_fraction_LH_RH": [
+      1.0,
+      1.0
+    ]
+  },
+  "last_500ms_mean_fz_N": [
+    5.166522554914095,
+    5.200416852593607,
+    0.0,
+    324.1231303211173
+  ],
+  "endpoint_fz_N": [
+    3.6926020910605395,
+    8.496235896691529,
+    0.0,
+    333.51087103608694
+  ],
+  "endpoint_measured_rungs": [
+    7,
+    7,
+    0,
+    3
+  ],
+  "reproduce_from_repo_root": [
+    "python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_liftoff/traverse/commands.npz --out outputs/g1_o6/lf_traverse_replay",
+    "python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/lf_traverse_replay --out outputs/g1_o6/lf_traverse_replay",
+    "python -m scripts.view.view_native_ascent outputs/g1_o6/lf_traverse_replay --verification outputs/g1_o6/lf_traverse_replay/verification.json --out outputs/g1_o6/lf_traverse_replay/native.mp4",
+    "python -m scripts.g1_o6_liftoff_timeline outputs/g1_o6/lf_traverse_replay --verification outputs/g1_o6/lf_traverse_replay/verification.json --video outputs/g1_o6/lf_traverse_replay/native.mp4 --out outputs/g1_o6/lf_traverse_replay/native_timeline.npz"
+  ],
+  "verification_exit_code": "1 for the incomplete four-limb ascent. The right transfer, left liftoff and clear traverse are recorded independently."
+}

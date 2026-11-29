@@ -21,6 +21,12 @@
   "timeline_sha256": "112c1abd31e0f345b068deae57163f989c0c035e996bfa8cdc24ef3ac3a8beb1",
   "video_sha256": "fb00c55d672a89b0f030a5c9ce18e9647f14a20241dd10c69c16b5b97ecae90a",
   "video_fps": 15,
+  "video_reproduction": {
+    "matching_native_frame_indices": 274,
+    "matching_frame_timestamps_and_loads": true,
+    "rerender_decoded_rgb_rmse_out_of_255": 0.6878354,
+    "note": "The SHA-256 identifies the released MP4. A second H.264 render selected identical physical samples and reproduced the labels, with small decoded pixel differences."
+  },
   "video_frames": 274,
   "final_video_sample_s": 18.159,
   "duration_s": 18.16,
