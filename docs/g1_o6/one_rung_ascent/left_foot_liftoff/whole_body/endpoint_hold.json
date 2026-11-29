@@ -1,0 +1,58 @@
+{
+  "experiment": "next 20 ms target after the accepted body-corrected advance",
+  "source_file": "commands.npz",
+  "source_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "continuation_start_s": 19.56,
+  "continuation_duration_s": 0.02,
+  "hold_target": "continuation_ctrl from commands.npz, applied for 20 native 1 ms steps using the same state.",
+  "units": "Signed vertical world reactions on the robot in newtons. Slips are tangential contact speeds. Sample times use the recording's pre-step clock.",
+  "retained_gate_failures": [
+    {
+      "time_s": 19.566,
+      "guard": "anchored support lost or slipped: left_hand",
+      "loaded_grasps_LH_RH": [
+        false,
+        true
+      ],
+      "slip_LH_RH_LF_RF_m_s": [
+        0.007376335947511066,
+        0.009630813256439608,
+        0.0,
+        0.017307177246841974
+      ],
+      "opposed_digit_normal_loads_LH_RH_N": [
+        [
+          16.7153881879434,
+          10.069007941180239,
+          3.5528816784057033,
+          0.0,
+          16.120489709133164
+        ],
+        [
+          30.232244655589675,
+          15.264484460887555,
+          17.321272479949197,
+          12.76614922337076,
+          7.272401124913186
+        ]
+      ],
+      "fz_LH_RH_LF_RF_N": [
+        6.6407423787538296,
+        3.619190594429554,
+        0.0,
+        363.6394055176225
+      ],
+      "unintended_geometry_pairs": [],
+      "COM_xyz_m": [
+        -0.6096817091546892,
+        0.06714575660339618,
+        1.3875380373666089
+      ],
+      "COM_velocity_m_s": [
+        0.02762459822587297,
+        0.1420444692187301,
+        0.1285769311648058
+      ]
+    }
+  ]
+}

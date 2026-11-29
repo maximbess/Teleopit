@@ -1,8 +1,8 @@
 # G1 one-rung ascent with O6 hands
 
-The 76.60 s whole-body **kinematic reference passes**. The right foot and left foot advance from rung 2 to rung 3, then the right hand and left hand regrasp on rung 8. The terminal four-contact stance lasts 3.00 s. An independent checker reconstructs all 76,601 poses at 1 ms resolution. A static force solution exists at every 20 ms command. [Replay with both hand close-ups](replay.mp4) · [Kinematic check](kinematic_check.json) · [Static force audit](screen.json)
+**The right foot completes its rung 2 → 3 transfer with both hands gripping rung 7 throughout. The full floating ascent remains incomplete.** From the measured launch, the left sole then rises 170.68 mm and stays airborne for the last 1.800 s. Both opposed grasps and the planted right foot hold through the final video frame at 19.559 s. The next command loses the left ring-finger contact at 19.566 s, while the left foot is still below rung 3. [Watch the continuous zero-assistance replay](left_foot_liftoff/whole_body/native.mp4) · [Endpoint loads and reproduction](left_foot_liftoff/whole_body/README.md)
 
-**In floating physics, the right foot reaches rung 3 and the left foot subsequently lifts from rung 2 and begins its traverse.** The same native simulation starts at the measured launch with both hands on rung 7 and both feet on rung 2. A servo preview adjusts the wrist and digit targets when the thumb or one of the four fingers is about to lose its loaded contact. The right-foot landing controller seats the toe on rung 3 before beginning the left-foot shift. The full-ascent criterion still requires both feet on rung 3, both hands on rung 8, the one-pitch pelvis and COM displacement, and a two-second terminal hold. [Watch the continuous native replay through left-foot traverse](left_foot_liftoff/traverse/native.mp4) · [Read the independent contact and load measurements](left_foot_liftoff/traverse/native_replay.json)
+The 76.60 s whole-body **kinematic reference passes**. The right foot and left foot advance from rung 2 to rung 3, then the right hand and left hand regrasp on rung 8. The terminal four-contact stance lasts 3.00 s. An independent checker reconstructs all 76,601 poses at 1 ms resolution. A static force solution exists at every 20 ms command. [Replay with both hand close-ups](replay.mp4) · [Kinematic check](kinematic_check.json) · [Static force audit](screen.json)
 
 ## Measured native runs
 
@@ -11,9 +11,14 @@ The 76.60 s whole-body **kinematic reference passes**. The right foot and left f
 | Measured launch, right foot on 3 and left still on 2, final 0.5 s mean of the unloading run | 2.25 | 10.39 | 48.92 | 272.77 |
 | Measured launch, left foot airborne after the right-foot transfer, last 1 ms sample at 18.159 s | 7.35 | 2.62 | 0.00 | 298.39 |
 | Measured launch, left foot in traverse, last 1 ms sample at 18.819 s | 4.53 | 9.58 | 0.00 | 320.11 |
+| Measured launch, both hands on 7 and right foot on 3, last video sample at 19.559 s | 9.38 | 3.75 | 0.00 | 348.87 |
+| Same run, mean over the last 0.500 s of left-foot traverse | 14.34 | 6.91 | 0.00 | 319.75 |
+| Independent elevated start, both hands on 8 and feet on 3, final 2 s mean of the last-hand trial | 7.49 | 1.78 | 210.86 | 114.22 |
 | Independent elevated start, both hands on 8 and feet on 3, final 2 s mean of the original upper-hand trial | 6.17 | 3.22 | 152.46 | 172.48 |
 
-The left foot was airborne for the last 1.060 s. It stayed at least 5 mm clear for 0.993 s, including the entire 0.880 s commanded traverse. Minimum traverse clearance was 12.48 mm and the final clearance was 112.93 mm. The pelvis had risen 62.71 mm from launch and the center of mass 80.70 mm, against the 265.00 mm rung rise. The left hand, right hand and right foot remained anchored throughout the shift and traverse. Over the final 500 ms the four forces averaged **3.52, 8.45, 0.00 and 320.26 N**. The independent verifier checked all 41 servo targets and reproduced all 18,820 measured states and loads. [Traverse replay, native loads and contact timeline](left_foot_liftoff/traverse/native_replay.json)
+The longest verified continuous climb used bounded waist, leg, wrist and finger commands. The right foot accepted rung 3 at 10.125 s. The left sole cleared every eligible surface by at least 5 mm for the last 1.733 s and ended 94.59 mm below the planted sole. The pelvis rose 67.10 mm and the center of mass rose 92.10 mm against the required 265 mm. Independent reintegration reproduced all 19,560 measured states and reactions, and verified zero assistance on 26,560 steps including launch preparation. [Full independent check](left_foot_liftoff/whole_body/verification.json) · [First lost contact](left_foot_liftoff/whole_body/endpoint_hold.json)
+
+In the earlier 18.820 s trial, the left foot was airborne for the last 1.060 s. It stayed at least 5 mm clear for 0.993 s, including the entire 0.880 s commanded traverse. Minimum traverse clearance was 12.48 mm and the final clearance was 112.93 mm. The pelvis had risen 62.71 mm from launch and the center of mass 80.70 mm, against the 265.00 mm rung rise. The left hand, right hand and right foot remained anchored throughout the shift and traverse. Over the final 500 ms the four forces averaged **3.52, 8.45, 0.00 and 320.26 N**. The independent verifier checked all 41 servo targets and reproduced all 18,820 measured states and loads. [Traverse replay, native loads and contact timeline](left_foot_liftoff/traverse/native_replay.json)
 
 In the earlier liftoff run the left foot remained airborne for the final 400 ms. The whole sole stayed at least 5 mm clear for the final 333 ms and ended 32.71 mm from rung 2. Both hands kept all five digit contacts. The right foot stayed loaded on rung 3. Maximum slip for the left hand, right hand and planted foot was 6.59, 8.97 and 12.90 mm/s respectively. In a continuation that held the last command, the right thumb lost opposition at 18.246 s while the wrist still carried +22.24 N. The left shoulder contacted rung 6 at 18.273 s. [Millisecond timeline](left_foot_liftoff/native_timeline.npz) · [Exact actuator targets](left_foot_liftoff/commands.npz) · [Constant-command continuation](left_foot_liftoff/endpoint_hold.json)
 
@@ -84,10 +89,10 @@ python -m scripts.view.view_one_rung_ascent outputs/g1_o6/ascent_repeat --fps 15
 # Replay the successful native right-foot transfer.
 python -m scripts.g1_o6_verify_right_foot_transfer --out outputs/g1_o6/right_foot_transfer
 
-# Reintegrate and measure the continuous right-foot transfer and left-foot liftoff.
-python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_liftoff/commands.npz --out outputs/g1_o6/lf_liftoff
+# Reintegrate the longest continuous floating run and render its three camera views.
+python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_liftoff/whole_body/commands.npz --out outputs/g1_o6/lf_liftoff
 python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/lf_liftoff --out outputs/g1_o6/lf_liftoff
-python -m scripts.view.view_native_ascent outputs/g1_o6/lf_liftoff --verification outputs/g1_o6/lf_liftoff/verification.json --out outputs/g1_o6/lf_liftoff/native.mp4
+python -m scripts.view.view_native_ascent outputs/g1_o6/lf_liftoff --verification outputs/g1_o6/lf_liftoff/verification.json --out outputs/g1_o6/lf_liftoff/native.mp4 --wide-clearance
 
 # Repeat the standing control, direct servo replay and original feedback trial.
 python -m scripts.g1_o6_ascent_physics --baseline-hold --out outputs/g1_o6/ascent_hold

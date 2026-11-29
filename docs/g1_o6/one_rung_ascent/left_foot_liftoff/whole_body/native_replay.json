@@ -1,0 +1,231 @@
+{
+  "scope": "Continuous actuator-only floating simulation from the lower stance. Right foot on rung 3. Left foot in traverse. Full ascent incomplete.",
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "recording": {
+    "mode": "diagnostic_continuation",
+    "command_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+    "recording_sha256": "c32f37161679511d5fa7b0a38f9423b53197b71defb8a9ff3ef1e6b97616585d",
+    "launch_errors": 0.0,
+    "samples": 19560,
+    "first_runner_failure": null,
+    "failed_runner_samples": 0
+  },
+  "physical_ascent_verdict": "FAIL",
+  "remaining_terminal_criterion": [
+    "missing_two_second_terminal_window"
+  ],
+  "replay": {
+    "preparation_steps": 7000,
+    "zero_assistance_steps": 26560,
+    "max_replay_disagreement": {
+      "qpos_absmax": 0.0,
+      "qvel_absmax": 0.0,
+      "fz_absmax_N": 0.0
+    },
+    "actuator_slew_pass": true,
+    "video_frames_decoded": 295,
+    "video_fps": 15,
+    "video_size": [
+      1200,
+      480
+    ],
+    "last_video_sample": 19559
+  },
+  "endpoint": {
+    "sample_time_s": 19.559,
+    "measured_rungs": [
+      7,
+      7,
+      0,
+      3
+    ],
+    "signed_vertical_N": [
+      9.381510261225193,
+      3.7546121717396286,
+      0.0,
+      348.8722313700138
+    ],
+    "last_500_ms_mean_signed_vertical_N": [
+      14.338453397956092,
+      6.9072288547369824,
+      0.0,
+      319.7535093442846
+    ],
+    "slip_m_s": [
+      0.006788409494106305,
+      0.01005032393975964,
+      0.0,
+      0.016120339867266794
+    ],
+    "digit_order": [
+      "thumb",
+      "index",
+      "middle",
+      "ring",
+      "pinky"
+    ],
+    "opposed_digit_normal_N": [
+      [
+        14.538435499201025,
+        12.278411451274627,
+        3.4191961720946518,
+        3.2546557105882012,
+        10.707868889009177
+      ],
+      [
+        30.36890116964175,
+        13.657731872101804,
+        16.75481291978695,
+        14.03701487044958,
+        10.202453521193851
+      ]
+    ],
+    "pose_row_order": [
+      "left_sole",
+      "right_sole",
+      "pelvis",
+      "center_of_mass"
+    ],
+    "launch_xyz_m": [
+      [
+        -0.6547196388609368,
+        0.12019440668320337,
+        0.5514514084958604
+      ],
+      [
+        -0.653894091360465,
+        -0.12070370712395559,
+        0.5515773093842445
+      ],
+      [
+        -0.721606627939908,
+        0.0012703205174715957,
+        1.3422907842284004
+      ],
+      [
+        -0.6153448904661453,
+        0.0009751738906583668,
+        1.2945624792595933
+      ]
+    ],
+    "end_xyz_m": [
+      [
+        -0.8013292345589351,
+        0.12499759011667991,
+        0.7221278845414657
+      ],
+      [
+        -0.5985023193949826,
+        -0.12736188129533357,
+        0.8167149388840419
+      ],
+      [
+        -0.7097438021131443,
+        0.1270808580055409,
+        1.4093891266185143
+      ],
+      [
+        -0.6098875490603011,
+        0.06616981719301201,
+        1.386665608660558
+      ]
+    ],
+    "displacement_xyz_m": [
+      [
+        -0.14660959569799836,
+        0.004803183433476535,
+        0.17067647604560532
+      ],
+      [
+        0.055391771965482395,
+        -0.006658174171377984,
+        0.26513762949979736
+      ],
+      [
+        0.01186282582676379,
+        0.1258105374880693,
+        0.06709834239011392
+      ],
+      [
+        0.005457341405844196,
+        0.06519464330235365,
+        0.09210312940096466
+      ]
+    ],
+    "left_sole_rise_from_launch_m": 0.17067647604560532,
+    "vertical_distance_to_planted_sole_m": 0.0945870543425762,
+    "end_clearance_m": 0.11474010261306278,
+    "nearest_geom_pair": [
+      "left_foot_omni_016_collision",
+      "left_ladder_rung_03"
+    ],
+    "continuous_contact_free_s": 1.8,
+    "continuous_clearance_at_least_5mm_s": 1.733,
+    "traverse_duration_s": 1.62,
+    "minimum_traverse_clearance_m": 0.012476069419892809,
+    "pelvis_and_COM_target_displacement_m": [
+      0.096452,
+      0,
+      0.265
+    ]
+  },
+  "next_command_first_violation": {
+    "time_s": 19.566,
+    "guard": "anchored support lost or slipped: left_hand",
+    "loaded_grasps_LH_RH": [
+      false,
+      true
+    ],
+    "slip_LH_RH_LF_RF_m_s": [
+      0.007376335947511066,
+      0.009630813256439608,
+      0.0,
+      0.017307177246841974
+    ],
+    "opposed_digit_normal_loads_LH_RH_N": [
+      [
+        16.7153881879434,
+        10.069007941180239,
+        3.5528816784057033,
+        0.0,
+        16.120489709133164
+      ],
+      [
+        30.232244655589675,
+        15.264484460887555,
+        17.321272479949197,
+        12.76614922337076,
+        7.272401124913186
+      ]
+    ],
+    "fz_LH_RH_LF_RF_N": [
+      6.6407423787538296,
+      3.619190594429554,
+      0.0,
+      363.6394055176225
+    ],
+    "unintended_geometry_pairs": [],
+    "COM_xyz_m": [
+      -0.6096817091546892,
+      0.06714575660339618,
+      1.3875380373666089
+    ],
+    "COM_velocity_m_s": [
+      0.02762459822587297,
+      0.1420444692187301,
+      0.1285769311648058
+    ]
+  },
+  "published_files_sha256": {
+    "commands.npz": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+    "native.mp4": "6f72616a75410e7a02353defb670f65f3c1863f9efb1276f47b82e9b70bf8ec8",
+    "native_timeline.npz": "dd160e896907bc1c0161e80074d81748052ca8f61c3a9acc7b16b3a12c169d85",
+    "verification.json": "d1238bc6f7be51fb312c41d083df7e9bdf8eff4ff4d82738740428933d146688",
+    "endpoint_hold.json": "ff0bd37ec8a91110bf1f448dec12a2b0a9461e0273e53e4f1670d7ff8bf1db55"
+  }
+}
