@@ -1,0 +1,31 @@
+{
+  "transfer": "right_foot",
+  "source_rung": 2,
+  "destination_rung": 3,
+  "verdict": "PASS",
+  "first_failure": null,
+  "duration_s": 10.0,
+  "native_step_s": 0.001,
+  "control_step_s": 0.02,
+  "traverse_minimum_clearance_m": 0.01588706528964745,
+  "destination_continuous_support_s": 2.177,
+  "maximum_anchored_slip_m_s": 0.008275417179232294,
+  "final_world_Fz_N": [
+    3.1090256511719008,
+    12.551741403838305,
+    301.55289072337246,
+    18.20993248200091
+  ],
+  "unintended_loaded_contact_steps": 0,
+  "anchored_grasp_failure_steps": 0,
+  "verified_native_steps": 10000,
+  "command_sha256": "5de7087bea2a40079151ea05081e13ed393a165610db7013a66de1000fa61763",
+  "phase_start_s": {
+    "initial_hold": 0.0,
+    "right_foot_shift": 0.5,
+    "right_foot_lift": 2.02,
+    "right_foot_traverse": 4.02,
+    "right_foot_land": 7.36,
+    "right_foot_load": 7.84
+  }
+}
