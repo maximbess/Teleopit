@@ -13,3 +13,11 @@ The verifier reconstructs the archived launch and integrates the controls once, 
 Both hands stay on their measured contacts through a right-sided lateral shift. At 2.02 s the right foot begins to lift. It traverses from 4.02 s with at least 15.89 mm of whole-foot clearance. At 6.70 s `ToeLanding` captures the attained sole and wrist frames. It guides the toe forward over the tread and then down, using bounded joint targets, measured stance rotation and hand reactions. The descent begins at 7.36 s and the load phase at 7.84 s. The highest slip on any anchored contact is 8.28 mm/s.
 
 The endpoint has supports on rungs 7, 7, 2 and 3 in left-hand, right-hand, left-foot and right-foot order. The full one-rung ascent additionally requires the left-foot transfer, both hand transfers, and the final two-second stance.
+
+## Deeper placement
+
+A second verified stream places the right sole site at world x = −0.578 m, about 12 mm behind the rung center and 96 mm forward of the first landing. The controller begins the final reach at 7.48 s, descends at 7.76 s, and enters the load phase at 8.24 s. Both hands and the stationary foot stay on their assigned rungs throughout the 10.26 s replay. The minimum traverse clearance is 17.64 mm and destination support persists for 2.029 s. The right foot remains lightly loaded, averaging about 9 N during the last two seconds.
+
+```console
+python -m scripts.g1_o6_verify_right_foot_transfer --commands docs/g1_o6/one_rung_ascent/right_foot_transfer/deep_commands.npz --out outputs/g1_o6/right_foot_transfer_deep
+```

@@ -12,7 +12,12 @@ from teleopit.sim.g1_o6_support.ascent_grasp_feedback import GraspFeedback
 class ToeLanding:
     """Track a horizontal reach and descent, preserving the measured support preload."""
 
-    def __init__(self, model, data, support_fz):
+    def __init__(
+        self, model, data, support_fz, *, forward_x=-0.667, reach_s=0.65, descent_s=0.65
+    ):
+        if min(reach_s, descent_s) <= 0:
+            raise ValueError("Landing intervals must be positive")
+        self.forward_x, self.reach_s, self.descent_s = forward_x, reach_s, descent_s
         self.model = model
         self.grip = GraspFeedback(model)
         self.sites = [model.site(name).id for name in SITES]
@@ -53,14 +58,14 @@ class ToeLanding:
         )[0]
 
     @staticmethod
-    def blend(time):
-        u = np.clip(time / 0.65, 0.0, 1.0)
+    def blend(time, duration):
+        u = np.clip(time / duration, 0.0, 1.0)
         return u * u * (3.0 - 2.0 * u)
 
     def goal(self, time):
         pos = self.positions[3].copy()
-        pos[0] += (-0.667 - pos[0]) * self.blend(time)
-        pos[2] += (0.814 - pos[2]) * self.blend(time - 0.65)
+        pos[0] += (self.forward_x - pos[0]) * self.blend(time, self.reach_s)
+        pos[2] += (0.814 - pos[2]) * self.blend(time - self.reach_s, self.descent_s)
         return pos
 
     def command(self, data, time, support_fz):
