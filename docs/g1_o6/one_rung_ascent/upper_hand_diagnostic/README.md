@@ -4,13 +4,16 @@ This independent MuJoCo experiment begins with both feet on rung 3 and both hand
 
 The replay applies the recorded 41 position targets every 20 ms, integrates gravity and the floating robot every 1 ms, and measures signed contact forces, digit opposition, tangential slip, support stability, unintended contacts and external assistance. One integration runs through all 36 s, including earlier guard failures. The separate ascent replay begins at the measured launch with both feet on rung 2.
 
-Run this command from the repository root.
+[Watch the 36-second native replay](replay.mp4). The synchronized whole-body and hand views identify the elevated seed, show signed support loads, and retain the earlier grasp-loss annotation through the final hold.
+
+Run these commands from the repository root to regenerate the measurements and video.
 
 ```console
 python -m scripts.g1_o6_upper_hand_diagnostic --out outputs/g1_o6/upper_hand_diagnostic
+python -m scripts.view.view_upper_hand_diagnostic --measurements outputs/g1_o6/upper_hand_diagnostic/measurements.npz --out outputs/g1_o6/upper_hand_diagnostic/replay.mp4
 ```
 
-The command writes `receipt.json` and `measurements.npz`. The arrays use support order LH, RH, LF, RF. The second support axis is source/destination for each limb. Times bound half-open intervals, so the terminal two seconds contain 2,000 native measurements.
+The first command writes `receipt.json` and `measurements.npz`. The arrays use support order LH, RH, LF, RF. The second support axis is source/destination for each limb. Times bound half-open intervals, so the terminal two seconds contain 2,000 native measurements.
 
 | Final two seconds, signed upward N | LH 8 | RH 8 | LF 3 | RF 3 |
 | --- | ---: | ---: | ---: | ---: |
