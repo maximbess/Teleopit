@@ -17,6 +17,22 @@ def camera(distance, azimuth, elevation):
     return cam
 
 
+def camera_groups(model):
+    """Keep ladder geometry in each close-up while hiding links outside its wrist."""
+    full = model.geom_group.copy()
+    pelvis = model.body("pelvis").id
+    groups = [full]
+    for side in ("left", "right"):
+        detail = full.copy()
+        for g, body in enumerate(model.geom_bodyid):
+            if model.body_rootid[body] == pelvis and not model.body(
+                body
+            ).name.startswith((side + "_o6_", side + "_wrist_")):
+                detail[g] = 5
+        groups.append(detail)
+    return groups
+
+
 def render(run, output, fps=15):
     if fps <= 0:
         raise ValueError("FPS must be positive")
@@ -25,7 +41,9 @@ def render(run, output, fps=15):
     data = mujoco.MjData(model)
     options = mujoco.MjvOption()
     options.geomgroup[3] = 0
+    options.geomgroup[5] = 0
     options.sitegroup[:] = 0
+    groups = camera_groups(model)
     cameras = [camera(2.7, 55, -6), camera(0.36, 38, -5), camera(0.36, -38, -5)]
     tips = [
         [
@@ -47,14 +65,15 @@ def render(run, output, fps=15):
             for cam, hand in zip(cameras[1:], tips):
                 cam.lookat[:] = np.mean(data.xpos[hand], axis=0)
             tiles = []
-            for cam in cameras:
+            for cam, group in zip(cameras, groups):
+                model.geom_group[:] = group
                 renderer.update_scene(data, camera=cam, scene_option=options)
                 tiles.append(renderer.render().copy())
             image = Image.fromarray(np.concatenate(tiles, axis=1))
             draw = ImageDraw.Draw(image)
             draw.rectangle((0, 0, 3 * size, 24), fill="#102027")
             draw.rectangle((0, size - 26, 3 * size, size), fill="#102027")
-            titles = ("Whole body", "Left O6", "Right O6")
+            titles = ("Whole body", "Left O6 and ladder", "Right O6 and ladder")
             rungs = arrays["support"][i]
             for k, title in enumerate(titles):
                 draw.text((size * k + 8, 5), title, fill="white")

@@ -1,36 +1,44 @@
-"""Use the measured four-support state when the redistributed run is available."""
+"""Exercise the checker on the measured 6.88–7.00 s rung-7 preparation."""
 
 import json
 from pathlib import Path
+import shutil
 
-import mujoco
 import numpy as np
 import pytest
 
-from scripts.g1_o6_ascent_check import check_run, sensitivity_checks
-from teleopit.sim.g1_o6_support.ladder_campaign import file_hash
+from scripts.g1_o6_ascent_check import check_run, load_scene, sensitivity_checks
 
 
 @pytest.fixture
 def recorded_hold(tmp_path):
     scene = Path("outputs/g1_o6/g6_thumb_reference/runs/control_screen/scene.mjb")
-    recorded = Path(
-        "outputs/g1_o6/rung7_redistribution_verified/free_left_1/release/commands.npz"
-    )
-    if not scene.exists() or not recorded.exists():
-        pytest.skip("Reproduce the verified rung-7 recording first")
-    model = mujoco.MjModel.from_binary_path(str(scene))
+    bundle = Path("docs/g1_o6/one_rung_ascent/scene.mjb.gz")
+    baseline = Path("docs/g1_o6/rung7_redistribution")
+    if not scene.is_file():
+        if not bundle.is_file():
+            pytest.skip("Requires the G6 scene or the published reference bundle")
+        shutil.copyfile(bundle, tmp_path / "scene.mjb.gz")
     manifest = {
         "scene": scene.as_posix(),
-        "scene_sha256": file_hash(scene),
-        "joint_names": [model.joint(j).name for j in range(model.njnt)],
+        "scene_sha256": json.loads((baseline / "verification.json").read_bytes())[
+            "model"
+        ]["source_model_sha256"],
         "thresholds": {},
     }
+    model = load_scene(manifest, tmp_path)
+    manifest["joint_names"] = [model.joint(j).name for j in range(model.njnt)]
     (tmp_path / "manifest.json").write_text(json.dumps(manifest))
-    with np.load(recorded) as archive:
-        keep = (archive["time"] >= 6.87999) & (archive["time"] <= 7.00001)
-        values = {key: archive[key][keep] for key in ("time", "qpos", "qvel", "ctrl")}
-        grip = archive["grip_request"][keep]
+    with np.load(
+        Path(__file__).parent / "fixtures/g1_o6_rung7_measured_hold.npz"
+    ) as archive:
+        ledger = json.loads((baseline / "raw_sha256.json").read_bytes())
+        assert (
+            str(archive["source_sha256"])
+            == ledger["free_left_1/release"]["commands.npz"]
+        )
+        values = {key: archive[key] for key in ("time", "qpos", "qvel", "ctrl")}
+        grip = archive["grip_request"]
     values["time"] -= values["time"][0]
     n = len(grip)
     support = np.tile([7, 7, 2, 2], (n, 1))
@@ -141,8 +149,9 @@ def test_bundle_loads_reference_with_archived_scene_missing(recorded_hold):
     path = recorded_hold / "manifest.json"
     manifest = json.loads(path.read_text())
     source = Path(manifest["scene"])
-    with gzip.open(recorded_hold / "scene.mjb.gz", "wb", compresslevel=1) as bundle:
-        bundle.write(source.read_bytes())
+    if source.is_file():
+        with gzip.open(recorded_hold / "scene.mjb.gz", "wb", compresslevel=1) as bundle:
+            bundle.write(source.read_bytes())
     manifest["scene"] = "absent/scene.mjb"
     path.write_text(json.dumps(manifest))
     model, _, _ = read_run(recorded_hold)
@@ -153,3 +162,22 @@ def test_bundle_loads_reference_with_archived_scene_missing(recorded_hold):
         bundle.write(b"invalid scene")
     with pytest.raises(ValueError, match="SHA-256"):
         read_run(recorded_hold)
+
+
+def test_hand_detail_keeps_ladder_and_filters_obstructing_links(recorded_hold):
+    from scripts.g1_o6_ascent_check import read_run
+    from scripts.view.view_one_rung_ascent import camera_groups
+
+    model, _, _ = read_run(recorded_hold)
+    whole, left, right = camera_groups(model)
+    assert np.array_equal(whole, model.geom_group)
+    for k in range(model.ngeom):
+        if not model.geom(k).name or model.geom_group[k] == 3:
+            continue
+        body = model.body(model.geom_bodyid[k]).name
+        if body.startswith("left_o6_"):
+            assert left[k] == whole[k] and right[k] == 5
+        if body == "torso_link":
+            assert left[k] == right[k] == 5
+    rung = model.geom("left_ladder_rung_07").id
+    assert left[rung] == right[rung] == whole[rung]
