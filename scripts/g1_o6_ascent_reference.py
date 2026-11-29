@@ -111,7 +111,6 @@ class Reference:
 
     def foot(self, phase, u):
         k = phase.limb
-        side = k - 2
         a, b = FOOT_PROGRESS[phase.stage]
         progress = a + (b - a) * smooth(u)
         if k == 2 and self.left is None:
@@ -120,10 +119,7 @@ class Reference:
         nominal[3:7] /= np.linalg.norm(nominal[3:7])
         if k == 3 and progress == 0:
             nominal = self.p.q0.copy()
-        goals = self.arm_sites((7, 7)) + [
-            self.sole(s, progress if i == side else float(k == 2))
-            for i, s in enumerate(("left", "right"))
-        ]
+        goals = self.endpoint_targets(phase, u)
         desired_y = self.com_target(phase, u, nominal)
         allowed = [(7,), (7,), (2, 3) if k == 2 else (2,), (2, 3) if k == 3 else (3,)]
         self.q, e, c = self.ik.solve(
@@ -281,6 +277,23 @@ def enforce_limits(planner, arrays):
         arrays["ctrl"][i] += new[planner.act_addr] - old[planner.act_addr]
 
 
+def complete_arrays(p, arrays, qprev, cprev):
+    for key, values in arrays.items():
+        values.append({"qpos": qprev, "ctrl": cprev}.get(key, values[-1]))
+    arrays = {k: np.asarray(v) for k, v in arrays.items()}
+    n = len(arrays["qpos"])
+    settle_launch_motion(p.model, arrays["qpos"], p.v0)
+    enforce_limits(p, arrays)
+    arrays.update(
+        time=np.arange(n) * DT,
+        qvel=velocities(p.model, arrays["qpos"], DT),
+        source_rung=np.tile(INITIAL, (n, 1)),
+        destination_rung=np.tile(np.array(INITIAL) + 1, (n, 1)),
+    )
+    arrays["qvel"][0] = p.v0
+    return arrays
+
+
 def run(folder, order, shift, prefix=None, spread_patch=True):
     builder = Reference(shift, spread_patch)
     qprev = builder.q.copy()
@@ -332,20 +345,8 @@ def run(folder, order, shift, prefix=None, spread_patch=True):
             events[-1]["max_solver_residual"],
             flush=True,
         )
-    for key, values in arrays.items():
-        values.append({"qpos": qprev, "ctrl": cprev}.get(key, values[-1]))
-    arrays = {k: np.asarray(v) for k, v in arrays.items()}
-    n = len(arrays["qpos"])
     p = builder.p
-    settle_launch_motion(p.model, arrays["qpos"], p.v0)
-    enforce_limits(p, arrays)
-    arrays.update(
-        time=np.arange(n) * DT,
-        qvel=velocities(p.model, arrays["qpos"], DT),
-        source_rung=np.tile(INITIAL, (n, 1)),
-        destination_rung=np.tile(np.array(INITIAL) + 1, (n, 1)),
-    )
-    arrays["qvel"][0] = p.v0
+    arrays = complete_arrays(p, arrays, qprev, cprev)
     folder.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(folder / "trajectory.npz", **arrays)
     manifest = {

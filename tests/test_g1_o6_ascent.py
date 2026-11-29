@@ -58,6 +58,13 @@ def test_a_changed_prefix_cannot_be_extended(tmp_path):
     (folder / "prefix_check.json").write_text(
         json.dumps({"passed": True, "sha256": hashes})
     )
+    arrays = {"qpos": [], "ctrl": []}
+    _, q, c = read_prefix(folder, (3, 2, 1, 0), 0.045, True, arrays)
+    np.testing.assert_array_equal(q, np.zeros(58))
+    np.testing.assert_array_equal(c, np.zeros(41))
+    assert len(arrays["qpos"]) == 1
+    with pytest.raises(ValueError, match="Prefix order or COM target"):
+        read_prefix(folder, (2, 3, 1, 0), 0.045, True, arrays)
     np.savez(trajectory, qpos=np.ones((2, 58)), ctrl=np.zeros((2, 41)))
     with pytest.raises(ValueError, match="checked prefix"):
         read_prefix(folder, (3, 2, 1, 0), 0.045, True, {})
