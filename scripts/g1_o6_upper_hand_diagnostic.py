@@ -129,11 +129,17 @@ def replay(path, out):
         )
     }
     result = summarize(trial, **measures)
+    assistance = assist.result()
+    assistance["method"] = (
+        "The audit covers the interval from the independent upper-feet initialization. "
+        "External force arrays were sampled before and after each native step and active "
+        "equality rows checked against the ten compiled O6 digit couplings."
+    )
     result.update(
         commands_sha256=file_hash(path),
         launch_fixture_sha256=file_hash(DEFAULT_FIXTURE),
         max_recorded_qpos_error=error,
-        assistance=assist.result(),
+        assistance=assistance,
     )
     out.mkdir(exist_ok=True, parents=True)
     (out / "receipt.json").write_text(

@@ -20,5 +20,3 @@ The command writes `receipt.json` and `measurements.npz`. The arrays use support
 | Last sample | 6.066 | 3.682 | 153.325 | 174.903 |
 
 `commands.npz` contains applied controls, the measured starting pose, 20 ms recorded poses, reference poses, twelve reference digit commands, phase labels and required support rungs. `UpperHandServos.command` accepts the live native state, a 58-coordinate reference pose, twelve reference digit targets, four support rung IDs, the phase, and the two preceding measured foot vertical reactions. It returns the next 41 position targets. The caller integrates the physical model and enforces transfer gates.
-
-

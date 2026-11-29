@@ -219,6 +219,6 @@
       ]
     ],
     "max_internal_joint_equality_absforce": 0.7332235171507963,
-    "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
+    "method": "The audit covers the interval from the independent upper-feet initialization. External force arrays were sampled before and after each native step and active equality rows checked against the ten compiled O6 digit couplings."
   }
 }
