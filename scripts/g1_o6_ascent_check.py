@@ -7,7 +7,6 @@ import hashlib
 import json
 from pathlib import Path
 import tempfile
-
 import mujoco
 import numpy as np
 
@@ -20,6 +19,7 @@ from teleopit.sim.g1_o6_support.pose_contacts import FINGERS, contact_group
 from teleopit.sim.g1_o6_support.regrasp_measure import SUPPORTS, pelvis_angle
 
 ROOT = Path(__file__).resolve().parents[1]
+PUBLISHED = "docs/g1_o6/one_rung_ascent"
 START = np.array([7, 7, 2, 2])
 FINISH = START + 1
 DT = 0.001
@@ -57,7 +57,7 @@ def load_scene(manifest, bundle_directory):
         if file_hash(scene) != expected:
             raise ValueError("Compiled scene SHA-256 mismatch")
         return mujoco.MjModel.from_binary_path(str(scene))
-    for directory in (bundle_directory, bundle_directory.parent):
+    for directory in (bundle_directory, bundle_directory.parent, ROOT / PUBLISHED):
         bundle = directory / "scene.mjb.gz"
         if bundle.is_file():
             with gzip.open(bundle, "rb") as source:
@@ -79,6 +79,15 @@ def read_run(run, *, bundle_directory=None):
         raise ValueError("The ascent requires a free pelvis")
     with np.load(run / "trajectory.npz", allow_pickle=False) as archive:
         arrays = {key: archive[key] for key in archive}
+    validate_layout(model, arrays)
+    validate_motion_values(arrays)
+    for key, value in manifest["thresholds"].items():
+        if key in DEFAULTS and value != DEFAULTS[key]:
+            raise ValueError(f"Manifest differs from frozen checker threshold {key}")
+    return model, arrays, DEFAULTS.copy()
+
+
+def validate_layout(model, arrays):
     n = len(arrays["time"])
     shapes = dict(
         time=(),
@@ -101,6 +110,10 @@ def read_run(run, *, bundle_directory=None):
                 raise ValueError("Expected nonempty Unicode phase names")
         elif not np.isfinite(value).all():
             raise ValueError(f"Nonfinite {key}")
+
+
+def validate_motion_values(arrays):
+    n = len(arrays["time"])
     if n < 2 or np.any(np.diff(arrays["time"]) <= 0):
         raise ValueError("Expected two or more strictly time-ordered knots")
     for key in ("support", "moving", "source_rung", "destination_rung"):
@@ -112,10 +125,6 @@ def read_run(run, *, bundle_directory=None):
         raise ValueError("Grip request outside [-1, 1]")
     if not np.allclose(np.linalg.norm(arrays["qpos"][:, 3:7], axis=1), 1.0, atol=1e-6):
         raise ValueError("Floating-root quaternion must be unit length")
-    for key, value in manifest["thresholds"].items():
-        if key in DEFAULTS and value != DEFAULTS[key]:
-            raise ValueError(f"Manifest differs from frozen checker threshold {key}")
-    return model, arrays, DEFAULTS.copy()
 
 
 class Motion:
@@ -159,6 +168,22 @@ class Motion:
         return np.unique(np.round(np.r_[grid[grid < end], self.clock], 10))
 
 
+def ordered_digit(group, height):
+    return group in FINGERS and height * (-1 if group == "thumb" else 1) > 0
+
+
+def on_tread(point, half_size, tolerance):
+    return abs(point[2] - half_size[2]) <= tolerance and np.all(
+        abs(point[:2]) <= half_size[:2] + tolerance
+    )
+
+
+def valid_patch(limb, groups, points):
+    if limb < 2:
+        return len(groups) == len(FINGERS)
+    return len(points) >= 2 and np.max(np.ptp(points, axis=0)) >= 0.01
+
+
 class Geometry:
     def __init__(self, model):
         self.model = model
@@ -168,13 +193,9 @@ class Geometry:
         self.groups = [contact_group(model.body(b).name) for b in model.geom_bodyid]
         self.rung = {model.geom(f"left_ladder_rung_{r:02}").id: r for r in range(1, 9)}
         self.rung_geom = {r: g for g, r in self.rung.items()}
+        collision = (model.geom_contype != 0) | (model.geom_conaffinity != 0)
         self.geoms = [
-            [
-                g
-                for g in range(model.ngeom)
-                if self.regions[g] == limb
-                and (model.geom_contype[g] or model.geom_conaffinity[g])
-            ]
+            np.flatnonzero(collision & (np.asarray(self.regions) == limb))
             for limb in SUPPORTS
         ]
         self.gap_pairs = {}
@@ -217,42 +238,48 @@ class Geometry:
             local = rot.T @ (point - center)
             if limb < 2:
                 group = self.groups[geom]
-                if group in FINGERS and local[2] * (-1 if group == "thumb" else 1) > 0:
+                if ordered_digit(group, local[2]):
                     seen.add(group)
-            elif abs(local[2] - size[2]) <= tolerance and np.all(
-                abs(local[:2]) <= size[:2] + tolerance
-            ):
+            elif on_tread(local, size, tolerance):
                 points.append(local[:2])
 
         for geom, point, _ in contacts:
             accept(geom, point)
 
-        def valid():
-            if limb < 2:
-                return len(seen) == 5
-            return len(points) >= 2 and np.max(np.ptp(points, axis=0)) >= 0.01
-
-        if valid():
+        if valid_patch(limb, seen, points):
             return True
+        for robot, point in self.nearby_points(limb, g, tolerance, seen):
+            accept(robot, point)
+        return valid_patch(limb, seen, points)
+
+    def nearby_points(self, limb, g, tolerance, seen):
         witness = np.empty(6)
         for robot in self.geoms[limb]:
             if limb < 2 and self.groups[robot] in seen:
                 continue
-            d = mujoco.mj_geomDistance(
-                self.model, self.data, robot, g, tolerance * 2, witness
-            )
-            if d != 0 and d <= tolerance:
-                accept(robot, witness[3:])
-            elif d == 0:
-                # Exact native zero is ambiguous for convex meshes. An actual
-                # vertex within tolerance of the box certifies proximity.
-                vertices = (world_vertices(self.model, self.data, robot) - center) @ rot
-                projected = np.clip(vertices, -size, size)
-                distances = np.linalg.norm(vertices - projected, axis=1)
-                index = int(np.argmin(distances))
-                if distances[index] <= tolerance:
-                    accept(robot, center + rot @ projected[index])
-        return valid()
+            point = self.near_witness(robot, g, tolerance, witness)
+            if point is not None:
+                yield robot, point
+
+    def near_witness(self, robot, g, tolerance, witness):
+        d = mujoco.mj_geomDistance(
+            self.model, self.data, robot, g, tolerance * 2, witness
+        )
+        if d != 0 and d <= tolerance:
+            return witness[3:]
+        if d == 0:
+            center = self.data.geom_xpos[g]
+            rot = self.data.geom_xmat[g].reshape(3, 3)
+            size = self.model.geom_size[g]
+            # Exact native zero is ambiguous for convex meshes. An actual
+            # vertex within tolerance of the box certifies proximity.
+            vertices = (world_vertices(self.model, self.data, robot) - center) @ rot
+            projected = np.clip(vertices, -size, size)
+            distances = np.linalg.norm(vertices - projected, axis=1)
+            index = int(np.argmin(distances))
+            if distances[index] <= tolerance:
+                return center + rot @ projected[index]
+        return None
 
     def anchors(self):
         return np.vstack(
@@ -264,24 +291,25 @@ class Geometry:
             [self.data.site_xmat[self.wrists], self.data.xmat[self.ankles]]
         ).reshape(4, 3, 3)
 
+    def collision_pairs(self, k):
+        part = set(self.geoms[k])
+        if k < 2:
+            side = SUPPORTS[k].split("_")[0]
+            part.update(
+                g for g, n in enumerate(self.names) if n.startswith(side + "_wrist_")
+            )
+        return np.asarray(
+            [
+                (g, o)
+                for g in part
+                for o in range(self.model.ngeom)
+                if o not in part and collision_pair(self.model, g, o)
+            ]
+        ).T
+
     def gap(self, k, cap=0.03):
         if k not in self.gap_pairs:
-            part = set(self.geoms[k])
-            if k < 2:
-                side = SUPPORTS[k].split("_")[0]
-                part.update(
-                    g
-                    for g, n in enumerate(self.names)
-                    if n.startswith(side + "_wrist_")
-                )
-            self.gap_pairs[k] = np.asarray(
-                [
-                    (g, o)
-                    for g in part
-                    for o in range(self.model.ngeom)
-                    if o not in part and collision_pair(self.model, g, o)
-                ]
-            ).T
+            self.gap_pairs[k] = self.collision_pairs(k)
         a, b = self.gap_pairs[k]
         rotations = self.data.geom_xmat.reshape(-1, 3, 3)
         centers = self.data.geom_xpos + np.einsum(
@@ -477,67 +505,13 @@ class Assessment:
         t = self.t
         for k, r in enumerate(support):
             limb = SUPPORTS[k]
-            if (
-                r not in (0, START[k], FINISH[k])
-                or source[k] not in (START[k], FINISH[k])
-                or dest[k] not in (START[k], FINISH[k])
-            ):
-                self.violation(
-                    "rung_identity", limb, [int(r), int(source[k]), int(dest[k])]
-                )
-            if not r and moving != k:
-                self.violation("missing_stance_assignment", limb, support.tolist())
+            self.support_assignment(k, r, source[k], dest[k], moving, support)
             if self.old_support[k] != r:
-                if self.old_support[k] and r:
-                    self.violation(
-                        "changed_rung_without_release",
-                        limb,
-                        [int(self.old_support[k]), int(r)],
-                    )
-                if self.old_support[k]:
-                    if not r and source[k] != self.old_support[k]:
-                        self.violation(
-                            "source_rung_identity",
-                            limb,
-                            [int(self.old_support[k]), int(source[k])],
-                        )
-                    self.retired.add(k)
-                    self.visited[k].clear()
-                if r:
-                    if k in self.retired:
-                        self.arrivals[k] = float(t)
-                        if "clear" not in self.visited[k]:
-                            self.violation(
-                                "missing_clearance_evidence",
-                                limb,
-                                "No clear traverse sample before acquisition",
-                            )
-                        if dest[k] != r:
-                            self.violation(
-                                "destination_rung_identity",
-                                limb,
-                                [int(r), int(dest[k])],
-                            )
-                    self.anchor[k] = anchors[k]
-                    self.anchor_rotations[k] = rotations[k]
+                self.support_transition(
+                    k, r, source[k], dest[k], anchors[k], rotations[k]
+                )
             if r and r in self.geometry.rung_geom:
-                cosine = (np.sum(rotations[k] * self.anchor_rotations[k]) - 1.0) / 2
-                angle = np.rad2deg(np.arccos(np.clip(cosine, -1.0, 1.0)))
-                self.margin(
-                    "anchor_rotation_deg",
-                    limb,
-                    self.thresholds["anchor_rotation_deg"] - angle,
-                )
-                if not self.geometry.patch(
-                    k, r, rows.get((k, r), []), self.thresholds["geometry_gap_m"]
-                ):
-                    self.violation("support_geometry", limb, dict(assigned_rung=int(r)))
-                self.margin(
-                    "anchor_drift_m",
-                    limb,
-                    self.thresholds["anchor_drift_m"]
-                    - np.linalg.norm(anchors[k] - self.anchor[k]),
-                )
+                self.held_patch(k, r, rows.get((k, r), []), anchors[k], rotations[k])
             if k in self.arrivals and k < 2 and moving not in (-1, k):
                 self.margin(
                     "grasp_confirmation_s",
@@ -545,6 +519,76 @@ class Assessment:
                     t - self.arrivals[k] - self.thresholds["grasp_confirmation_s"],
                 )
                 del self.arrivals[k]
+
+    def support_assignment(self, k, r, source, destination, moving, support):
+        limb = SUPPORTS[k]
+        if (
+            r not in (0, START[k], FINISH[k])
+            or source not in (START[k], FINISH[k])
+            or destination not in (START[k], FINISH[k])
+        ):
+            self.violation(
+                "rung_identity", limb, [int(r), int(source), int(destination)]
+            )
+        if not r and moving != k:
+            self.violation("missing_stance_assignment", limb, support.tolist())
+
+    def support_transition(self, k, r, source, destination, position, rotation):
+        limb = SUPPORTS[k]
+        if self.old_support[k] and r:
+            self.violation(
+                "changed_rung_without_release",
+                limb,
+                [int(self.old_support[k]), int(r)],
+            )
+        if self.old_support[k]:
+            if not r and source != self.old_support[k]:
+                self.violation(
+                    "source_rung_identity",
+                    limb,
+                    [int(self.old_support[k]), int(source)],
+                )
+            self.retired.add(k)
+            self.visited[k].clear()
+        if r:
+            self.confirm_acquisition(k, r, destination)
+            self.anchor[k] = position
+            self.anchor_rotations[k] = rotation
+
+    def confirm_acquisition(self, k, r, destination):
+        limb = SUPPORTS[k]
+        if k in self.retired:
+            self.arrivals[k] = float(self.t)
+            if "clear" not in self.visited[k]:
+                self.violation(
+                    "missing_clearance_evidence",
+                    limb,
+                    "No clear traverse sample before acquisition",
+                )
+            if destination != r:
+                self.violation(
+                    "destination_rung_identity",
+                    limb,
+                    [int(r), int(destination)],
+                )
+
+    def held_patch(self, k, r, contacts, position, rotation):
+        limb = SUPPORTS[k]
+        cosine = (np.sum(rotation * self.anchor_rotations[k]) - 1.0) / 2
+        angle = np.rad2deg(np.arccos(np.clip(cosine, -1.0, 1.0)))
+        self.margin(
+            "anchor_rotation_deg",
+            limb,
+            self.thresholds["anchor_rotation_deg"] - angle,
+        )
+        if not self.geometry.patch(k, r, contacts, self.thresholds["geometry_gap_m"]):
+            self.violation("support_geometry", limb, dict(assigned_rung=int(r)))
+        self.margin(
+            "anchor_drift_m",
+            limb,
+            self.thresholds["anchor_drift_m"]
+            - np.linalg.norm(position - self.anchor[k]),
+        )
 
     def surface_checks(self, support, source, dest, rows):
         for (k, r), contacts in rows.items():
@@ -576,9 +620,36 @@ class Assessment:
         self.phase = phase = str(self.arrays["phase"][i])
         support = self.arrays["support"][i]
         moving = int(self.arrays["moving"][i])
-        geometry, pelvis, data = self.geometry, self.pelvis, self.geometry.data
+        geometry = self.geometry
         geometry.update(q)
         rows, other = geometry.contacts()
+        self.record_frame(t, phase, support, rows, other)
+        if self.last_knot != i:
+            self.rates(i)
+            self.last_knot = i
+        self.joint_limits(q)
+        if other:
+            self.violation("unintended_collision", "robot", other[0])
+        if len(self.clock) == 1 and not np.array_equal(support, START):
+            k = int(np.flatnonzero(support != START)[0])
+            self.violation("launch_support", SUPPORTS[k], support.tolist())
+        source, dest = self.arrays["source_rung"][i], self.arrays["destination_rung"][i]
+        self.support_checks(support, moving, source, dest, rows)
+        self.surface_checks(support, source, dest, rows)
+        if moving >= 0 and "traverse" in phase:
+            gap = geometry.gap(moving)
+            self.margin(
+                "traverse_clearance_m",
+                SUPPORTS[moving],
+                gap - self.thresholds["clearance_m"],
+            )
+            if gap >= self.thresholds["clearance_m"]:
+                self.visited[moving].add("clear")
+        self.old_support = support
+        self.report["samples"] += 1
+
+    def record_frame(self, t, phase, support, rows, other):
+        geometry, pelvis, data = self.geometry, self.pelvis, self.geometry.data
         self.contact_summary = {
             f"{SUPPORTS[k]}@{r}": sorted({geometry.names[g] for g, _, _ in obs})
             for (k, r), obs in rows.items()
@@ -607,30 +678,6 @@ class Assessment:
         for pair in self.contact_summary:
             counts = entry["native_contact_frames"]
             counts[pair] = counts.get(pair, 0) + 1
-
-        if self.last_knot != i:
-            self.rates(i)
-            self.last_knot = i
-        self.joint_limits(q)
-        if other:
-            self.violation("unintended_collision", "robot", other[0])
-        if len(self.clock) == 1 and not np.array_equal(support, START):
-            k = int(np.flatnonzero(support != START)[0])
-            self.violation("launch_support", SUPPORTS[k], support.tolist())
-        source, dest = self.arrays["source_rung"][i], self.arrays["destination_rung"][i]
-        self.support_checks(support, moving, source, dest, rows)
-        self.surface_checks(support, source, dest, rows)
-        if moving >= 0 and "traverse" in phase:
-            gap = geometry.gap(moving)
-            self.margin(
-                "traverse_clearance_m",
-                SUPPORTS[moving],
-                gap - self.thresholds["clearance_m"],
-            )
-            if gap >= self.thresholds["clearance_m"]:
-                self.visited[moving].add("clear")
-        self.old_support = support
-        self.report["samples"] += 1
 
     def finish(self):
         data = self.geometry.data

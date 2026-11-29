@@ -181,3 +181,67 @@ def test_hand_detail_keeps_ladder_and_filters_obstructing_links(recorded_hold):
             assert left[k] == right[k] == 5
     rung = model.geom("left_ladder_rung_07").id
     assert left[rung] == right[rung] == whole[rung]
+
+
+@pytest.mark.parametrize(
+    ("key", "bad_value", "message"),
+    [
+        ("qpos", np.nan, "Nonfinite qpos"),
+        ("time", 0.0, "strictly time-ordered"),
+        ("grip", 2.0, "Grip request"),
+        ("moving", 4, "Invalid moving limb"),
+        ("phase", "", "nonempty Unicode"),
+    ],
+)
+def test_cli_rejects_invalid_export(
+    recorded_hold, monkeypatch, key, bad_value, message
+):
+    import sys
+    from scripts.g1_o6_ascent_check import main
+
+    path = recorded_hold / "trajectory.npz"
+    with np.load(path) as source:
+        arrays = dict(source)
+    arrays[key][-1] = bad_value
+    np.savez(path, **arrays)
+    monkeypatch.setattr(sys, "argv", ["check", str(recorded_hold), "--prefix"])
+    assert main() == 1
+    failure = json.loads((recorded_hold / "prefix_check.json").read_bytes())[
+        "first_failure"
+    ]
+    assert failure["check"] == "artifact_contract"
+    assert message in failure["detail"]
+
+
+def test_generated_run_finds_published_scene_without_outputs(recorded_hold):
+    from scripts.g1_o6_ascent_check import ROOT, read_run
+
+    published = ROOT / "docs/g1_o6/one_rung_ascent/scene.mjb.gz"
+    if not published.is_file():
+        pytest.skip("The published G6 scene bundle is required")
+    manifest_path = recorded_hold / "manifest.json"
+    manifest = json.loads(manifest_path.read_bytes())
+    manifest["scene"] = "absent/generated_run/scene.mjb"
+    manifest_path.write_text(json.dumps(manifest))
+    adjacent = recorded_hold / "scene.mjb.gz"
+    adjacent.unlink(missing_ok=True)  # Private temporary copy from the fixture.
+    model, _, _ = read_run(recorded_hold)
+    assert model.nq == 58
+
+
+def test_zero_motion_traverse_fails_swing_clearance(recorded_hold):
+    path = recorded_hold / "trajectory.npz"
+    with np.load(path) as source:
+        a = dict(source)
+    boundary = 2
+    a["phase"] = a["phase"].astype("U32")
+    a["phase"][boundary:] = "left_hand_traverse"
+    a["support"][boundary:, 0] = 0
+    a["moving"][boundary:] = 0
+    np.savez(path, **a)
+    report = check_run(recorded_hold, prefix=True)
+    failure = report["first_failure"]
+    assert failure["check"] == "traverse_clearance_m"
+    assert failure["limb"] == "left_hand"
+    assert failure["time_s"] == pytest.approx(a["time"][boundary])
+    assert failure["detail"]["margin"] < -0.005
