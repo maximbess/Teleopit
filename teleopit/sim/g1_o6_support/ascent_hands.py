@@ -79,7 +79,7 @@ class HandTransfer:
         ]
         ids = model.jnt_qposadr[joints]
         actuators = np.flatnonzero(np.isin(model.actuator_trnid[:, 0], joints))
-        if len(ids) != 11 or len(actuators) != 6:
+        if (len(ids), len(actuators)) != (11, 6):
             raise ValueError("the O6 hand requires six driven and five coupled joints")
 
         measured_open, command_open = open_template(archive_root, side)

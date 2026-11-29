@@ -4,7 +4,6 @@ import pytest
 
 from teleopit.sim.g1_o6.posture import geom_clearance
 from teleopit.sim.g1_o6_support.ascent_hands import HandTransfer
-
 from teleopit.sim.g1_o6_support.ascent_launch import (
     DEFAULT_FIXTURE,
     load_launch_model,

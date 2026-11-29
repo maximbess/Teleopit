@@ -20,8 +20,8 @@ from teleopit.sim.g1_o6_support.kinematics import collision_pair
 from teleopit.sim.g1_o6_support.pose_contacts import LOADED_N, external_hand_contacts
 from teleopit.sim.g1_o6_support.regrasp_balance import StanceServos
 from teleopit.sim.g1_o6_support.regrasp_measure import (
-    Gap,
     SUPPORTS,
+    Gap,
     hand_state,
     pelvis_angle,
 )
@@ -76,15 +76,15 @@ def prepare(scene, archive):
 def baseline_hold(archive):
     """Archived commands are stamped at interval end. Convert to left-held targets."""
     source = fixture(archive)
-    return dict(
-        time=np.arange(101) * CONTROL_DT,
-        qpos=source["baseline_qpos"],
-        ctrl=source["baseline_ctrl"],
-        moving=np.full(101, -1),
-        phase=np.full(101, "baseline_hold"),
-        support=np.tile(START, (101, 1)),
-        grip=np.zeros((101, 2)),
-    )
+    return {
+        "time": np.arange(101) * CONTROL_DT,
+        "qpos": source["baseline_qpos"],
+        "ctrl": source["baseline_ctrl"],
+        "moving": np.full(101, -1),
+        "phase": np.full(101, "baseline_hold"),
+        "support": np.tile(START, (101, 1)),
+        "grip": np.zeros((101, 2)),
+    }
 
 
 def validate(stream, env):
@@ -194,13 +194,13 @@ def observe(env, rung_ids):
         height = env.data.geom(targets[side + "_hand"]).xpos[2]
         grasp.append(hand_state(details, height) == "grasp")
     return (
-        dict(
-            force_world_N=reaction_world,
-            fz=reaction_world[:, 2],
-            loaded=loaded,
-            slip=slip,
-            grasp=np.asarray(grasp),
-        ),
+        {
+            "force_world_N": reaction_world,
+            "fz": reaction_world[:, 2],
+            "loaded": loaded,
+            "slip": slip,
+            "grasp": np.asarray(grasp),
+        },
         unintended,
         rows,
     )
@@ -265,7 +265,7 @@ class TransferGates:
         changing = phase != self.last_phase
         self.last_phase = phase
         if changing:
-            self.events.append(dict(time_s=t, phase=phase))
+            self.events.append({"time_s": t, "phase": phase})
         if stage in ("close", "hold", "land", "load") and moving >= 0:
             self.confirmed_s = self.confirmed_s + self.dt if stable[moving] else 0.0
         return self.swing_state(env, stage, moving, changing, obs)
@@ -297,20 +297,22 @@ def anchored_error(stable, support, moving, wrong):
 
 def failure_receipt(sample, moving, reason, obs, rows, wrong):
     desired = sample["desired_force_world_N"]
-    return dict(
-        time_s=sample["time"],
-        phase=sample["phase"],
-        limb=SUPPORTS[moving] if moving >= 0 else None,
-        reason=reason,
-        fz_N=obs["fz"].tolist(),
-        force_world_N=obs["force_world_N"].tolist(),
-        desired_force_world_N=desired.tolist() if np.isfinite(desired).all() else None,
-        loaded=obs["loaded"].tolist(),
-        grasp=obs["grasp"].tolist(),
-        slip_m_s=obs["slip"].tolist(),
-        active_contacts=[r["geoms"] for r in rows if r["normal_force"] >= LOADED_N],
-        unintended=wrong,
-    )
+    return {
+        "time_s": sample["time"],
+        "phase": sample["phase"],
+        "limb": SUPPORTS[moving] if moving >= 0 else None,
+        "reason": reason,
+        "fz_N": obs["fz"].tolist(),
+        "force_world_N": obs["force_world_N"].tolist(),
+        "desired_force_world_N": desired.tolist()
+        if np.isfinite(desired).all()
+        else None,
+        "loaded": obs["loaded"].tolist(),
+        "grasp": obs["grasp"].tolist(),
+        "slip_m_s": obs["slip"].tolist(),
+        "active_contacts": [r["geoms"] for r in rows if r["normal_force"] >= LOADED_N],
+        "unintended": wrong,
+    }
 
 
 def native_replay(env, stream, controller, gates):
@@ -376,12 +378,12 @@ def terminal_stance(env, stream, traces, gates, initial_pelvis, initial_com, pit
     angle = float(
         pelvis_angle(traces["qpos"][window, 3:7], stream["qpos"][0, 3:7]).max()
     )
-    terminal = dict(
-        pelvis_xyz_error_m=dp.tolist(),
-        com_xyz_error_m=dc.tolist(),
-        max_orientation_error_rad=angle,
-        terminal_qvel=data.qvel.tolist(),
-    )
+    terminal = {
+        "pelvis_xyz_error_m": dp.tolist(),
+        "com_xyz_error_m": dc.tolist(),
+        "max_orientation_error_rad": angle,
+        "terminal_qvel": data.qvel.tolist(),
+    }
     checks = (
         n >= 2 / dt,
         np.all(traces["phase"][window] == "final_hold"),
@@ -395,35 +397,27 @@ def terminal_stance(env, stream, traces, gates, initial_pelvis, initial_com, pit
     )
     failure = None
     if not all(checks):
-        failure = dict(
-            time_s=float(n * dt),
-            phase="terminal",
-            reason="four transfers and two-second terminal stance",
-        )
+        failure = {
+            "time_s": float(n * dt),
+            "phase": "terminal",
+            "reason": "four transfers and two-second terminal stance",
+        }
     return terminal, failure
+
+
+def load_stream(archive, trajectory):
+    if trajectory is None:
+        return baseline_hold(archive)
+    fields = ("time", "qpos", "qvel", "ctrl", "phase", "moving", "support", "grip")
+    with np.load(trajectory, allow_pickle=False) as saved:
+        return {key: saved[key] for key in fields}
 
 
 def run(scene, archive, out, trajectory, *, feedback=False):
     env, launch_error = prepare(scene, archive)
     model, data = env.model, env.data
     baseline = trajectory is None
-    if baseline:
-        stream = baseline_hold(archive)
-    else:
-        with np.load(trajectory, allow_pickle=False) as saved:
-            stream = {
-                k: saved[k]
-                for k in (
-                    "time",
-                    "qpos",
-                    "qvel",
-                    "ctrl",
-                    "phase",
-                    "moving",
-                    "support",
-                    "grip",
-                )
-            }
+    stream = load_stream(archive, trajectory)
     validate(stream, env)
     controller = None
     if feedback:
@@ -448,24 +442,24 @@ def run(scene, archive, out, trajectory, *, feedback=False):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "physics.npz", **traces)
-    result = dict(
-        verdict="PASS" if failure is None else "FAIL",
-        mode="baseline_hold" if baseline else "ascent",
-        controller="wrench_feedback" if feedback else "archived_commands",
-        duration_s=float(n * dt),
-        preparation_s=7.0,
-        native_dt_s=dt,
-        control_dt_s=CONTROL_DT,
-        launch_qpos_error_rad_or_m=launch_error,
-        completed_transfers=[SUPPORTS[i] for i in gates.finished],
-        first_failure=failure,
-        events=gates.events,
-        terminal=terminal,
-        max_pelvis_tracking_error_m=float(traces["pelvis_error_m"].max()),
-        max_joint_tracking_error_rad=float(traces["joint_error_rad"].max()),
-        min_fz_N=traces["fz"].min(axis=0).tolist(),
-        max_fz_N=traces["fz"].max(axis=0).tolist(),
-    )
+    result = {
+        "verdict": "PASS" if failure is None else "FAIL",
+        "mode": "baseline_hold" if baseline else "ascent",
+        "controller": "wrench_feedback" if feedback else "archived_commands",
+        "duration_s": float(n * dt),
+        "preparation_s": 7.0,
+        "native_dt_s": dt,
+        "control_dt_s": CONTROL_DT,
+        "launch_qpos_error_rad_or_m": launch_error,
+        "completed_transfers": [SUPPORTS[i] for i in gates.finished],
+        "first_failure": failure,
+        "events": gates.events,
+        "terminal": terminal,
+        "max_pelvis_tracking_error_m": float(traces["pelvis_error_m"].max()),
+        "max_joint_tracking_error_rad": float(traces["joint_error_rad"].max()),
+        "min_fz_N": traces["fz"].min(axis=0).tolist(),
+        "max_fz_N": traces["fz"].max(axis=0).tolist(),
+    }
     (out / "physics.json").write_text(json.dumps(result, indent=2) + "\n")
     return result
 
