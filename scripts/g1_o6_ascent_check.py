@@ -2,6 +2,8 @@
 
 import argparse
 from collections import defaultdict
+import gzip
+import hashlib
 import json
 from pathlib import Path
 import tempfile
@@ -43,18 +45,34 @@ DEFAULTS = dict(
 )
 
 
-def read_run(run):
-    manifest = json.loads((run / "manifest.json").read_text())
+def load_scene(manifest, bundle_directory):
     scene = ROOT / manifest["scene"]
     baseline = json.loads(
         (ROOT / "docs/g1_o6/rung7_redistribution/verification.json").read_bytes()
     )
-    if (
-        file_hash(scene) != manifest["scene_sha256"]
-        or manifest["scene_sha256"] != baseline["model"]["source_model_sha256"]
-    ):
+    expected = baseline["model"]["source_model_sha256"]
+    if manifest["scene_sha256"] != expected:
         raise ValueError("Compiled scene SHA-256 mismatch")
-    model = mujoco.MjModel.from_binary_path(str(scene))
+    if scene.is_file():
+        if file_hash(scene) != expected:
+            raise ValueError("Compiled scene SHA-256 mismatch")
+        return mujoco.MjModel.from_binary_path(str(scene))
+    for directory in (bundle_directory, bundle_directory.parent):
+        bundle = directory / "scene.mjb.gz"
+        if bundle.is_file():
+            with gzip.open(bundle, "rb") as source:
+                raw = source.read()
+            if hashlib.sha256(raw).hexdigest() != expected:
+                raise ValueError("Bundled scene SHA-256 mismatch")
+            return mujoco.MjModel.from_binary_path(
+                "bundled.mjb", assets={"bundled.mjb": raw}
+            )
+    raise FileNotFoundError(f"Missing {scene} and scene.mjb.gz bundle")
+
+
+def read_run(run, *, bundle_directory=None):
+    manifest = json.loads((run / "manifest.json").read_text())
+    model = load_scene(manifest, bundle_directory or run)
     if manifest["joint_names"] != [model.joint(j).name for j in range(model.njnt)]:
         raise ValueError("Joint order differs from compiled scene")
     if model.jnt_type[0] != mujoco.mjtJoint.mjJNT_FREE:
@@ -689,9 +707,9 @@ class Assessment:
         return self.report
 
 
-def check_run(run, prefix=False, *, stop_after=None):
+def check_run(run, prefix=False, *, stop_after=None, bundle_directory=None):
     run = Path(run)
-    model, arrays, thresholds = read_run(run)
+    model, arrays, thresholds = read_run(run, bundle_directory=bundle_directory)
     check = Assessment(model, arrays, thresholds, prefix)
     check.report["sha256"] = {
         name: file_hash(run / name) for name in ("trajectory.npz", "manifest.json")
@@ -740,7 +758,7 @@ def sensitivity_checks(run):
                 modified["qpos"][boundary:, 1] += 0.12
                 code, expected, limb = "root_speed_m_s", boundary - 1, "root"
             np.savez(path / "trajectory.npz", **modified)
-            rep = check_run(path, prefix=True, stop_after=code)
+            rep = check_run(path, prefix=True, stop_after=code, bundle_directory=run)
             hit = rep["violations"].get(code)
             interval = arrays["time"][
                 [expected, min(expected + 1, len(arrays["time"]) - 1)]

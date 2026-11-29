@@ -132,3 +132,24 @@ def test_manifest_cannot_relax_frozen_project_thresholds(recorded_hold):
     path.write_text(json.dumps(manifest))
     with pytest.raises(ValueError, match="threshold"):
         read_run(recorded_hold)
+
+
+def test_bundle_loads_reference_with_archived_scene_missing(recorded_hold):
+    import gzip
+    from scripts.g1_o6_ascent_check import read_run
+
+    path = recorded_hold / "manifest.json"
+    manifest = json.loads(path.read_text())
+    source = Path(manifest["scene"])
+    with gzip.open(recorded_hold / "scene.mjb.gz", "wb", compresslevel=1) as bundle:
+        bundle.write(source.read_bytes())
+    manifest["scene"] = "absent/scene.mjb"
+    path.write_text(json.dumps(manifest))
+    model, _, _ = read_run(recorded_hold)
+    assert model.nq == 58
+    mutations = sensitivity_checks(recorded_hold)
+    assert all(case["detected"] for case in mutations.values())
+    with gzip.open(recorded_hold / "scene.mjb.gz", "wb") as bundle:
+        bundle.write(b"invalid scene")
+    with pytest.raises(ValueError, match="SHA-256"):
+        read_run(recorded_hold)
