@@ -6,39 +6,39 @@
   "commanded_left_foot_traverse_verdict": "PASS",
   "commanded_traverse_interval_s": [
     17.94,
-    18.34
+    18.82
   ],
-  "commanded_traverse_duration_s": 0.4,
+  "commanded_traverse_duration_s": 0.88,
   "commanded_traverse_minimum_eligible_clearance_m": 0.012476069419892809,
-  "continuous_5mm_clearance_including_preceding_lift_s": 0.513,
+  "continuous_5mm_clearance_including_preceding_lift_s": 0.993,
   "commanded_traverse_left_sole_displacement_xyz_m": [
-    -0.044265017221709946,
-    0.009046436876241126,
-    0.048034132946332075
+    -0.09020034602016158,
+    0.0382129586980163,
+    0.10062487677358167
   ],
   "left_foot_destination_loaded": false,
   "full_ascent_verdict": "INCOMPLETE",
   "first_unmet_full_ascent_check": {
     "check": "missing_two_second_terminal_window",
-    "time_s": 18.34,
-    "frame": 18340,
+    "time_s": 18.82,
+    "frame": 18820,
     "limb": "robot"
   },
   "recording_guard_violations": 0,
-  "command_sha256": "cd17c1c9942b010586368bca625eefc49a1c9104530d2f17987232970a86b4f7",
+  "command_sha256": "4dfe438c0fc77555b81b8aad58b3eb5f69ca61d008b8ef771275035f70ebc480",
   "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
   "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
-  "recording_sha256": "ffef10500cb9c96e2bcc57fedbfd4071d17a9ab74ffd96a86b14957034f941e7",
-  "measurements_sha256": "572b269edfc0e11161d4f93c77abaab3bef4ed434244680eba5aaef0a7e34a8b",
-  "assistance_sha256": "942612f9b0281b35cf0f7f5a58abd04dfd6b9d2486429001f9e395f3d9fbd94a",
-  "timeline_sha256": "c4a1f79ba41da244e41e75c358953f248224769cbd8422b2f605cf253c8fade9",
-  "video_sha256": "d68deaa71d6d6f7ae822b99b39bf3f660f0bbd16eb6385a7015f4a8734f21539",
+  "recording_sha256": "c380efbf762530c93b99253921b7b3d243743d1f94884d85ed3739acd77b8e0f",
+  "measurements_sha256": "594e96f23ddf747864663bccb84f35fda5f5b338df9f4830c2b63b642fcb512f",
+  "assistance_sha256": "3bcf2696b4e1f84def973be89e6f3f945595ad84988cd6d0d7e88194262313cf",
+  "timeline_sha256": "f2e1a9d5c72b80a2e69f053f98ed55c5511600a3236ab221e14308f7c53ebbeb",
+  "video_sha256": "f4966696f8558674fe7670d340c38e260174b447c7b0084d566fa558955f2d26",
   "video_fps": 15,
   "video_sha256_scope": "Hash of the released H.264 file. Reruns use the native sample indices recorded in the timeline.",
-  "video_frames": 277,
-  "final_video_sample_s": 18.339,
-  "duration_s": 18.34,
-  "native_samples": 18340,
+  "video_frames": 284,
+  "final_video_sample_s": 18.819,
+  "duration_s": 18.82,
+  "native_samples": 18820,
   "native_step_s": 0.001,
   "max_native_replay_error": {
     "qpos_absmax": 0.0,
@@ -48,7 +48,7 @@
   "zero_assistance": {
     "passed": true,
     "preparation_steps": 7000,
-    "total_monitored_steps": 25340,
+    "total_monitored_steps": 25820,
     "columns": [
       "qfrc_applied_absmax",
       "xfrc_applied_absmax",
@@ -245,12 +245,12 @@
       ]
     },
     "endpoint": {
-      "time_s": 18.339,
+      "time_s": 18.819,
       "world_fz_N": [
-        3.6926020910605395,
-        8.496235896691529,
+        4.530946839000162,
+        9.575476176569367,
         0.0,
-        333.51087103608694
+        320.10736264449827
       ],
       "rungs": [
         7,
@@ -258,6 +258,9 @@
         0,
         3
       ]
+    },
+    "first_100mm_sole_rise": {
+      "time_s": 18.701999999999998
     }
   },
   "source_absence_intervals": [
@@ -278,15 +281,15 @@
     },
     {
       "start_s": 17.76,
-      "stop_exclusive_s": 18.34,
-      "samples": 580
+      "stop_exclusive_s": 18.82,
+      "samples": 1060
     }
   ],
-  "final_continuous_source_detachment_s": 0.58,
+  "final_continuous_source_detachment_s": 1.06,
   "final_lift_clearance_m": {
-    "all_eligible_m": 0.06278777492340148,
-    "all_ladder_m": 0.06278777492340148,
-    "source_m": 0.06278777492340148
+    "all_eligible_m": 0.11293472100542984,
+    "all_ladder_m": 0.11293472100542984,
+    "source_m": 0.11293472100542984
   },
   "first_5mm_clearance_s": {
     "all_eligible_m": 17.827,
@@ -301,47 +304,47 @@
   "certified_above_5mm_intervals": [
     {
       "start_s": 17.827,
-      "stop_exclusive_s": 18.34,
-      "samples": 513
+      "stop_exclusive_s": 18.82,
+      "samples": 993
     }
   ],
   "certified_above_30mm_intervals": [
     {
       "start_s": 18.062,
-      "stop_exclusive_s": 18.34,
-      "samples": 278
+      "stop_exclusive_s": 18.82,
+      "samples": 758
     }
   ],
   "nearest_geom_pairs_at_endpoint_in_order_above": [
     [
-      "left_foot_omni_019_collision",
+      "left_foot_omni_016_collision",
       "left_ladder_rung_02"
     ],
     [
-      "left_foot_omni_019_collision",
+      "left_foot_omni_016_collision",
       "left_ladder_rung_02"
     ],
     [
-      "left_foot_omni_019_collision",
+      "left_foot_omni_016_collision",
       "left_ladder_rung_02"
     ]
   ],
-  "clearance_method": "Minimum across collision-eligible left sole pairs, across all ladder pairs, and across rung 2 pairs. Native distances with a conservative separating-plane fallback use a 100 mm query bound; the video's online certificate is capped at 30 mm.",
+  "clearance_method": "Minimum across collision-eligible left sole pairs, across all ladder pairs, and across rung 2 pairs. Native distances with a conservative separating-plane fallback use a 500 mm query bound. The video recomputes clearance from its recorded poses at the same bound.",
   "lift_start_left_sole_xyz_m": [
     -0.6577306599172658,
     0.13919772384356294,
     0.5522937271105932
   ],
   "lift_end_left_sole_xyz_m": [
-    -0.7267774621922294,
-    0.10368443655666407,
-    0.614143110067677
+    -0.772712790990681,
+    0.13285095837843924,
+    0.6667338538949266
   ],
-  "endpoint_right_sole_height_above_left_site_m": 0.20263867472548291,
+  "endpoint_right_sole_height_above_left_site_m": 0.15016826466959765,
   "left_sole_displacement_during_lift_m": [
-    -0.06904680227496363,
-    -0.03551328728689887,
-    0.061849382957083754
+    -0.11498213107341526,
+    -0.006346765465123694,
+    0.11444012678433335
   ],
   "support_from_left_shift_through_endpoint": {
     "limbs": [
@@ -360,7 +363,7 @@
       1.0
     ],
     "maximum_slip_m_s": [
-      0.006764058036388874,
+      0.007387213109365679,
       0.011981849578883643,
       0.013425316781688188
     ],
@@ -370,16 +373,16 @@
     ]
   },
   "last_500ms_mean_fz_N": [
-    5.166522554914095,
-    5.200416852593607,
+    3.520297561444578,
+    8.451902464560597,
     0.0,
-    324.1231303211173
+    320.25853093194814
   ],
   "endpoint_fz_N": [
-    3.6926020910605395,
-    8.496235896691529,
+    4.530946839000162,
+    9.575476176569367,
     0.0,
-    333.51087103608694
+    320.10736264449827
   ],
   "endpoint_measured_rungs": [
     7,
@@ -390,8 +393,72 @@
   "reproduce_from_repo_root": [
     "python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_liftoff/traverse/commands.npz --out outputs/g1_o6/lf_traverse_replay",
     "python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/lf_traverse_replay --out outputs/g1_o6/lf_traverse_replay",
-    "python -m scripts.view.view_native_ascent outputs/g1_o6/lf_traverse_replay --verification outputs/g1_o6/lf_traverse_replay/verification.json --out outputs/g1_o6/lf_traverse_replay/native.mp4",
+    "python -m scripts.view.view_native_ascent outputs/g1_o6/lf_traverse_replay --verification outputs/g1_o6/lf_traverse_replay/verification.json --wide-clearance --out outputs/g1_o6/lf_traverse_replay/native.mp4",
     "python -m scripts.g1_o6_liftoff_timeline outputs/g1_o6/lf_traverse_replay --verification outputs/g1_o6/lf_traverse_replay/verification.json --video outputs/g1_o6/lf_traverse_replay/native.mp4 --out outputs/g1_o6/lf_traverse_replay/native_timeline.npz"
   ],
-  "verification_exit_code": "1 for the incomplete four-limb ascent. The right transfer, left liftoff and clear traverse are recorded independently."
+  "verification_exit_code": "1 for the incomplete four-limb ascent. The right transfer, left liftoff and clear traverse are recorded independently.",
+  "control_slew": {
+    "passed": true,
+    "preparation": {
+      "limit_rad_s": 1.0,
+      "target_interval_s": 0.02,
+      "tested_target_motor_transitions": 14350,
+      "peak": {
+        "target_index": 38,
+        "time_s": -6.24,
+        "motor_index": 14,
+        "motor": "waist_pitch_joint",
+        "delta_rad": 0.013240758654808338,
+        "rate_rad_s": 0.6620379327404169
+      },
+      "over_limit_motor_transitions": 0,
+      "first_violation": null
+    },
+    "ascent": {
+      "limit_rad_s": 1.0,
+      "target_interval_s": 0.02,
+      "tested_target_motor_transitions": 38581,
+      "peak": {
+        "target_index": 101,
+        "time_s": 2.02,
+        "motor_index": 22,
+        "motor": "right_shoulder_pitch_joint",
+        "delta_rad": 0.020000000000000018,
+        "rate_rad_s": 1.0000000000000009
+      },
+      "over_limit_motor_transitions": 0,
+      "first_violation": null,
+      "offclock_motor_changes": 0,
+      "passed": true
+    },
+    "exported_targets_including_final_endpoint": {
+      "limit_rad_s": 1.0,
+      "target_interval_s": 0.02,
+      "tested_target_motor_transitions": 38622,
+      "peak": {
+        "target_index": 101,
+        "time_s": 2.02,
+        "motor_index": 22,
+        "motor": "right_shoulder_pitch_joint",
+        "delta_rad": 0.020000000000000018,
+        "rate_rad_s": 1.0000000000000009
+      },
+      "over_limit_motor_transitions": 0,
+      "first_violation": null
+    },
+    "final_endpoint_repeats_last_applied_target": true
+  },
+  "clearance_query_bound_m": 0.5,
+  "encoded_video_duration_s": 18.933333333333334,
+  "clip_timing": "Frames use nearest preceding native samples at 15 fps plus the exact final observation. Encoded duration includes the final frame.",
+  "first_100mm_clearance_s": {
+    "all_eligible_m": 18.698,
+    "all_ladder_m": 18.698,
+    "source_m": 18.698
+  },
+  "maximum_clearance_m": {
+    "all_eligible_m": 0.11293472100542984,
+    "all_ladder_m": 0.11293472100542984,
+    "source_m": 0.11293472100542984
+  }
 }
