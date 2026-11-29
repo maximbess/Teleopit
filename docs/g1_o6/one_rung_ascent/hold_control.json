@@ -1,0 +1,33 @@
+{
+  "verdict": "PASS",
+  "mode": "baseline_hold",
+  "controller": "archived_commands",
+  "duration_s": 2.0,
+  "preparation_s": 7.0,
+  "native_dt_s": 0.001,
+  "control_dt_s": 0.02,
+  "launch_qpos_error_rad_or_m": 0.0,
+  "completed_transfers": [],
+  "first_failure": null,
+  "events": [
+    {
+      "time_s": 0.0,
+      "phase": "baseline_hold"
+    }
+  ],
+  "terminal": null,
+  "max_pelvis_tracking_error_m": 4.33164011271462e-07,
+  "max_joint_tracking_error_rad": 7.555495901756526e-05,
+  "min_fz_N": [
+    4.252710717094687,
+    4.338479845935122,
+    161.21177871342076,
+    161.0674888971067
+  ],
+  "max_fz_N": [
+    4.345922007058651,
+    4.646614520918259,
+    161.80331678296517,
+    164.53891635760885
+  ]
+}

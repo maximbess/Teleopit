@@ -1,0 +1,74 @@
+{
+  "variant": "95 mm stance-side pelvis, 32 mm nominal thigh/knee standoff, 8 s right foot transfer",
+  "is_selected_ascent": false,
+  "verdict": "FAIL",
+  "time_of_first_RF_zero_Fz_s": 2.032,
+  "last_RF_load_above_005N_s": 2.044,
+  "max_RF_sole_height_m": 0.7855128899205713,
+  "RF_sole_start_xyz_m": [
+    -0.653894091360465,
+    -0.12070370712395559,
+    0.5515773093842445
+  ],
+  "RF_sole_at_failure_xyz_m": [
+    -0.74423209114725,
+    -0.12247475243984915,
+    0.7855128899205713
+  ],
+  "RF_sole_delta_m": [
+    -0.09033799978678503,
+    -0.0017710453158935602,
+    0.2339355805363268
+  ],
+  "RF_target_xyz_m": [
+    -0.557442091360465,
+    -0.12070370712395559,
+    0.8165773093842446
+  ],
+  "min_traverse_clearance_all_pairs_m": 0.03,
+  "first_unintended_geometric_contact_including_subthreshold": null,
+  "first_native_failure": {
+    "time_s": 5.917,
+    "phase": "right_foot_traverse",
+    "reason": "anchored support lost or slipped: left_hand",
+    "fz_N": [
+      12.011379410822741,
+      6.6605735232686705,
+      303.90412196160287,
+      0.0
+    ],
+    "grasp": [
+      false,
+      true
+    ],
+    "loaded": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "slip_m_s": [
+      0.006136799693733944,
+      0.001530748297834295,
+      0.0009168417691664553,
+      0.0
+    ],
+    "unintended": []
+  },
+  "max_planted_LF_sole_shift_m": 0.0008483245079407862,
+  "max_planted_LF_sole_rotation_rad": 0.04024784352587704,
+  "continuous_native_trace": "native/physics.npz",
+  "native_receipt": "native/physics.json",
+  "recorded_commands": "probe.npz",
+  "left_hand_at_failure": {
+    "thumb_opposition": false,
+    "height_ordered": false,
+    "group_normal_N": {
+      "thumb": 0,
+      "index": 3.433431068273581,
+      "middle": 2.9506400235056143,
+      "ring": 2.8117216978017647,
+      "pinky": 2.815586621250215
+    }
+  }
+}

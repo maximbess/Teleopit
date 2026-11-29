@@ -1,0 +1,1008 @@
+{
+  "passed": true,
+  "mode": "full",
+  "dt_s": 0.001,
+  "samples": 76601,
+  "thresholds": {
+    "terminal_position_m": 0.02,
+    "terminal_orientation_deg": 5.0,
+    "terminal_hold_s": 2.0,
+    "clearance_m": 0.005,
+    "joint_excess_rad": 0.02,
+    "geometry_gap_m": 0.001,
+    "anchor_drift_m": 0.005,
+    "anchor_rotation_deg": 5.0,
+    "penetration_m": 0.003,
+    "mimic_error_rad": 0.015,
+    "command_rate_rad_s": 1.0,
+    "joint_speed_rad_s": 3.0,
+    "joint_acceleration_rad_s2": 20.0,
+    "root_speed_m_s": 0.5,
+    "root_angular_speed_rad_s": 2.0,
+    "velocity_consistency_rad_s": 0.05,
+    "velocity_consistency_m_s": 0.01,
+    "grasp_confirmation_s": 0.5
+  },
+  "violations": {},
+  "extrema": {
+    "control_limit_rad": {
+      "minimum_margin": 0.0,
+      "time_s": 46.4,
+      "limb": "right_o6_rh_thumb_cmc_pitch_servo"
+    },
+    "root_speed_m_s": {
+      "minimum_margin": 0.3984160751890865,
+      "time_s": 67.38,
+      "limb": "root"
+    },
+    "root_angular_speed_rad_s": {
+      "minimum_margin": 1.5588160855161775,
+      "time_s": 7.68,
+      "limb": "root"
+    },
+    "joint_speed_rad_s": {
+      "minimum_margin": 2.0126470450218688,
+      "time_s": 28.52,
+      "limb": "right_knee_joint"
+    },
+    "command_rate_rad_s": {
+      "minimum_margin": 0.01264704502186742,
+      "time_s": 28.52,
+      "limb": "right_knee_joint"
+    },
+    "exported_acceleration_rad_s2": {
+      "minimum_margin": 4.466095336448424,
+      "time_s": 51.96,
+      "limb": "right_knee_joint"
+    },
+    "velocity_consistency_rad_s": {
+      "minimum_margin": 0.04999999999987066,
+      "time_s": 72.12,
+      "limb": "left_o6_lh_pinky_mcp_pitch"
+    },
+    "velocity_consistency_m_s": {
+      "minimum_margin": 0.009999999999979808,
+      "time_s": 67.36,
+      "limb": "root"
+    },
+    "exported_joint_speed_rad_s": {
+      "minimum_margin": 2.01398194711878,
+      "time_s": 28.54,
+      "limb": "right_knee_joint"
+    },
+    "exported_root_speed_m_s": {
+      "minimum_margin": 0.3984265182027464,
+      "time_s": 67.38,
+      "limb": "root"
+    },
+    "exported_root_angular_speed_rad_s": {
+      "minimum_margin": 1.5591631860909092,
+      "time_s": 7.68,
+      "limb": "root"
+    },
+    "joint_limit_rad": {
+      "minimum_margin": 0.02,
+      "time_s": 46.4,
+      "limb": "right_o6_rh_thumb_cmc_pitch"
+    },
+    "passive_coupling_rad": {
+      "minimum_margin": 0.01499856272338794,
+      "time_s": 0.04,
+      "limb": "fingers"
+    },
+    "anchor_rotation_deg": {
+      "minimum_margin": 4.996279495033638,
+      "time_s": 0.04,
+      "limb": "left_foot"
+    },
+    "anchor_drift_m": {
+      "minimum_margin": 0.004990052326943829,
+      "time_s": 28.53,
+      "limb": "right_foot"
+    },
+    "penetration_m": {
+      "minimum_margin": 0.0024242507805894028,
+      "time_s": 51.89,
+      "limb": "right_foot"
+    },
+    "joint_acceleration_rad_s2": {
+      "minimum_margin": 3.506845933865563,
+      "time_s": 31.42,
+      "limb": "left_knee_joint"
+    },
+    "traverse_clearance_m": {
+      "minimum_margin": 0.009998373672631126,
+      "time_s": 8.31,
+      "limb": "right_foot"
+    },
+    "grasp_confirmation_s": {
+      "minimum_margin": 0.5,
+      "time_s": 60.6,
+      "limb": "right_hand"
+    },
+    "terminal_hold": {
+      "minimum_margin": 0.9999999999999858,
+      "time_s": 76.6,
+      "limb": "robot"
+    },
+    "terminal_pelvis_m": {
+      "minimum_margin": 0.018714039837513543,
+      "time_s": 76.6,
+      "limb": "pelvis"
+    },
+    "terminal_com_m": {
+      "minimum_margin": 0.019061780105337527,
+      "time_s": 76.6,
+      "limb": "com"
+    },
+    "terminal_orientation_deg": {
+      "minimum_margin": 4.801723647487346,
+      "time_s": 76.6,
+      "limb": "pelvis"
+    }
+  },
+  "first_failure": null,
+  "interpolation": "Linear translation and hinges, shortest-arc quaternion rotation. Rates are interval differences and accelerations use interval midpoints.",
+  "sha256": {
+    "trajectory.npz": "36b76ead66f874046d5186dc74af5f4890e50d4696bfaa8a5adf0cc7942622a0",
+    "manifest.json": "ea20e7637cb9ea0bdbb0034d3d8ba6adae4fa5311ae9ba13cb0b201a4276f767"
+  },
+  "phase_timeline": [
+    {
+      "phase": "initial_hold",
+      "start_s": 0.0,
+      "end_s": 0.499,
+      "planned_support": [
+        7,
+        7,
+        2,
+        2
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 500,
+        "right_foot@2": 500,
+        "left_hand@7": 500,
+        "right_hand@7": 500
+      },
+      "samples": 500
+    },
+    {
+      "phase": "right_foot_shift",
+      "start_s": 0.5,
+      "end_s": 2.499,
+      "planned_support": [
+        7,
+        7,
+        2,
+        2
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 2000,
+        "right_foot@2": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "right_foot_lift",
+      "start_s": 2.5,
+      "end_s": 4.499,
+      "planned_support": [
+        7,
+        7,
+        2,
+        0
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 2000,
+        "right_foot@2": 496,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "right_foot_traverse",
+      "start_s": 4.5,
+      "end_s": 12.139,
+      "planned_support": [
+        7,
+        7,
+        2,
+        0
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 7640,
+        "left_hand@7": 7640,
+        "right_hand@7": 7640
+      },
+      "samples": 7640
+    },
+    {
+      "phase": "right_foot_land",
+      "start_s": 12.14,
+      "end_s": 14.139,
+      "planned_support": [
+        7,
+        7,
+        2,
+        0
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000,
+        "right_foot@3": 585
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "right_foot_load",
+      "start_s": 14.14,
+      "end_s": 16.139,
+      "planned_support": [
+        7,
+        7,
+        2,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 2000,
+        "right_foot@3": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "left_foot_shift",
+      "start_s": 16.14,
+      "end_s": 18.139,
+      "planned_support": [
+        7,
+        7,
+        2,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 2000,
+        "right_foot@3": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "left_foot_lift",
+      "start_s": 18.14,
+      "end_s": 20.139,
+      "planned_support": [
+        7,
+        7,
+        0,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@2": 451,
+        "right_foot@3": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "left_foot_traverse",
+      "start_s": 20.14,
+      "end_s": 39.399,
+      "planned_support": [
+        7,
+        7,
+        0,
+        3
+      ],
+      "native_contact_frames": {
+        "right_foot@3": 19260,
+        "left_hand@7": 19260,
+        "right_hand@7": 19260
+      },
+      "samples": 19260
+    },
+    {
+      "phase": "left_foot_land",
+      "start_s": 39.4,
+      "end_s": 41.399,
+      "planned_support": [
+        7,
+        7,
+        0,
+        3
+      ],
+      "native_contact_frames": {
+        "right_foot@3": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000,
+        "left_foot@3": 585
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "left_foot_load",
+      "start_s": 41.4,
+      "end_s": 43.399,
+      "planned_support": [
+        7,
+        7,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 2000,
+        "right_foot@3": 2000,
+        "left_hand@7": 2000,
+        "right_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "right_hand_release",
+      "start_s": 43.4,
+      "end_s": 46.399,
+      "planned_support": [
+        7,
+        0,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 3000,
+        "right_foot@3": 3000,
+        "left_hand@7": 3000,
+        "right_hand@7": 195
+      },
+      "samples": 3000
+    },
+    {
+      "phase": "right_hand_retreat",
+      "start_s": 46.4,
+      "end_s": 48.399,
+      "planned_support": [
+        7,
+        0,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 2000,
+        "right_foot@3": 2000,
+        "left_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "right_hand_traverse",
+      "start_s": 48.4,
+      "end_s": 54.599,
+      "planned_support": [
+        7,
+        0,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 6200,
+        "right_foot@3": 6200,
+        "left_hand@7": 6200
+      },
+      "samples": 6200
+    },
+    {
+      "phase": "right_hand_approach",
+      "start_s": 54.6,
+      "end_s": 56.599,
+      "planned_support": [
+        7,
+        0,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 2000,
+        "right_foot@3": 2000,
+        "left_hand@7": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "right_hand_close",
+      "start_s": 56.6,
+      "end_s": 59.599,
+      "planned_support": [
+        7,
+        0,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 3000,
+        "right_foot@3": 3000,
+        "left_hand@7": 3000,
+        "right_hand@8": 194
+      },
+      "samples": 3000
+    },
+    {
+      "phase": "right_hand_hold",
+      "start_s": 59.6,
+      "end_s": 60.599,
+      "planned_support": [
+        7,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 1000,
+        "right_foot@3": 1000,
+        "left_hand@7": 1000,
+        "right_hand@8": 1000
+      },
+      "samples": 1000
+    },
+    {
+      "phase": "left_hand_release",
+      "start_s": 60.6,
+      "end_s": 63.599,
+      "planned_support": [
+        0,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 3000,
+        "right_foot@3": 3000,
+        "left_hand@7": 104,
+        "right_hand@8": 3000
+      },
+      "samples": 3000
+    },
+    {
+      "phase": "left_hand_retreat",
+      "start_s": 63.6,
+      "end_s": 65.599,
+      "planned_support": [
+        0,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 2000,
+        "right_foot@3": 2000,
+        "right_hand@8": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "left_hand_traverse",
+      "start_s": 65.6,
+      "end_s": 68.599,
+      "planned_support": [
+        0,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 3000,
+        "right_foot@3": 3000,
+        "right_hand@8": 3000
+      },
+      "samples": 3000
+    },
+    {
+      "phase": "left_hand_approach",
+      "start_s": 68.6,
+      "end_s": 70.599,
+      "planned_support": [
+        0,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 2000,
+        "right_foot@3": 2000,
+        "right_hand@8": 2000
+      },
+      "samples": 2000
+    },
+    {
+      "phase": "left_hand_close",
+      "start_s": 70.6,
+      "end_s": 73.599,
+      "planned_support": [
+        0,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 3000,
+        "right_foot@3": 3000,
+        "right_hand@8": 3000,
+        "left_hand@8": 102
+      },
+      "samples": 3000
+    },
+    {
+      "phase": "left_hand_hold",
+      "start_s": 73.6,
+      "end_s": 74.599,
+      "planned_support": [
+        8,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 1000,
+        "right_foot@3": 1000,
+        "left_hand@8": 1000,
+        "right_hand@8": 1000
+      },
+      "samples": 1000
+    },
+    {
+      "phase": "final_hold",
+      "start_s": 74.6,
+      "end_s": 76.6,
+      "planned_support": [
+        8,
+        8,
+        3,
+        3
+      ],
+      "native_contact_frames": {
+        "left_foot@3": 2001,
+        "right_foot@3": 2001,
+        "left_hand@8": 2001,
+        "right_hand@8": 2001
+      },
+      "samples": 2001
+    }
+  ],
+  "duration_s": 76.6,
+  "endpoint": {
+    "pelvis": {
+      "initial_mean_xyz_m": [
+        -0.7216064131276695,
+        0.0012702858477412564,
+        1.3422907701399542
+      ],
+      "final_mean_xyz_m": [
+        -0.6245665180322948,
+        0.0012294426789852147,
+        1.6061478923976458
+      ],
+      "error_xyz_m": [
+        0.000588095095374705,
+        -4.0843168756041735e-05,
+        -0.00114287774230859
+      ],
+      "euclidean_error_m": 0.0012859601624864582
+    },
+    "com": {
+      "initial_mean_xyz_m": [
+        -0.6153448428028381,
+        0.0009751598938587272,
+        1.2945625988965246
+      ],
+      "final_mean_xyz_m": [
+        -0.518911310841505,
+        0.0009820958633599691,
+        1.5586245825097644
+      ],
+      "error_xyz_m": [
+        -1.826803866690485e-05,
+        6.9359695012418884e-06,
+        -0.0009380163867602764
+      ],
+      "euclidean_error_m": 0.0009382198946624731
+    },
+    "rung_displacement_xyz_m": [
+      0.09645179999999999,
+      0.0,
+      0.2650000000000001
+    ],
+    "orientation_max_deg": 0.19827635251265352,
+    "terminal_qvel": [
+      0.0,
+      0.0,
+      0.0,
+      2.3242584072657996e-16,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "terminal_interval_velocity": [
+      0.0,
+      0.0,
+      0.0,
+      2.324258407264611e-16,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "destination_hold_s": 2.999999999999986
+  },
+  "sensitivities": {
+    "stale_rung": {
+      "detected": true,
+      "observed": {
+        "check": "support_geometry",
+        "limb": "left_foot",
+        "time_s": 0.5,
+        "knot": 25,
+        "phase": "right_foot_shift",
+        "interval_s": [
+          0.5,
+          0.52
+        ],
+        "detail": {
+          "assigned_rung": 3
+        },
+        "active_contacts": {
+          "left_foot@2": [
+            "left_foot_omni_019_collision",
+            "left_foot_omni_023_collision",
+            "left_foot_omni_024_collision"
+          ],
+          "right_foot@2": [
+            "right_foot_omni_105_collision",
+            "right_foot_omni_108_collision",
+            "right_foot_omni_110_collision"
+          ],
+          "left_hand@7": [
+            "left_o6_lh_index_distal_collision",
+            "left_o6_lh_middle_distal_collision",
+            "left_o6_lh_pinky_distal_collision",
+            "left_o6_lh_ring_distal_collision",
+            "left_o6_lh_thumb_distal_collision"
+          ],
+          "right_hand@7": [
+            "right_o6_rh_index_distal_collision",
+            "right_o6_rh_middle_distal_collision",
+            "right_o6_rh_pinky_distal_collision",
+            "right_o6_rh_ring_distal_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        }
+      },
+      "expected_limb": "left_foot",
+      "expected_interval_s": [
+        0.5,
+        0.52
+      ],
+      "first_failure": {
+        "check": "changed_rung_without_release",
+        "limb": "left_foot",
+        "time_s": 0.5,
+        "knot": 25,
+        "phase": "right_foot_shift",
+        "interval_s": [
+          0.5,
+          0.52
+        ],
+        "detail": [
+          2,
+          3
+        ],
+        "active_contacts": {
+          "left_foot@2": [
+            "left_foot_omni_019_collision",
+            "left_foot_omni_023_collision",
+            "left_foot_omni_024_collision"
+          ],
+          "right_foot@2": [
+            "right_foot_omni_105_collision",
+            "right_foot_omni_108_collision",
+            "right_foot_omni_110_collision"
+          ],
+          "left_hand@7": [
+            "left_o6_lh_index_distal_collision",
+            "left_o6_lh_middle_distal_collision",
+            "left_o6_lh_pinky_distal_collision",
+            "left_o6_lh_ring_distal_collision",
+            "left_o6_lh_thumb_distal_collision"
+          ],
+          "right_hand@7": [
+            "right_o6_rh_index_distal_collision",
+            "right_o6_rh_middle_distal_collision",
+            "right_o6_rh_pinky_distal_collision",
+            "right_o6_rh_ring_distal_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        }
+      }
+    },
+    "foot_off_tread": {
+      "detected": true,
+      "observed": {
+        "check": "support_geometry",
+        "limb": "left_foot",
+        "time_s": 0.483,
+        "knot": 24,
+        "phase": "initial_hold",
+        "interval_s": [
+          0.48,
+          0.5
+        ],
+        "detail": {
+          "assigned_rung": 2
+        },
+        "active_contacts": {
+          "left_foot@2": [
+            "left_foot_omni_024_collision"
+          ],
+          "right_foot@2": [
+            "right_foot_omni_105_collision",
+            "right_foot_omni_108_collision",
+            "right_foot_omni_110_collision"
+          ],
+          "left_hand@7": [
+            "left_o6_lh_index_distal_collision",
+            "left_o6_lh_middle_distal_collision",
+            "left_o6_lh_pinky_distal_collision",
+            "left_o6_lh_ring_distal_collision",
+            "left_o6_lh_thumb_distal_collision"
+          ],
+          "right_hand@7": [
+            "right_o6_rh_index_distal_collision",
+            "right_o6_rh_middle_distal_collision",
+            "right_o6_rh_pinky_distal_collision",
+            "right_o6_rh_ring_distal_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        }
+      },
+      "expected_limb": "left_foot",
+      "expected_interval_s": [
+        0.48,
+        0.5
+      ],
+      "first_failure": {
+        "check": "joint_speed_rad_s",
+        "limb": "left_hip_roll_joint",
+        "time_s": 0.48,
+        "knot": 24,
+        "phase": "initial_hold",
+        "interval_s": [
+          0.48,
+          0.5
+        ],
+        "detail": {
+          "margin": -29.49999999999997,
+          "subject": "left_hip_roll_joint"
+        },
+        "active_contacts": {
+          "left_foot@2": [
+            "left_foot_omni_019_collision",
+            "left_foot_omni_023_collision",
+            "left_foot_omni_024_collision"
+          ],
+          "right_foot@2": [
+            "right_foot_omni_105_collision",
+            "right_foot_omni_108_collision",
+            "right_foot_omni_110_collision"
+          ],
+          "left_hand@7": [
+            "left_o6_lh_index_distal_collision",
+            "left_o6_lh_middle_distal_collision",
+            "left_o6_lh_pinky_distal_collision",
+            "left_o6_lh_ring_distal_collision",
+            "left_o6_lh_thumb_distal_collision"
+          ],
+          "right_hand@7": [
+            "right_o6_rh_index_distal_collision",
+            "right_o6_rh_middle_distal_collision",
+            "right_o6_rh_pinky_distal_collision",
+            "right_o6_rh_ring_distal_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        }
+      }
+    },
+    "root_jump": {
+      "detected": true,
+      "observed": {
+        "check": "root_speed_m_s",
+        "limb": "root",
+        "time_s": 0.48,
+        "knot": 24,
+        "phase": "initial_hold",
+        "interval_s": [
+          0.48,
+          0.5
+        ],
+        "detail": {
+          "margin": -5.499999999999995,
+          "subject": ""
+        },
+        "active_contacts": {
+          "left_foot@2": [
+            "left_foot_omni_019_collision",
+            "left_foot_omni_023_collision",
+            "left_foot_omni_024_collision"
+          ],
+          "right_foot@2": [
+            "right_foot_omni_105_collision",
+            "right_foot_omni_108_collision",
+            "right_foot_omni_110_collision"
+          ],
+          "left_hand@7": [
+            "left_o6_lh_index_distal_collision",
+            "left_o6_lh_middle_distal_collision",
+            "left_o6_lh_pinky_distal_collision",
+            "left_o6_lh_ring_distal_collision",
+            "left_o6_lh_thumb_distal_collision"
+          ],
+          "right_hand@7": [
+            "right_o6_rh_index_distal_collision",
+            "right_o6_rh_middle_distal_collision",
+            "right_o6_rh_pinky_distal_collision",
+            "right_o6_rh_ring_distal_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        }
+      },
+      "expected_limb": "root",
+      "expected_interval_s": [
+        0.48,
+        0.5
+      ],
+      "first_failure": {
+        "check": "root_speed_m_s",
+        "limb": "root",
+        "time_s": 0.48,
+        "knot": 24,
+        "phase": "initial_hold",
+        "interval_s": [
+          0.48,
+          0.5
+        ],
+        "detail": {
+          "margin": -5.499999999999995,
+          "subject": ""
+        },
+        "active_contacts": {
+          "left_foot@2": [
+            "left_foot_omni_019_collision",
+            "left_foot_omni_023_collision",
+            "left_foot_omni_024_collision"
+          ],
+          "right_foot@2": [
+            "right_foot_omni_105_collision",
+            "right_foot_omni_108_collision",
+            "right_foot_omni_110_collision"
+          ],
+          "left_hand@7": [
+            "left_o6_lh_index_distal_collision",
+            "left_o6_lh_middle_distal_collision",
+            "left_o6_lh_pinky_distal_collision",
+            "left_o6_lh_ring_distal_collision",
+            "left_o6_lh_thumb_distal_collision"
+          ],
+          "right_hand@7": [
+            "right_o6_rh_index_distal_collision",
+            "right_o6_rh_middle_distal_collision",
+            "right_o6_rh_pinky_distal_collision",
+            "right_o6_rh_ring_distal_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        }
+      }
+    }
+  }
+}

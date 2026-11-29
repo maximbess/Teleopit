@@ -1,0 +1,133 @@
+{
+  "video_sha256": "e1972ed584acaec14fc86b1331f125a8e37c62f27f03f7fd2ee9dddb17e680ec",
+  "trajectory_sha256": "36b76ead66f874046d5186dc74af5f4890e50d4696bfaa8a5adf0cc7942622a0",
+  "stream": {
+    "width": 1200,
+    "height": 400,
+    "r_frame_rate": "15/1",
+    "start_time": "0.000000",
+    "duration": "76.666667",
+    "nb_frames": "1150"
+  },
+  "source_duration_s": 76.60000000000001,
+  "playback_speed": 1,
+  "final_frame_timestamp_s": 76.6,
+  "visual_checks": [
+    {
+      "frame": 0,
+      "video_time_s": 0.0,
+      "phase": "initial_hold",
+      "planned_support": [
+        7,
+        7,
+        2,
+        2
+      ],
+      "observed": "Both hands around rung 7; both feet on rung 2."
+    },
+    {
+      "frame": 1,
+      "video_time_s": 0.06666666666666667,
+      "phase": "initial_hold",
+      "planned_support": [
+        7,
+        7,
+        2,
+        2
+      ],
+      "observed": "Both hands and both feet remain on the initial rungs during the recorded velocity transition."
+    },
+    {
+      "frame": 471,
+      "video_time_s": 31.4,
+      "phase": "left_foot_traverse",
+      "observed": "Left foot swings outside the ladder, right foot remains on rung 3, both five-digit grasp views stay visible on rung 7.",
+      "planned_support": [
+        7,
+        7,
+        0,
+        3
+      ]
+    },
+    {
+      "frame": 772,
+      "video_time_s": 51.46666666666667,
+      "phase": "right_hand_traverse",
+      "planned_support": [
+        7,
+        0,
+        3,
+        3
+      ],
+      "observed": "Right hand open, left hand on 7; both feet on 3."
+    },
+    {
+      "frame": 898,
+      "video_time_s": 59.86666666666667,
+      "phase": "right_hand_hold",
+      "planned_support": [
+        7,
+        8,
+        3,
+        3
+      ],
+      "observed": "Right hand on 8, left hand on 7."
+    },
+    {
+      "frame": 1006,
+      "video_time_s": 67.06666666666666,
+      "phase": "left_hand_traverse",
+      "planned_support": [
+        0,
+        8,
+        3,
+        3
+      ],
+      "observed": "Left hand open, right hand on 8."
+    },
+    {
+      "frame": 1108,
+      "video_time_s": 73.86666666666666,
+      "phase": "left_hand_hold",
+      "planned_support": [
+        8,
+        8,
+        3,
+        3
+      ],
+      "observed": "Both hands around rung 8 and both feet on 3."
+    },
+    {
+      "frame": 1149,
+      "video_time_s": 76.6,
+      "phase": "final_hold",
+      "planned_support": [
+        8,
+        8,
+        3,
+        3
+      ],
+      "observed": "Terminal pose and final_hold label visible."
+    }
+  ],
+  "comparison_to_preceding_reference": {
+    "previous_trajectory_sha256": "63716573843592378e88ba8c890a4c5d8e6a45d7bbd9feaec3e1fd915add8c34",
+    "frames_compared": 1150,
+    "method": "Mean absolute 8-bit RGB difference per panel, sampled at every second pixel in every frame. Units are 0 to 255.",
+    "maximum_mean_level_difference": [
+      0.4542333333333333,
+      0.34999166666666665,
+      0.3255
+    ],
+    "panel_peak_frame": [
+      433,
+      999,
+      865
+    ],
+    "overall_mean_level_difference": [
+      0.2546158840579714,
+      0.11683179710144931,
+      0.12214336231884058
+    ]
+  }
+}

@@ -1,0 +1,179 @@
+{
+  "verdict": "FAIL",
+  "mode": "ascent",
+  "controller": "wrench_feedback",
+  "duration_s": 3.407,
+  "preparation_s": 7.0,
+  "native_dt_s": 0.001,
+  "control_dt_s": 0.02,
+  "launch_qpos_error_rad_or_m": 0.0,
+  "completed_transfers": [],
+  "first_failure": {
+    "time_s": 3.406,
+    "phase": "right_foot_lift",
+    "limb": "right_foot",
+    "reason": "anchored support lost or slipped: right_hand",
+    "fz_N": [
+      10.942011550049443,
+      -3.7184518809656115,
+      333.1225023312278,
+      0.0
+    ],
+    "force_world_N": [
+      [
+        10.9339068220061,
+        6.974509061437971,
+        10.942011550049443
+      ],
+      [
+        -11.927364812714792,
+        11.741268858790365,
+        -3.7184518809656115
+      ],
+      [
+        1.6949953487982956,
+        -18.992627655094715,
+        333.1225023312278
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "desired_force_world_N": [
+      [
+        -2.7073846721018984,
+        12.78240390428585,
+        4.254863145763477
+      ],
+      [
+        -1.1700008491432605,
+        14.204329551577482,
+        4.638972787673568
+      ],
+      [
+        -5.450766521296099,
+        -9.095469369680501,
+        332.71410956144194
+      ],
+      [
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "loaded": [
+      true,
+      true,
+      true,
+      false
+    ],
+    "grasp": [
+      true,
+      false
+    ],
+    "slip_m_s": [
+      0.002782211570974922,
+      0.0026389065801604586,
+      0.007451732824315941,
+      0.0
+    ],
+    "active_contacts": [
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_013_collision"
+      ],
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_013_collision"
+      ],
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_019_collision"
+      ],
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_019_collision"
+      ],
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_023_collision"
+      ],
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_024_collision"
+      ],
+      [
+        "left_ladder_rung_02",
+        "left_foot_omni_024_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "left_o6_lh_thumb_metacarpals_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "left_o6_lh_index_distal_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "left_o6_lh_middle_distal_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "left_o6_lh_ring_distal_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "left_o6_lh_pinky_distal_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "right_o6_rh_thumb_metacarpals_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "right_o6_rh_middle_distal_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "right_o6_rh_ring_distal_collision"
+      ],
+      [
+        "left_ladder_rung_07",
+        "right_o6_rh_pinky_distal_collision"
+      ]
+    ],
+    "unintended": []
+  },
+  "events": [
+    {
+      "time_s": 0.0,
+      "phase": "initial_hold"
+    },
+    {
+      "time_s": 0.5,
+      "phase": "right_foot_shift"
+    },
+    {
+      "time_s": 2.5,
+      "phase": "right_foot_lift"
+    }
+  ],
+  "terminal": null,
+  "max_pelvis_tracking_error_m": 0.021043627404819625,
+  "max_joint_tracking_error_rad": 0.3664185644872071,
+  "min_fz_N": [
+    3.451606672389355,
+    -3.76397017898236,
+    161.2260345828052,
+    0.0
+  ],
+  "max_fz_N": [
+    11.37123005738135,
+    4.638972787673568,
+    334.56240305923603,
+    164.51110789603428
+  ]
+}
