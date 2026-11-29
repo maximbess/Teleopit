@@ -1,0 +1,267 @@
+{
+  "experiment": "independently initialized upper-feet controller diagnostic",
+  "seed": "both feet on rung 3 and hands on rung 7, cross40_upper_20ms at reference time 6.0 s",
+  "duration_s": 36.0,
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "first_required_support_or_contact_failure": {
+    "time_s": 0.023,
+    "phase": "upper_seed_settle"
+  },
+  "first_failure_from_hand_release": {
+    "time_s": 3.839,
+    "phase": "right_hand_release"
+  },
+  "every_required_anchor_valid": false,
+  "samples_with_unintended_load": 0,
+  "phase_anchor_audit": {
+    "upper_seed_settle": {
+      "samples": 1500,
+      "valid_samples": 1495
+    },
+    "right_hand_release": {
+      "samples": 3000,
+      "valid_samples": 2998
+    },
+    "right_hand_retreat": {
+      "samples": 2000,
+      "valid_samples": 1882
+    },
+    "right_hand_traverse": {
+      "samples": 6200,
+      "valid_samples": 5409
+    },
+    "right_hand_approach": {
+      "samples": 2000,
+      "valid_samples": 2000
+    },
+    "right_hand_close": {
+      "samples": 3000,
+      "valid_samples": 3000
+    },
+    "right_hand_hold": {
+      "samples": 1000,
+      "valid_samples": 976
+    },
+    "left_hand_release": {
+      "samples": 3000,
+      "valid_samples": 3000
+    },
+    "left_hand_retreat": {
+      "samples": 2000,
+      "valid_samples": 2000
+    },
+    "left_hand_traverse": {
+      "samples": 3000,
+      "valid_samples": 3000
+    },
+    "left_hand_approach": {
+      "samples": 2000,
+      "valid_samples": 2000
+    },
+    "left_hand_close": {
+      "samples": 3000,
+      "valid_samples": 3000
+    },
+    "left_hand_hold": {
+      "samples": 1000,
+      "valid_samples": 1000
+    },
+    "final_hold": {
+      "samples": 3300,
+      "valid_samples": 3300
+    }
+  },
+  "longest_RH8_with_both_feet3": {
+    "begin_s": 17.724,
+    "end_s_exclusive": 36.0,
+    "duration_s": 18.276
+  },
+  "longest_LH7_RH8_with_both_feet3": {
+    "begin_s": 17.724,
+    "end_s_exclusive": 18.739,
+    "duration_s": 1.0150000000000001
+  },
+  "longest_LH8_RH8_with_both_feet3": {
+    "begin_s": 31.689,
+    "end_s_exclusive": 36.0,
+    "duration_s": 4.311
+  },
+  "terminal_two_seconds": {
+    "samples": 2000,
+    "all_destination_supports_at_every_ms": true,
+    "fz_min_N": [
+      7.248852561444103,
+      1.2280048801033,
+      208.84747648839522,
+      113.46046510463029
+    ],
+    "fz_mean_N": [
+      7.486103003956564,
+      1.7758855679837888,
+      210.85676345203134,
+      114.21676611388725
+    ],
+    "fz_max_N": [
+      7.723047712837401,
+      2.4116305286248645,
+      211.6124411066868,
+      114.80807247119157
+    ],
+    "fz_last_N": [
+      7.248852561444103,
+      2.4116305286248645,
+      208.99598790401188,
+      114.00620484777731
+    ],
+    "slip_max_m_s": [
+      0.0011270005991903462,
+      0.0007395263669101021,
+      0.00017173930466177293,
+      0.0005231157538592143
+    ],
+    "minimum_digit_normal_N": [
+      [
+        1.7876047710101461,
+        2.215114278874215,
+        1.7850457464025629,
+        2.226597682964735,
+        2.885100362002951
+      ],
+      [
+        12.630528255069182,
+        1.7789649185250391,
+        5.257847223590512,
+        0.4105654006809363,
+        6.568282532865005
+      ]
+    ]
+  },
+  "last_hand_transfer": {
+    "from_s": 18.7,
+    "preceding_mixed_stance_valid_samples_out_of_500": 500,
+    "invalid_native_samples": 0,
+    "first_failure": null,
+    "completed": true,
+    "minimum_traverse_clearance_m": 0.012774530411665014,
+    "phase_events": [
+      {
+        "time_s": 18.7,
+        "phase": "left_hand_release"
+      },
+      {
+        "time_s": 21.7,
+        "phase": "left_hand_retreat"
+      },
+      {
+        "time_s": 23.7,
+        "phase": "left_hand_traverse"
+      },
+      {
+        "time_s": 26.7,
+        "phase": "left_hand_approach"
+      },
+      {
+        "time_s": 28.7,
+        "phase": "left_hand_close"
+      },
+      {
+        "time_s": 31.7,
+        "phase": "left_hand_hold"
+      },
+      {
+        "time_s": 32.7,
+        "phase": "final_hold"
+      }
+    ]
+  },
+  "elevated_seed_fixture_sha256": "cf13f9a762d64c7adaf7291314e07d4a1b6dc957dc7f5440a756c65baff896bd",
+  "commands_sha256": "f05d79341ed5a4e1114f894184860fd6568b826600580b11b85a2240cb89abca",
+  "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "max_recorded_qpos_error": null,
+  "assistance": {
+    "passed": true,
+    "steps": 36000,
+    "first_bad_step": null,
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "allowed_internal_couplings": [
+      [
+        "left_o6_lh_thumb_ip",
+        "left_o6_lh_thumb_cmc_pitch"
+      ],
+      [
+        "left_o6_lh_index_dip",
+        "left_o6_lh_index_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_middle_dip",
+        "left_o6_lh_middle_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_ring_dip",
+        "left_o6_lh_ring_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_pinky_dip",
+        "left_o6_lh_pinky_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_thumb_ip",
+        "right_o6_rh_thumb_cmc_pitch"
+      ],
+      [
+        "right_o6_rh_index_dip",
+        "right_o6_rh_index_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_middle_dip",
+        "right_o6_rh_middle_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_ring_dip",
+        "right_o6_rh_ring_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_pinky_dip",
+        "right_o6_rh_pinky_mcp_pitch"
+      ]
+    ],
+    "max_internal_joint_equality_absforce": 0.5838367128852714,
+    "method": "The audit covers the interval from the independent upper-feet initialization. External force arrays were sampled before and after each native step and active equality rows checked against the ten compiled O6 digit couplings."
+  }
+}

@@ -7,7 +7,8 @@ from pathlib import Path
 import mujoco
 import numpy as np
 
-from scripts.g1_o6_ascent_physics import prepare
+from scripts.g1_o6_ascent_native_record import DiagnosticGates
+from scripts.g1_o6_ascent_physics import assigned_rungs, observe, prepare
 from teleopit.sim.g1_o6_support.ascent_launch import DEFAULT_FIXTURE
 from teleopit.sim.g1_o6_support.ascent_native_audit import (
     AssistanceAudit,
@@ -93,26 +94,79 @@ def summarize(trial, stable, fz, digits, slip, wrong):
     }
 
 
-def replay(path, out):
-    with np.load(path, allow_pickle=False) as f:
-        trial = dict(f)
+class FinalHandAudit:
+    """Apply the production gate to each native sample from left-hand release."""
+
+    def __init__(self):
+        self.runner = None
+        self.start_ms = None
+        self.gaps = []
+
+    def enter(self, env, phase, support, index):
+        self.phase = str(phase)
+        self.moving = 0 if self.phase.startswith("left_hand_") else -1
+        if self.runner is None and self.moving == 0:
+            self.runner = DiagnosticGates(env)
+            self.start_ms = index * 20
+        self.support = support
+        self.rungs = assigned_rungs(support, self.moving, self.phase.split("_")[-1])
+
+    def sample(self, env, t):
+        if self.runner is None:
+            return
+        obs, wrong, _ = observe(env, self.rungs)
+        _, gap = self.runner.check(
+            env, self.phase, self.moving, self.support, obs, wrong, t
+        )
+        if np.isfinite(gap):
+            self.gaps.append(gap)
+
+    def result(self, measures):
+        previous = slice(self.start_ms - 500, self.start_ms)
+        mixed = measures["stable"][previous, np.arange(4), [0, 1, 1, 1]]
+        valid = mixed.all(axis=1) & ~measures["wrong"][previous]
+        return {
+            "from_s": self.start_ms * 0.001,
+            "preceding_mixed_stance_valid_samples_out_of_500": int(valid.sum()),
+            "invalid_native_samples": self.runner.failed_samples,
+            "first_failure": self.runner.first_failure,
+            "completed": self.runner.gates.finished == [0],
+            "minimum_traverse_clearance_m": float(min(self.gaps)),
+            "phase_events": self.runner.gates.events,
+        }
+
+
+def initialize_upper(trial):
     env, _ = prepare(None, DEFAULT_FIXTURE)
     model = env.model
     addr = model.jnt_qposadr[model.actuator_trnid[:, 0]]
     preload = env.data.ctrl - env.data.qpos[addr]
-    data = mujoco.MjData(model)
-    data.qpos[:] = trial["recorded_qpos"][0]
-    data.ctrl[:] = data.qpos[addr] + preload
-    mujoco.mj_forward(model, data)
+    env.data = mujoco.MjData(model)
+    env.data.qpos[:] = trial["recorded_qpos"][0]
+    env.data.ctrl[:] = env.data.qpos[addr] + preload
+    mujoco.mj_forward(model, env.data)
+    return env
+
+
+def measurements(trial, controls, monitor):
+    env = initialize_upper(trial)
+    model, data = env.model, env.data
     contact = ContactReader(model)
     assist = AssistanceAudit(model)
     stable, fz, digits, slip, wrong = [], [], [], [], []
     error = 0.0
-    for command, reference in zip(trial["ctrl"], trial["recorded_qpos"], strict=True):
-        error = max(error, float(np.max(abs(data.qpos - reference))))
+    for i, (command, reference) in enumerate(
+        zip(controls, trial["recorded_qpos"], strict=True)
+    ):
+        if monitor:
+            monitor.enter(env, trial["phase"][i], trial["support"][i], i)
+        else:
+            error = max(error, float(np.max(abs(data.qpos - reference))))
         data.ctrl[:] = command
-        for _ in range(20):
+        for j in range(20):
             assist.step(data)
+            if monitor:
+                monitor.sample(env, (i * 20 + j) * 0.001)
             measured = contact.read(data)
             stable.append(measured["stable"])
             fz.append(measured["force"][:, :, 2])
@@ -128,17 +182,32 @@ def replay(path, out):
             strict=True,
         )
     }
+    return measures, assist.result(), error
+
+
+def replay(path, out, last_hand_commands=None):
+    with np.load(path, allow_pickle=False) as f:
+        trial = dict(f)
+    controls = trial["ctrl"]
+    monitor = None
+    if last_hand_commands:
+        with np.load(last_hand_commands, allow_pickle=False) as f:
+            controls = f["ctrl"]
+        monitor = FinalHandAudit()
+    measures, assistance, error = measurements(trial, controls, monitor)
     result = summarize(trial, **measures)
-    assistance = assist.result()
+    if monitor:
+        result["last_hand_transfer"] = monitor.result(measures)
+        result["elevated_seed_fixture_sha256"] = file_hash(path)
     assistance["method"] = (
         "The audit covers the interval from the independent upper-feet initialization. "
         "External force arrays were sampled before and after each native step and active "
         "equality rows checked against the ten compiled O6 digit couplings."
     )
     result.update(
-        commands_sha256=file_hash(path),
+        commands_sha256=file_hash(last_hand_commands or path),
         launch_fixture_sha256=file_hash(DEFAULT_FIXTURE),
-        max_recorded_qpos_error=error,
+        max_recorded_qpos_error=None if monitor else error,
         assistance=assistance,
     )
     out.mkdir(exist_ok=True, parents=True)
@@ -146,7 +215,9 @@ def replay(path, out):
         json.dumps(result, indent=2, allow_nan=False) + "\n"
     )
     np.savez_compressed(
-        out / "measurements.npz", time=np.arange(len(stable)) * 0.001, **measures
+        out / "measurements.npz",
+        time=np.arange(len(measures["stable"])) * 0.001,
+        **measures,
     )
     return result
 
@@ -154,9 +225,14 @@ def replay(path, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--commands", type=Path, default=DIAGNOSTIC)
+    parser.add_argument(
+        "--last-hand-commands",
+        type=Path,
+        help="Replay an alternate command array against the same elevated seed and phase schedule.",
+    )
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    result = replay(args.commands, args.out)
+    result = replay(args.commands, args.out, args.last_hand_commands)
     print(json.dumps(result["terminal_two_seconds"], indent=2))
 
 

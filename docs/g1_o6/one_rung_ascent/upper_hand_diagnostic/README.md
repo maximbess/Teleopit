@@ -23,3 +23,22 @@ The first command writes `receipt.json` and `measurements.npz`. The arrays use s
 | Last sample | 6.066 | 3.682 | 153.325 | 174.903 |
 
 `commands.npz` contains applied controls, the measured starting pose, 20 ms recorded poses, reference poses, twelve reference digit commands, phase labels and required support rungs. `UpperHandServos.command` accepts the live native state, a 58-coordinate reference pose, twelve reference digit targets, four support rung IDs, the phase, and the two preceding measured foot vertical reactions. It returns the next 41 position targets. The caller integrates the physical model and enforces transfer gates.
+
+## Qualifying left-hand transfer from the elevated experiment
+
+A second command stream retained the mixed stance `[LH7, RH8, LF3, RF3]` for all 500 native samples before left-hand release at 18.700 s. The left hand unloaded, opened and traversed to rung 8 with a minimum clearance of 12.775 mm. The right hand and both feet held their assigned supports during the transfer. The production runner confirmed the destination grip for at least 0.500 s, then entered the final hold at 32.700 s. Every one of the 17,300 native samples from release through the end of the run passed those transfer gates. The four destination supports remained stable from 31.689 s through 36.000 s. [Transfer receipt](last_hand_receipt.json)
+
+The upper-feet seed precedes both hand requests. Its initial settling first broke an assigned contact at 0.023 s. During the earlier right-hand release, the anchored left hand first lost opposition at 3.839 s. Over the full 36 s the simulation recorded zero unintended loaded contacts and zero external assistance. Each joint target changed by at most 0.020 rad per 20 ms. All 41 targets held constant for the final 3.92 s.
+
+| Final two seconds of this command stream, signed upward N | LH 8 | RH 8 | LF 3 | RF 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Minimum | 7.249 | 1.228 | 208.847 | 113.460 |
+| Mean | 7.486 | 1.776 | 210.857 | 114.217 |
+| Maximum | 7.723 | 2.412 | 211.612 | 114.808 |
+| Last sample | 7.249 | 2.412 | 208.996 | 114.006 |
+
+Reproduce the alternate stream from the same independently elevated initial state with the shared phase schedule.
+
+```console
+python -m scripts.g1_o6_upper_hand_diagnostic --last-hand-commands docs/g1_o6/one_rung_ascent/upper_hand_diagnostic/last_hand_commands.npz --out outputs/g1_o6/upper_last_hand
+```
