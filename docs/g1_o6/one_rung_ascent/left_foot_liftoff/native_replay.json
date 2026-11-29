@@ -360,7 +360,8 @@
   "reproduce_from_repo_root": [
     "python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_liftoff/commands.npz --out outputs/g1_o6/lf_liftoff_replay",
     "python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/lf_liftoff_replay --out outputs/g1_o6/lf_liftoff_replay",
-    "python -m scripts.view.view_native_ascent outputs/g1_o6/lf_liftoff_replay --verification outputs/g1_o6/lf_liftoff_replay/verification.json --out outputs/g1_o6/lf_liftoff_replay/native.mp4"
+    "python -m scripts.view.view_native_ascent outputs/g1_o6/lf_liftoff_replay --verification outputs/g1_o6/lf_liftoff_replay/verification.json --out outputs/g1_o6/lf_liftoff_replay/native.mp4",
+    "python -m scripts.g1_o6_liftoff_timeline outputs/g1_o6/lf_liftoff_replay --verification outputs/g1_o6/lf_liftoff_replay/verification.json --video outputs/g1_o6/lf_liftoff_replay/native.mp4 --out outputs/g1_o6/lf_liftoff_replay/native_timeline.npz"
   ],
   "verification_exit_code": "1 for the incomplete four-limb ascent. The right transfer and left source clearance are recorded independently."
 }
