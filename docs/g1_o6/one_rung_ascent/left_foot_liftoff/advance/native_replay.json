@@ -1,0 +1,496 @@
+{
+  "scope": "Continuous native climb from the measured lower stance. RF destination load confirmed; next LF is airborne. Full ascent incomplete.",
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "recording": {
+    "mode": "diagnostic_continuation",
+    "command_sha256": "e3ed461adcfcaeb45b557da6ad0b5375aff5fc60e1da2b8b05fd0bc532bdefc3",
+    "recording_sha256": "c66f75dc8679633caf70acb60d8e0edc98edebe9b84a2cec067f648f0889e526",
+    "launch_errors": 0.0,
+    "samples": 19440,
+    "first_runner_failure": null,
+    "failed_runner_samples": 0
+  },
+  "full_ascent_verdict": "FAIL",
+  "verification": {
+    "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+    "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
+    "assistance_sha256": "46d5107c1561107d3baa7e61cb930d7295f73da397cfcd0a239ab7153e4c9eb2",
+    "measurements_sha256": "b1e75f76cc841089cf187b0418ba464cfc57ae14ccb64c7ea722292a6c1d8c18",
+    "preparation_steps": 7000,
+    "matches_recorded_state": true,
+    "max_replay_disagreement": {
+      "qpos_absmax": 0.0,
+      "qvel_absmax": 0.0,
+      "fz_absmax_N": 0.0
+    },
+    "control_slew": {
+      "passed": true,
+      "preparation": {
+        "limit_rad_s": 1.0,
+        "target_interval_s": 0.02,
+        "tested_target_motor_transitions": 14350,
+        "peak": {
+          "target_index": 38,
+          "time_s": -6.24,
+          "motor_index": 14,
+          "motor": "waist_pitch_joint",
+          "delta_rad": 0.013240758654808338,
+          "rate_rad_s": 0.6620379327404169
+        },
+        "over_limit_motor_transitions": 0,
+        "first_violation": null
+      },
+      "ascent": {
+        "limit_rad_s": 1.0,
+        "target_interval_s": 0.02,
+        "tested_target_motor_transitions": 39852,
+        "peak": {
+          "target_index": 101,
+          "time_s": 2.02,
+          "motor_index": 22,
+          "motor": "right_shoulder_pitch_joint",
+          "delta_rad": 0.020000000000000018,
+          "rate_rad_s": 1.0000000000000009
+        },
+        "over_limit_motor_transitions": 0,
+        "first_violation": null,
+        "offclock_motor_changes": 0,
+        "passed": true
+      }
+    },
+    "zero_assistance": {
+      "passed": true,
+      "steps": 26440,
+      "first_bad_step": null,
+      "gravity_m_s2": [
+        0.0,
+        0.0,
+        -9.81
+      ],
+      "per_step_columns": [
+        "qfrc_applied_absmax",
+        "xfrc_applied_absmax",
+        "root_actuator_force_absmax",
+        "active_equality_count",
+        "equality_row_count",
+        "unexpected_equality_rows",
+        "inactive_finger_equalities"
+      ],
+      "min": [
+        0.0,
+        0.0,
+        0.0,
+        10.0,
+        10.0,
+        0.0,
+        0.0
+      ],
+      "max": [
+        0.0,
+        0.0,
+        0.0,
+        10.0,
+        10.0,
+        0.0,
+        0.0
+      ],
+      "allowed_internal_couplings": [
+        [
+          "left_o6_lh_thumb_ip",
+          "left_o6_lh_thumb_cmc_pitch"
+        ],
+        [
+          "left_o6_lh_index_dip",
+          "left_o6_lh_index_mcp_pitch"
+        ],
+        [
+          "left_o6_lh_middle_dip",
+          "left_o6_lh_middle_mcp_pitch"
+        ],
+        [
+          "left_o6_lh_ring_dip",
+          "left_o6_lh_ring_mcp_pitch"
+        ],
+        [
+          "left_o6_lh_pinky_dip",
+          "left_o6_lh_pinky_mcp_pitch"
+        ],
+        [
+          "right_o6_rh_thumb_ip",
+          "right_o6_rh_thumb_cmc_pitch"
+        ],
+        [
+          "right_o6_rh_index_dip",
+          "right_o6_rh_index_mcp_pitch"
+        ],
+        [
+          "right_o6_rh_middle_dip",
+          "right_o6_rh_middle_mcp_pitch"
+        ],
+        [
+          "right_o6_rh_ring_dip",
+          "right_o6_rh_ring_mcp_pitch"
+        ],
+        [
+          "right_o6_rh_pinky_dip",
+          "right_o6_rh_pinky_mcp_pitch"
+        ]
+      ],
+      "max_internal_joint_equality_absforce": 0.6941775176900641,
+      "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
+    },
+    "transfers": [
+      {
+        "limb": "right_foot",
+        "source_rung": 2,
+        "destination_rung": 3,
+        "complete": true,
+        "started_s": 0.0,
+        "initial_source_fz_N": 164.31453195438246,
+        "minimum_traverse_clearance_m": 0.010458813806647808,
+        "destination_fz_at_confirmation_N": 11.341871310961672,
+        "events_s": {
+          "unloaded": 1.84,
+          "source_contact_lost": 2.032,
+          "cleared": 3.819,
+          "first_destination_load": 9.607,
+          "destination_confirmed": 10.125
+        },
+        "final_continuous_destination_s": 2.0020000000000002,
+        "all_three_anchors_persisted": true
+      },
+      {
+        "limb": "left_foot",
+        "source_rung": 2,
+        "destination_rung": 3,
+        "complete": false,
+        "started_s": 12.6,
+        "initial_source_fz_N": 288.7138606452143,
+        "minimum_traverse_clearance_m": 0.012476069419892809,
+        "destination_fz_at_confirmation_N": null,
+        "events_s": {
+          "unloaded": 17.12,
+          "source_contact_lost": 17.731,
+          "cleared": 17.827,
+          "first_destination_load": null,
+          "destination_confirmed": null
+        },
+        "final_continuous_destination_s": 0.0,
+        "all_three_anchors_persisted": true
+      }
+    ],
+    "completed_support_rungs": [
+      7,
+      7,
+      2,
+      3
+    ],
+    "violations": {
+      "missing_two_second_terminal_window": {
+        "check": "missing_two_second_terminal_window",
+        "time_s": 19.44,
+        "frame": 19440,
+        "limb": "robot"
+      }
+    }
+  },
+  "source_lineage": [
+    {
+      "development_file": "outputs/g1_o6/ascent_control_dev/hr2snap.npz",
+      "sha256": "73e9d323dcd4955e804e5c2d94537db97524d8aa8ef40a61a43316ae488df116",
+      "description": "Dynamic support correction through 18.70 s."
+    },
+    {
+      "development_file": "outputs/g1_o6/ascent_grip_dev/hr_opposed1.npz",
+      "sha256": "204aebccd1a61d24cce90727c608c38fba4805efb5760700de964ba08eb5b8ee",
+      "description": "Bounded physical wrist and digit correction extending the held support."
+    },
+    {
+      "development_file": "outputs/g1_o6/ascent_control_dev/ug1.npz",
+      "sha256": "ffc5e0ff054c416465e97a82d48d63ed23b047646e0e4897bba5faa46f3776be",
+      "description": "Nominal guide for the second foot, stance and waist."
+    },
+    {
+      "development_file": "outputs/g1_o6/ascent_grip_dev/ug_shifted.npz",
+      "sha256": "0b7e7163c78377bd5f7ac34289e02fc8ab9433669faeca4e6a7ba7c36f7b2b07",
+      "description": "At 18.72 s blend in the guide from 18.82 s over ten commands. Rate 1.45; airborne leg at full guide-relative motion and stance plus waist at half. Keep previous wrist/finger commands."
+    },
+    {
+      "development_file": "outputs/g1_o6/ascent_grip_dev/ug_final14.npz",
+      "sha256": "6b8849f7f7e384952460660dec2f37c27f543ef27c8d6d63a72f64787fdb85fa",
+      "description": "Native actuator preview trims both wrists, arms and six O6 digit targets on each side. Limit every target change to 0.020 rad per 20 ms."
+    }
+  ],
+  "endpoint": {
+    "time_s": 19.439,
+    "phase": "left_foot_traverse",
+    "measured_rungs": [
+      7,
+      7,
+      0,
+      3
+    ],
+    "signed_vertical_N": [
+      15.080640270436216,
+      9.166424334864026,
+      0.0,
+      320.96163261602317
+    ],
+    "slip_m_s": [
+      0.00605955314977707,
+      0.010053854415045468,
+      0.0,
+      0.017483341413601097
+    ],
+    "ordered_digit_normal_N": [
+      [
+        16.627794120755354,
+        4.575972760538658,
+        4.8807778479263,
+        3.7199677595428695,
+        23.165396185442965
+      ],
+      [
+        22.17832121846756,
+        9.825350815036328,
+        13.75807935040145,
+        13.070653880700819,
+        10.121127493770413
+      ]
+    ],
+    "left_sole_xyz_m": [
+      -0.819283179329762,
+      0.14633256578142062,
+      0.711392265521939
+    ],
+    "right_sole_xyz_m": [
+      -0.5980236835476623,
+      -0.12708239285957487,
+      0.8168514332075693
+    ],
+    "pelvis_xyz_m": [
+      -0.7197217512831805,
+      0.10317311631886052,
+      1.4039447978566286
+    ],
+    "left_sole_rise_from_launch_m": 0.15994085702607863,
+    "pitch_m": 0.265,
+    "minimum_eligible_gap_m": 0.13207906617390583,
+    "minimum_ladder_gap_m": 0.13207906617390583,
+    "source_rung_gap_m": 0.15834159469395256,
+    "nearest_geom_pairs": [
+      [
+        "left_foot_omni_016_collision",
+        "left_ladder_rung_03"
+      ],
+      [
+        "left_foot_omni_016_collision",
+        "left_ladder_rung_03"
+      ],
+      [
+        "left_foot_omni_016_collision",
+        "left_ladder_rung_02"
+      ]
+    ]
+  },
+  "advance": {
+    "initial_left_sole_xyz_m": [
+      -0.6547196388609368,
+      0.12019440668320337,
+      0.5514514084958604
+    ],
+    "maximum_left_sole_rise_m": 0.15994085702607863,
+    "maximum_left_sole_at_s": 19.439,
+    "all_three_anchor_samples": 6840,
+    "three_anchor_duration_s": 6.84,
+    "continuous_zero_LF_contact_rung2_s": 1.68,
+    "continuous_zero_LF_vertical_force_s": 1.68,
+    "continuous_minimum_5mm_gap_s": 1.613,
+    "commanded_traverse_duration_s": 1.5,
+    "minimum_commanded_traverse_gap_m": 0.012476069419892809,
+    "maximum_anchor_slip_during_LF_transfer_m_s": [
+      0.007387213109365679,
+      0.012562518543602725,
+      0.017483341413601097
+    ]
+  },
+  "next_command_probe": {
+    "control_step_slip_unit": "m/s",
+    "measured_qpos_qvel_at_all_control_boundaries_exact": true,
+    "slew_rad": 0.017991303491623756,
+    "accepted_subsamples": 11,
+    "digit_order": [
+      "thumb",
+      "index",
+      "middle",
+      "ring",
+      "pinky"
+    ],
+    "last_accepted": {
+      "time_s": 19.45,
+      "component_order": [
+        "left_hand",
+        "right_hand",
+        "left_foot",
+        "right_foot"
+      ],
+      "world_fz_N": [
+        15.001918808513992,
+        9.122333880665582,
+        0.0,
+        325.3166408058138
+      ],
+      "slip_m_s": [
+        0.006820496639764496,
+        0.010822095016826759,
+        0.0,
+        0.016156214401745833
+      ],
+      "left_sole_xyz_m": [
+        -0.8178532201894488,
+        0.14574339003847925,
+        0.7121073701207361
+      ],
+      "grasp": [
+        true,
+        true
+      ],
+      "ordered_digit": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "digit_normal_N": [
+        [
+          16.670688476044187,
+          4.5996496113811585,
+          4.56657670983123,
+          3.5012815912883615,
+          23.316100278919496
+        ],
+        [
+          22.171843617352064,
+          10.012746976648097,
+          13.88647263241582,
+          13.004468469572066,
+          9.810949435325862
+        ]
+      ],
+      "three_anchors_stable": [
+        true,
+        true,
+        true
+      ],
+      "wrong": [],
+      "left_foot_loaded": false
+    },
+    "first_rejected": {
+      "time_s": 19.451,
+      "component_order": [
+        "left_hand",
+        "right_hand",
+        "left_foot",
+        "right_foot"
+      ],
+      "world_fz_N": [
+        14.272820717759522,
+        9.119872029070114,
+        0.0,
+        325.022289036533
+      ],
+      "slip_m_s": [
+        0.0028840335364488687,
+        0.010914192511131264,
+        0.0,
+        0.016046687785716173
+      ],
+      "left_sole_xyz_m": [
+        -0.817723717188825,
+        0.14568177778594618,
+        0.7121750534013203
+      ],
+      "grasp": [
+        false,
+        true
+      ],
+      "ordered_digit": [
+        [
+          true,
+          false,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "digit_normal_N": [
+        [
+          14.132323323694205,
+          0.0,
+          5.599264166090547,
+          4.510197573769365,
+          24.357756272729482
+        ],
+        [
+          22.17150203850432,
+          10.025739118312899,
+          13.901569778833919,
+          13.00266017489973,
+          9.784620078125124
+        ]
+      ],
+      "three_anchors_stable": [
+        false,
+        true,
+        true
+      ],
+      "wrong": [],
+      "left_foot_loaded": false
+    }
+  },
+  "video": {
+    "video_sha256": "d34f55f82fdcfd0f9d0d08ddedb2bd5d8a3059c4bce9f04507eb7de5b5022e68",
+    "verification_sha256": "b604dc34d9c8e42c597f54fb500baf5ba97c4a71fca29af930063d05cff323f5",
+    "fps": 15,
+    "frames": 293,
+    "final_native_sample": 19439,
+    "final_native_time_s": 19.439,
+    "final_fz_N": [
+      15.080640270436216,
+      9.166424334864026,
+      0.0,
+      320.96163261602317
+    ],
+    "wide_left_sole_query_bound_m": 0.5,
+    "decoded_frame_count": 293,
+    "width": 1200,
+    "height": 480
+  },
+  "published_files_sha256": {
+    "commands.npz": "e3ed461adcfcaeb45b557da6ad0b5375aff5fc60e1da2b8b05fd0bc532bdefc3",
+    "native.mp4": "d34f55f82fdcfd0f9d0d08ddedb2bd5d8a3059c4bce9f04507eb7de5b5022e68",
+    "native_timeline.npz": "5af6990e03153dcfd158f5d5727e9c67c4437db7472f6b9b8f340a806f5793d7"
+  }
+}
