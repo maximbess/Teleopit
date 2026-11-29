@@ -1,0 +1,110 @@
+{
+  "experiment": "200 ms constant-command continuation of the continuous two-foot-transfer attempt",
+  "source_file": "commands.npz",
+  "source_sha256": "76879e5848ff74dedc31674f38da81674fea5b277e9a7fb2ca9af96b13ad94ab",
+  "continuation_start_s": 18.16,
+  "continuation_duration_s": 0.2,
+  "hold_target": "ctrl[-2], the last applied 20 ms actuator target. Accumulate 200 additional native 1 ms steps using the same floating MjData.",
+  "units": "Signed vertical world reactions on the robot in newtons. Slips are tangential contact speeds. Sample times use the recording's pre-step clock.",
+  "retained_gate_failures": [
+    {
+      "time_s": 18.246,
+      "guard": "anchored support lost or slipped: right_hand",
+      "loaded_grasps_LH_RH": [
+        true,
+        false
+      ],
+      "slip_LH_RH_LF_RF_m_s": [
+        0.0067612147997025826,
+        0.008520843610277882,
+        0.0,
+        0.01144235611173884
+      ],
+      "opposed_digit_normal_loads_LH_RH_N": [
+        [
+          18.31653717675719,
+          6.96132165861232,
+          10.915649072755851,
+          2.7586218153699575,
+          11.311921011942562
+        ],
+        [
+          0.0,
+          3.2110436748250684,
+          4.179186454200036,
+          6.70266436696956,
+          8.149016448196479
+        ]
+      ],
+      "fz_LH_RH_LF_RF_N": [
+        8.095747675805468,
+        22.241910944202147,
+        0.0,
+        296.1540006566475
+      ],
+      "unintended_geometry_pairs": [],
+      "COM_xyz_m": [
+        -0.5941431495137679,
+        0.05045858346944237,
+        1.34442073447897
+      ],
+      "COM_velocity_m_s": [
+        0.02635123153706276,
+        0.1572143083133543,
+        -0.022439331485348893
+      ]
+    },
+    {
+      "time_s": 18.273,
+      "guard": "unintended loaded contact",
+      "loaded_grasps_LH_RH": [
+        true,
+        true
+      ],
+      "slip_LH_RH_LF_RF_m_s": [
+        0.009648977212913018,
+        0.009076860171959815,
+        0.0,
+        0.011673551886049077
+      ],
+      "opposed_digit_normal_loads_LH_RH_N": [
+        [
+          16.195187816807113,
+          5.609606248742806,
+          9.319394358522999,
+          4.399892967421954,
+          18.91122319479623
+        ],
+        [
+          20.383653583304948,
+          2.910087889443145,
+          5.566428136846972,
+          8.676623801504675,
+          8.53535185630886
+        ]
+      ],
+      "fz_LH_RH_LF_RF_N": [
+        13.549809666035127,
+        5.88795379187966,
+        0.0,
+        296.97202945953484
+      ],
+      "unintended_geometry_pairs": [
+        [
+          "left_ladder_rung_06",
+          "left_shoulder_yaw_omni_076_collision"
+        ]
+      ],
+      "COM_xyz_m": [
+        -0.5934025314166987,
+        0.054668630703401284,
+        1.3435755823938134
+      ],
+      "COM_velocity_m_s": [
+        0.028239982460456132,
+        0.154338626859035,
+        -0.039157035058986045
+      ]
+    }
+  ]
+}

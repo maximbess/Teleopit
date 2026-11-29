@@ -2,7 +2,23 @@
 
 The 76.60 s whole-body **kinematic reference passes**. The right foot and left foot advance from rung 2 to rung 3, then the right hand and left hand regrasp on rung 8. The terminal four-contact stance lasts 3.00 s. An independent checker reconstructs all 76,601 poses at 1 ms resolution. A static force solution exists at every 20 ms command. [Replay with both hand close-ups](replay.mp4) · [Kinematic check](kinematic_check.json) · [Static force audit](screen.json)
 
-**Floating physics now completes the right-foot transfer.** Starting from the measured launch, the robot unloads the right foot from rung 2, clears the ladder and loads rung 3. Both O6 hands maintain thumb opposition and contact from all four fingers on rung 7. The left foot stays planted on rung 2. Independent command replay checks every 1 ms, including the seven-second preparation. The full ascent still requires both hands on rung 8 and both feet on rung 3 for two seconds. [Measured right-foot video](right_foot_transfer/native.mp4) · [Replay and controls](right_foot_transfer/README.md) · [Independent measurements](right_foot_transfer/native_replay.json)
+**In floating physics, the right foot reaches rung 3 and the left foot subsequently lifts from rung 2.** The same native simulation starts at the measured launch with both hands on rung 7 and both feet on rung 2. A servo preview adjusts the wrist and digit targets when the thumb or one of the four fingers is about to lose its loaded contact. The right-foot landing controller seats the toe on rung 3 before beginning the left-foot shift. The full-ascent criterion still requires both feet on rung 3, both hands on rung 8, the one-pitch pelvis and COM displacement, and a two-second terminal hold. [Watch the continuous native replay through left-foot liftoff](left_foot_liftoff/native.mp4) · [Read the independent contact and load measurements](left_foot_liftoff/native_replay.json)
+
+## Measured native runs
+
+| Initialization and measured interval | Left hand (N) | Right hand (N) | Left foot (N) | Right foot (N) |
+| --- | ---: | ---: | ---: | ---: |
+| Measured launch, right foot on 3 and left still on 2, final 0.5 s mean of the unloading run | 2.25 | 10.39 | 48.92 | 272.77 |
+| Measured launch, left foot airborne after the right-foot transfer, last 1 ms sample at 18.159 s | 7.35 | 2.62 | 0.00 | 298.39 |
+| Independent elevated start, both hands on 8 and feet on 3, final 2 s mean of the original upper-hand trial | 6.17 | 3.22 | 152.46 | 172.48 |
+
+In the liftoff run the left foot remained airborne for the final 400 ms. The whole sole stayed at least 5 mm clear for the final 333 ms and ended 32.71 mm from rung 2. Both hands kept all five digit contacts. The right foot stayed loaded on rung 3. Maximum slip for the left hand, right hand and planted foot was 6.59, 8.97 and 12.90 mm/s respectively. In a continuation that held the last command, the right thumb lost opposition at 18.246 s while the wrist still carried +22.24 N. The left shoulder contacted rung 6 at 18.273 s. [Millisecond timeline](left_foot_liftoff/native_timeline.npz) · [Exact actuator targets](left_foot_liftoff/commands.npz) · [Constant-command continuation](left_foot_liftoff/endpoint_hold.json)
+
+The forces are signed upward reactions from the named rungs. The sustained-unloading run kept the left foot below its 57.74 N threshold for 1.460 s. Both thumbs retained opposition and each of the other eight fingers carried load. The four-limb upper-stance measurement came from a separate run initialized with both feet on rung 3. Its left hand temporarily lost its grip during the first right-hand transfer. [Unloading video](mixed_stance/unloading/sustained/native.mp4) · [Unloading measurements](mixed_stance/unloading/sustained/native_replay.json) · [Elevated-start video and measurements](upper_hand_diagnostic/README.md)
+
+A second elevated-start trial verified the full last left-hand transfer after a sustained three-limb stance. The four destination supports lasted 4.311 s. The last two seconds averaged **7.49, 1.78, 210.86 and 114.22 N** (left hand, right hand, left foot and right foot). That run also had an earlier support violation during the right-hand release. [Last-hand measurements](upper_hand_diagnostic/last_hand_receipt.json)
+
+A separate run also made the left foot the first moving limb. It traversed with a minimum clearance of 17.52 mm and supported the robot on rung 3 for the last 2.060 s. [Left-foot-first commands and measurements](left_foot_transfer/README.md)
 
 ## Kinematic reference timeline
 
@@ -64,6 +80,11 @@ python -m scripts.view.view_one_rung_ascent outputs/g1_o6/ascent_repeat --fps 15
 
 # Replay the successful native right-foot transfer.
 python -m scripts.g1_o6_verify_right_foot_transfer --out outputs/g1_o6/right_foot_transfer
+
+# Reintegrate and measure the continuous right-foot transfer and left-foot liftoff.
+python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_liftoff/commands.npz --out outputs/g1_o6/lf_liftoff
+python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/lf_liftoff --out outputs/g1_o6/lf_liftoff
+python -m scripts.view.view_native_ascent outputs/g1_o6/lf_liftoff --verification outputs/g1_o6/lf_liftoff/verification.json --out outputs/g1_o6/lf_liftoff/native.mp4
 
 # Repeat the standing control, direct servo replay and original feedback trial.
 python -m scripts.g1_o6_ascent_physics --baseline-hold --out outputs/g1_o6/ascent_hold

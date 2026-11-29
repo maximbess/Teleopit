@@ -25,3 +25,21 @@ The checker and generator have independent contact logic. The checker uses the a
 - The archive contains 1,150 video frames at 15 fps. The final frame starts at 76.600 s. Its display interval gives the encoded movie a duration of 76.667 s. [Decoded video checks](replay_qa.json)
 - All 64 ascent and related regressions passed. The measured-launch fixture, mirrored finger paths, foot ramps, tampered prefixes, native unloading gates, clearance checks and generated-run model lookup have focused regression tests. Regrasp and redistribution regressions were run alongside them. The named `crapper`, `dryer` and `mutator` executables were unavailable. The checks used Radon with measured coverage, the repository’s AST similarity tool and isolated mutation runs. Across 153 changed runtime functions, the maximum measured CRAP score was 9.192. No pair met the 0.80 similarity threshold among 8,646 eligible AST-body comparisons. The independent checker’s combined test and full-candidate coverage was 95.02%.
 - A WSL checkout without raw trial outputs loaded the regenerated 58-position, 57-velocity, 41-servo model and all 3,831 commands. The final trajectory SHA-256 is `36b76ead66f874046d5186dc74af5f4890e50d4696bfaa8a5adf0cc7942622a0`. The compiled scene SHA-256 is `c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a`.
+
+## Floating ascent continuation, 29 November 2026
+
+The integration, hand-control, foot-control and verification work used the measured seven-second launch preparation. All four loads are signed vertical contact forces on the robot. Independent replay starts from a fresh model, integrates only the recorded actuator targets, and checks forces applied to the free base and bodies and all active solver equalities every millisecond.
+
+| Experiment | Measurement and decision |
+| --- | --- |
+| Support-hand grip during the right swing | Net wrist load hid the loss of an individual digit. Preview the next 20 ms of physical contacts and correct bounded wrist and finger targets. Both opposed five-digit grasps stayed loaded during the verified right-foot transfer. Minimum traverse clearance was 15.89 mm and maximum planted-contact slip was 8.28 mm/s. |
+| Load accepted by the right foot | Landing the toe farther forward improved sole placement but initially left the right foot lightly loaded. Splaying the foot and transferring weight through the leg raised its mean to 272.77 N while the left foot carried 48.92 N over the last 0.5 s of the sustained-unloading trial. Those loads still included real lower-rung contact. |
+| Second-foot liftoff | Native actuator shooting after the right-foot transfer unloaded and raised the left foot. Both opposed grasps and the planted right sole passed every native sample through 18.160 s. Left-foot clearance persisted for 400 ms and ended at 32.713 mm. At a constant-command continuation the first failure was right-hand opposition at 18.246 s, followed by shoulder contact on rung 6. |
+| Left-foot-first alternative | An independent launch moved the left foot to rung 3 with the right foot still on rung 2. Both hands maintained opposition. Destination support persisted 2.060 s. |
+| Upper-hand reach | An elevated initial condition allowed an independent test of the real contact and closure sequence. The first right-hand transfer lost the opposite grip at 1.807 s. Later, both hands and feet sustained their assigned upper-rung contacts for 4.187 s. Its four terminal loads are identified as a separate initialization in the README. |
+
+An additional independently initialized upper trial passed 17,300 consecutive last-hand transfer and hold samples. Its 12.775 mm minimum traverse clearance and four final loads are in the [last-hand receipt](upper_hand_diagnostic/last_hand_receipt.json). The trial had a preceding source-hand loss in the right-hand transfer.
+
+The integration suite passed 94 ascent, regrasp and redistribution tests. A later independent run passed the 26 native verifier tests after the replay overlay change. The timeline regression independently reconstructed the final nearest geometry and its 32.713 mm clearance.
+
+The native control streams, contact and load receipts, and videos are linked from the [ascent report](README.md).
