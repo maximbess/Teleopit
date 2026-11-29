@@ -1,11 +1,11 @@
 """Rung-relative G6 wrist and digit references from a measured floating grip."""
 
 from dataclasses import dataclass
-from pathlib import Path
 
 import mujoco
 import numpy as np
 
+from .ascent_launch import open_template
 from .pose_contacts import FINGERS
 from .regrasp_trial import ANGLE_TOL_RAD, CRITERIA, POSITION_TOL_M
 
@@ -67,11 +67,9 @@ class HandTransfer:
         if len(ids) != 11 or len(actuators) != 6:
             raise ValueError("the O6 hand requires six driven and five coupled joints")
 
-        path = Path(archive_root) / f"free_{side}_1/release/commands.npz"
-        with np.load(path, allow_pickle=False) as trace:
-            i = np.flatnonzero(trace["phase"] == "clear1")[-1]
-            open_qpos = np.clip(trace["qpos"][i, ids], *model.jnt_range[joints].T)
-            open_ctrl = trace["ctrl"][i, actuators]
+        measured_open, command_open = open_template(archive_root, side)
+        open_qpos = np.clip(measured_open[ids], *model.jnt_range[joints].T)
+        open_ctrl = command_open[actuators]
 
         # Project the unloaded posture onto the compiled mimic equations. The
         # loaded anchor retains the small measured deflection at the exact launch.

@@ -1,5 +1,3 @@
-from pathlib import Path
-
 import mujoco
 import numpy as np
 import pytest
@@ -7,26 +5,26 @@ import pytest
 from teleopit.sim.g1_o6.posture import geom_clearance
 from teleopit.sim.g1_o6_support.ascent_hands import HandTransfer
 
-OUTPUT = Path(__file__).resolve().parents[1] / "outputs/g1_o6"
-ARCHIVE = OUTPUT / "rung7_redistribution_verified"
-SCENE = OUTPUT / "g6_thumb_reference/runs/control_screen/scene.mjb"
+from teleopit.sim.g1_o6_support.ascent_launch import (
+    DEFAULT_FIXTURE,
+    load_launch_model,
+    measured_launch,
+)
 
 
 @pytest.fixture(scope="module")
 def launch():
-    if not SCENE.exists() or not ARCHIVE.exists():
-        pytest.skip("requires compiled G6 scene and verified rung-7 release archives")
-    model = mujoco.MjModel.from_binary_path(str(SCENE))
-    with np.load(ARCHIVE / "free_left_1/release/commands.npz") as trace:
-        i = np.flatnonzero(trace["phase"] == "opening1")[0] - 1
-        return model, trace["qpos"][i], trace["ctrl"][i]
+    qpos, _, ctrl = measured_launch()
+    return load_launch_model(), qpos, ctrl
 
 
 @pytest.mark.parametrize("destination", [7, 8])
 @pytest.mark.parametrize("side", ["left", "right"])
 def test_rung_relative_open_pass_and_regrasp(launch, side, destination):
     model, qpos, ctrl = launch
-    hand = HandTransfer.from_archive(model, qpos, ctrl, ARCHIVE, side, 7, destination)
+    hand = HandTransfer.from_archive(
+        model, qpos, ctrl, DEFAULT_FIXTURE, side, 7, destination
+    )
     data = mujoco.MjData(model)
     start = hand.at_rung(7)
     rung = model.geom(f"left_ladder_rung_{destination:02d}").id
