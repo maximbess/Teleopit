@@ -33,6 +33,30 @@ def camera_groups(model):
     return groups
 
 
+def annotated_frame(tiles, size, arrays, i, t):
+    image = Image.fromarray(np.concatenate(tiles, axis=1))
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 3 * size, 24), fill="#102027")
+    draw.rectangle((0, size - 26, 3 * size, size), fill="#102027")
+    titles = ("Whole body", "Left O6 and ladder", "Right O6 and ladder")
+    rungs = arrays["support"][i]
+    for k, title in enumerate(titles):
+        draw.text((size * k + 8, 5), title, fill="white")
+    draw.text(
+        (8, size - 20),
+        f"Kinematic reference   {t:.3f} s   {arrays['phase'][i]}",
+        fill="white",
+    )
+    for k in range(2):
+        rung = str(rungs[k]) if rungs[k] else "free"
+        draw.text(
+            (size * (k + 1) + 8, size - 20),
+            f"Planned support: {rung}    Grip request: {arrays['grip'][i, k]:+.2f}",
+            fill="white",
+        )
+    return np.asarray(image)
+
+
 def render(run, output, fps=15):
     if fps <= 0:
         raise ValueError("FPS must be positive")
@@ -69,27 +93,7 @@ def render(run, output, fps=15):
                 model.geom_group[:] = group
                 renderer.update_scene(data, camera=cam, scene_option=options)
                 tiles.append(renderer.render().copy())
-            image = Image.fromarray(np.concatenate(tiles, axis=1))
-            draw = ImageDraw.Draw(image)
-            draw.rectangle((0, 0, 3 * size, 24), fill="#102027")
-            draw.rectangle((0, size - 26, 3 * size, size), fill="#102027")
-            titles = ("Whole body", "Left O6 and ladder", "Right O6 and ladder")
-            rungs = arrays["support"][i]
-            for k, title in enumerate(titles):
-                draw.text((size * k + 8, 5), title, fill="white")
-            draw.text(
-                (8, size - 20),
-                f"Kinematic reference   {t:.3f} s   {arrays['phase'][i]}",
-                fill="white",
-            )
-            for k in range(2):
-                rung = str(rungs[k]) if rungs[k] else "free"
-                draw.text(
-                    (size * (k + 1) + 8, size - 20),
-                    f"Planned support: {rung}    Grip request: {arrays['grip'][i, k]:+.2f}",
-                    fill="white",
-                )
-            writer.append_data(np.asarray(image))
+            writer.append_data(annotated_frame(tiles, size, arrays, i, t))
     return output
 
 

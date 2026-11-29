@@ -1,8 +1,8 @@
 """Exercise the checker on the measured 6.88–7.00 s rung-7 preparation."""
 
 import json
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -75,6 +75,7 @@ def test_partial_motion_cannot_pass_full_ascent(recorded_hold):
 
 def test_video_keeps_final_sample_and_three_views(recorded_hold):
     import imageio.v2 as imageio
+
     from scripts.view.view_one_rung_ascent import render
 
     output = recorded_hold / "replay.mp4"
@@ -144,6 +145,7 @@ def test_manifest_cannot_relax_frozen_project_thresholds(recorded_hold):
 
 def test_bundle_loads_reference_with_archived_scene_missing(recorded_hold):
     import gzip
+
     from scripts.g1_o6_ascent_check import read_run
 
     path = recorded_hold / "manifest.json"
@@ -197,6 +199,7 @@ def test_cli_rejects_invalid_export(
     recorded_hold, monkeypatch, key, bad_value, message
 ):
     import sys
+
     from scripts.g1_o6_ascent_check import main
 
     path = recorded_hold / "trajectory.npz"

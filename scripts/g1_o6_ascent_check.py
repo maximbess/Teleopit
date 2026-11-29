@@ -1,12 +1,13 @@
 """Independent, 1 ms kinematic validation of exported G6/O6 one-rung motions."""
 
 import argparse
-from collections import defaultdict
 import gzip
 import hashlib
 import json
-from pathlib import Path
 import tempfile
+from collections import defaultdict
+from pathlib import Path
+
 import mujoco
 import numpy as np
 
@@ -23,26 +24,26 @@ PUBLISHED = "docs/g1_o6/one_rung_ascent"
 START = np.array([7, 7, 2, 2])
 FINISH = START + 1
 DT = 0.001
-DEFAULTS = dict(
-    terminal_position_m=0.02,
-    terminal_orientation_deg=5.0,
-    terminal_hold_s=2.0,
-    clearance_m=0.005,
-    joint_excess_rad=0.02,
-    geometry_gap_m=0.001,
-    anchor_drift_m=0.005,
-    anchor_rotation_deg=5.0,
-    penetration_m=0.003,
-    mimic_error_rad=0.015,
-    command_rate_rad_s=COMMAND_RATE_RAD_S,
-    joint_speed_rad_s=3.0,
-    joint_acceleration_rad_s2=20.0,
-    root_speed_m_s=0.5,
-    root_angular_speed_rad_s=2.0,
-    velocity_consistency_rad_s=0.05,
-    velocity_consistency_m_s=0.01,
-    grasp_confirmation_s=0.5,
-)
+DEFAULTS = {
+    "terminal_position_m": 0.02,
+    "terminal_orientation_deg": 5.0,
+    "terminal_hold_s": 2.0,
+    "clearance_m": 0.005,
+    "joint_excess_rad": 0.02,
+    "geometry_gap_m": 0.001,
+    "anchor_drift_m": 0.005,
+    "anchor_rotation_deg": 5.0,
+    "penetration_m": 0.003,
+    "mimic_error_rad": 0.015,
+    "command_rate_rad_s": COMMAND_RATE_RAD_S,
+    "joint_speed_rad_s": 3.0,
+    "joint_acceleration_rad_s2": 20.0,
+    "root_speed_m_s": 0.5,
+    "root_angular_speed_rad_s": 2.0,
+    "velocity_consistency_rad_s": 0.05,
+    "velocity_consistency_m_s": 0.01,
+    "grasp_confirmation_s": 0.5,
+}
 
 
 def load_scene(manifest, bundle_directory):
@@ -89,18 +90,18 @@ def read_run(run, *, bundle_directory=None):
 
 def validate_layout(model, arrays):
     n = len(arrays["time"])
-    shapes = dict(
-        time=(),
-        qpos=(model.nq,),
-        qvel=(model.nv,),
-        ctrl=(model.nu,),
-        grip=(2,),
-        support=(4,),
-        phase=(),
-        moving=(),
-        source_rung=(4,),
-        destination_rung=(4,),
-    )
+    shapes = {
+        "time": (),
+        "qpos": (model.nq,),
+        "qvel": (model.nv,),
+        "ctrl": (model.nu,),
+        "grip": (2,),
+        "support": (4,),
+        "phase": (),
+        "moving": (),
+        "source_rung": (4,),
+        "destination_rung": (4,),
+    }
     for key, shape in shapes.items():
         value = arrays[key]
         if value.shape != (n, *shape):
@@ -345,18 +346,18 @@ class Assessment:
         self.actuators = [model.actuator(x).name for x in range(model.nu)]
         self.pelvis = model.body("pelvis").id
         self.last_knot = None
-        self.report = dict(
-            passed=True,
-            mode="prefix" if prefix else "full",
-            dt_s=DT,
-            samples=0,
-            thresholds=thresholds,
-            violations={},
-            extrema={},
-            first_failure=None,
-            interpolation="Linear translation and hinges, shortest-arc quaternion rotation. "
+        self.report = {
+            "passed": True,
+            "mode": "prefix" if prefix else "full",
+            "dt_s": DT,
+            "samples": 0,
+            "thresholds": thresholds,
+            "violations": {},
+            "extrema": {},
+            "first_failure": None,
+            "interpolation": "Linear translation and hinges, shortest-arc quaternion rotation. "
             "Rates are interval differences and accelerations use interval midpoints.",
-        )
+        }
         self.old_support = np.zeros(4, dtype=int)
         self.anchor = np.empty((4, 3))
         self.anchor_rotations = np.empty((4, 3, 3))
@@ -370,16 +371,16 @@ class Assessment:
     def violation(self, code, limb, detail):
         if code not in self.report["violations"]:
             end = self.motion.clock[min(self.i + 1, len(self.motion.clock) - 1)]
-            item = dict(
-                check=code,
-                limb=limb,
-                time_s=float(self.t),
-                knot=int(self.i),
-                phase=str(self.phase),
-                interval_s=[float(self.motion.clock[self.i]), float(end)],
-                detail=detail,
-                active_contacts=self.contact_summary,
-            )
+            item = {
+                "check": code,
+                "limb": limb,
+                "time_s": float(self.t),
+                "knot": int(self.i),
+                "phase": str(self.phase),
+                "interval_s": [float(self.motion.clock[self.i]), float(end)],
+                "detail": detail,
+                "active_contacts": self.contact_summary,
+            }
             self.report["violations"][code] = item
             if self.report["first_failure"] is None:
                 self.report["first_failure"] = item
@@ -389,11 +390,13 @@ class Assessment:
         # Each metric has its own physical unit. A negative margin fails its gate.
         ext = self.report["extrema"].get(code)
         if ext is None or value < ext["minimum_margin"]:
-            self.report["extrema"][code] = dict(
-                minimum_margin=float(value), time_s=float(self.t), limb=limb
-            )
+            self.report["extrema"][code] = {
+                "minimum_margin": float(value),
+                "time_s": float(self.t),
+                "limb": limb,
+            }
         if value < -1e-8:
-            self.violation(code, limb, dict(margin=float(value), subject=detail))
+            self.violation(code, limb, {"margin": float(value), "subject": detail})
 
     def rate(self, code, speeds, bound, names):
         index = int(np.argmax(abs(speeds)))
@@ -582,7 +585,7 @@ class Assessment:
             self.thresholds["anchor_rotation_deg"] - angle,
         )
         if not self.geometry.patch(k, r, contacts, self.thresholds["geometry_gap_m"]):
-            self.violation("support_geometry", limb, dict(assigned_rung=int(r)))
+            self.violation("support_geometry", limb, {"assigned_rung": int(r)})
         self.margin(
             "anchor_drift_m",
             limb,
@@ -599,7 +602,7 @@ class Assessment:
                 self.violation(
                     "wrong_surface",
                     SUPPORTS[k],
-                    dict(contact_rung=r, expected=sorted(expected)),
+                    {"contact_rung": r, "expected": sorted(expected)},
                 )
             for g, _, depth in contacts:
                 if k < 2 and self.geometry.groups[g] == "housing":
@@ -663,14 +666,14 @@ class Assessment:
 
         if not self.phase_timeline or self.phase_timeline[-1]["phase"] != phase:
             self.phase_timeline.append(
-                dict(
-                    phase=phase,
-                    start_s=float(t),
-                    end_s=float(t),
-                    planned_support=support.tolist(),
-                    native_contact_frames={},
-                    samples=0,
-                )
+                {
+                    "phase": phase,
+                    "start_s": float(t),
+                    "end_s": float(t),
+                    "planned_support": support.tolist(),
+                    "native_contact_frames": {},
+                    "samples": 0,
+                }
             )
         entry = self.phase_timeline[-1]
         entry["end_s"] = float(t)
@@ -701,12 +704,12 @@ class Assessment:
             start_xyz = np.mean(initial[:, cols], axis=0)
             final_xyz = np.mean(final[:, cols], axis=0)
             error = final_xyz - start_xyz - pitch
-            end_pose[name] = dict(
-                initial_mean_xyz_m=start_xyz.tolist(),
-                final_mean_xyz_m=final_xyz.tolist(),
-                error_xyz_m=error.tolist(),
-                euclidean_error_m=float(np.linalg.norm(error)),
-            )
+            end_pose[name] = {
+                "initial_mean_xyz_m": start_xyz.tolist(),
+                "final_mean_xyz_m": final_xyz.tolist(),
+                "error_xyz_m": error.tolist(),
+                "euclidean_error_m": float(np.linalg.norm(error)),
+            }
         orientations = pelvis_angle(final[:, 6:], initial[0, 6:])
         self.report["endpoint"] = dict(
             **end_pose,
@@ -813,13 +816,13 @@ def sensitivity_checks(run):
             detected = bool(
                 hit and hit["limb"] == limb and np.allclose(hit["interval_s"], interval)
             )
-            tests[name] = dict(
-                detected=detected,
-                observed=hit,
-                expected_limb=limb,
-                expected_interval_s=interval,
-                first_failure=rep["first_failure"],
-            )
+            tests[name] = {
+                "detected": detected,
+                "observed": hit,
+                "expected_limb": limb,
+                "expected_interval_s": interval,
+                "first_failure": rep["first_failure"],
+            }
     return tests
 
 
@@ -835,20 +838,21 @@ def main():
         if args.sensitivities:
             report["sensitivities"] = sensitivity_checks(args.run)
     except (KeyError, ValueError, OSError) as exc:
-        report = dict(
-            passed=False, first_failure=dict(check="artifact_contract", detail=str(exc))
-        )
+        report = {
+            "passed": False,
+            "first_failure": {"check": "artifact_contract", "detail": str(exc)},
+        }
     output = args.output or args.run / (
         "prefix_check.json" if args.prefix else "kinematic_check.json"
     )
     output.write_text(json.dumps(report, indent=2, allow_nan=False) + "\n")
     print(
         json.dumps(
-            dict(
-                output=str(output),
-                passed=report["passed"],
-                first_failure=report["first_failure"],
-            )
+            {
+                "output": str(output),
+                "passed": report["passed"],
+                "first_failure": report["first_failure"],
+            }
         )
     )
     return (
