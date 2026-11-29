@@ -1,0 +1,217 @@
+{
+  "scope": "Single physical right-foot transfer from rung 2 to 3. Hands remained on rung 7 and the left foot remained on rung 2.",
+  "right_foot_transfer_verdict": "PASS",
+  "full_ascent_verdict": "INCOMPLETE",
+  "full_ascent_first_unmet_check": {
+    "check": "missing_two_second_terminal_window",
+    "time_s": 10.0,
+    "frame": 10000,
+    "limb": "robot"
+  },
+  "source_commands_sha256": "5de7087bea2a40079151ea05081e13ed393a165610db7013a66de1000fa61763",
+  "source_launch_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
+  "native_recording_sha256": "8c5ddd62883f31aa13eada5793a8491a5e55c62869c170402cf3d68c93260a45",
+  "native_verification_sha256": "e191dab4491b533cc53d7cc9345250c55ddaa375747c2b145d9c3909d35c3d4b",
+  "applied_force_audit_sha256": "e435b4792dd012929bd0f0767c5dd7520068dbd8d0d2256d659692a3e7302f90",
+  "native_measurements_sha256": "c9f1f514d62cb0d57d259afb52ee4af4696f113f63c0fb893c1be6a2adaddc8a",
+  "native_video_sha256": "b733d65014463b748aba4b283e2bc4bd6ac1ae3ded74090adf140e7729f46cb3",
+  "video_fps": 15,
+  "video_frames": 151,
+  "final_video_sample_time_s": 9.999,
+  "samples": 10000,
+  "duration_s": 10.0,
+  "initial_world_fz_N": [
+    4.254863145763477,
+    4.638972787673568,
+    161.23500626839234,
+    164.31453195438246
+  ],
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "transfer": {
+    "limb": "right_foot",
+    "source_rung": 2,
+    "destination_rung": 3,
+    "complete": true,
+    "started_s": 0.5,
+    "initial_source_fz_N": 165.19800529163615,
+    "minimum_traverse_clearance_m": 0.01588706528964745,
+    "destination_fz_at_confirmation_N": 19.20238037036098,
+    "events_s": {
+      "unloaded": 1.84,
+      "source_contact_lost": 2.032,
+      "cleared": 2.604,
+      "first_destination_load": 7.822,
+      "destination_confirmed": 8.322
+    },
+    "final_continuous_destination_s": 2.177,
+    "all_three_anchors_persisted": true
+  },
+  "right_foot_fz_N_at_events": {
+    "unloaded": 32.74443715757302,
+    "source_contact_lost": 0.0,
+    "cleared": 0.0,
+    "first_destination_load": 6.291154643514683,
+    "destination_confirmed": 19.20238037036098
+  },
+  "minimum_traverse_clearance_at_s": 7.049,
+  "last_two_seconds_observed": {
+    "window_interval_s": [
+      8.0,
+      10.0
+    ],
+    "mean_fz_N": [
+      4.6979421549410185,
+      10.040631000317221,
+      299.75120869433056,
+      19.89906329169267
+    ],
+    "mean_fz_by_source_destination_N": [
+      [
+        4.6979421549410185,
+        0.0
+      ],
+      [
+        10.040631000317221,
+        0.0
+      ],
+      [
+        299.75120869433056,
+        0.0
+      ],
+      [
+        0.0,
+        19.89906329169267
+      ]
+    ],
+    "stable_fraction_by_source_destination": [
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "final_world_fz_N": [
+    3.10902565,
+    12.5517414,
+    301.55289072,
+    18.20993248
+  ],
+  "completed_support_rungs": [
+    7,
+    7,
+    2,
+    3
+  ],
+  "max_native_replay_error": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "zero_assistance": {
+    "passed": true,
+    "steps": 17000,
+    "first_bad_step": null,
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "allowed_internal_couplings": [
+      [
+        "left_o6_lh_thumb_ip",
+        "left_o6_lh_thumb_cmc_pitch"
+      ],
+      [
+        "left_o6_lh_index_dip",
+        "left_o6_lh_index_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_middle_dip",
+        "left_o6_lh_middle_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_ring_dip",
+        "left_o6_lh_ring_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_pinky_dip",
+        "left_o6_lh_pinky_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_thumb_ip",
+        "right_o6_rh_thumb_cmc_pitch"
+      ],
+      [
+        "right_o6_rh_index_dip",
+        "right_o6_rh_index_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_middle_dip",
+        "right_o6_rh_middle_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_ring_dip",
+        "right_o6_rh_ring_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_pinky_dip",
+        "right_o6_rh_pinky_mcp_pitch"
+      ]
+    ],
+    "max_internal_joint_equality_absforce": 0.19610603457792902,
+    "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
+  },
+  "recording_first_runner_failure": null,
+  "recording_failed_runner_samples": 0,
+  "reproduce_from_repo_root": [
+    "python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/right_foot_transfer/commands.npz --out outputs/g1_o6/right_foot_native",
+    "python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/right_foot_native --out outputs/g1_o6/right_foot_native",
+    "python -m scripts.view.view_native_ascent outputs/g1_o6/right_foot_native --verification outputs/g1_o6/right_foot_native/verification.json --out outputs/g1_o6/right_foot_native/native.mp4"
+  ],
+  "verification_exit_code": "1 for this four-limb ascent check. Its transfer row records the confirmed right-foot transfer."
+}
