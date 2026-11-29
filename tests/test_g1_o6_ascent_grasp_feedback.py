@@ -49,3 +49,38 @@ def test_right_thumb_seats_while_both_hands_remain_loaded():
         assert feedback.loads(data, (7, 7)).min() >= 0.05
     assert feedback.distal_load(data, 1, 7) >= 1
     assert feedback.distal_load(data, 0, 7) >= 0.5
+
+
+def test_upper_servos_drive_the_measured_start_of_the_independent_reach():
+    from scripts.g1_o6_ascent_physics import observe, prepare
+    from teleopit.sim.g1_o6_support.ascent_launch import DEFAULT_FIXTURE
+    from teleopit.sim.g1_o6_support.ascent_upper_servos import UpperHandServos
+
+    path = DEFAULT_FIXTURE.parent / "upper_hand_diagnostic" / "commands.npz"
+    env, _ = prepare(None, DEFAULT_FIXTURE)
+    model = env.model
+    addr = model.jnt_qposadr[model.actuator_trnid[:, 0]]
+    preload = env.data.ctrl - env.data.qpos[addr]
+    data = mujoco.MjData(model)
+    with np.load(path) as trial:
+        data.qpos[:] = trial["recorded_qpos"][0]
+        data.ctrl[:] = data.qpos[addr] + preload
+        mujoco.mj_forward(model, data)
+        controller = UpperHandServos(model, data, preload)
+        data.ctrl[:] = trial["ctrl"][0]
+        env.data = data
+        fz = None
+        for i in range(6):
+            actual = controller.command(
+                data,
+                trial["reference_qpos"][i],
+                trial["digit_ctrl"][i],
+                trial["support"][i],
+                str(trial["phase"][i]),
+                fz,
+            )
+            np.testing.assert_allclose(actual, trial["ctrl"][i], atol=1e-9)
+            data.ctrl[:] = actual
+            mujoco.mj_step(model, data, nstep=20)
+            fz = observe(env, [7, 7, 3, 3])[0]["fz"][2:]
+            mujoco.mj_forward(model, data)

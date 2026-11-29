@@ -1,0 +1,224 @@
+{
+  "experiment": "independently initialized upper-feet controller diagnostic",
+  "seed": "both feet on rung 3 and hands on rung 7, cross40_upper_20ms at reference time 6.0 s",
+  "duration_s": 36.0,
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "first_required_support_or_contact_failure": {
+    "time_s": 0.021,
+    "phase": "upper_seed_settle"
+  },
+  "first_failure_from_hand_release": {
+    "time_s": 1.807,
+    "phase": "right_hand_release"
+  },
+  "every_required_anchor_valid": false,
+  "samples_with_unintended_load": 0,
+  "phase_anchor_audit": {
+    "upper_seed_settle": {
+      "samples": 1500,
+      "valid_samples": 1488
+    },
+    "right_hand_release": {
+      "samples": 3000,
+      "valid_samples": 2852
+    },
+    "right_hand_retreat": {
+      "samples": 2000,
+      "valid_samples": 1719
+    },
+    "right_hand_traverse": {
+      "samples": 6200,
+      "valid_samples": 4027
+    },
+    "right_hand_approach": {
+      "samples": 2000,
+      "valid_samples": 0
+    },
+    "right_hand_close": {
+      "samples": 3000,
+      "valid_samples": 0
+    },
+    "right_hand_hold": {
+      "samples": 1000,
+      "valid_samples": 0
+    },
+    "left_hand_release": {
+      "samples": 3000,
+      "valid_samples": 2996
+    },
+    "left_hand_retreat": {
+      "samples": 2000,
+      "valid_samples": 2000
+    },
+    "left_hand_traverse": {
+      "samples": 3000,
+      "valid_samples": 3000
+    },
+    "left_hand_approach": {
+      "samples": 2000,
+      "valid_samples": 2000
+    },
+    "left_hand_close": {
+      "samples": 3000,
+      "valid_samples": 2999
+    },
+    "left_hand_hold": {
+      "samples": 1000,
+      "valid_samples": 956
+    },
+    "final_hold": {
+      "samples": 3300,
+      "valid_samples": 3300
+    }
+  },
+  "longest_RH8_with_both_feet3": {
+    "begin_s": 19.443,
+    "end_s_exclusive": 31.658,
+    "duration_s": 12.215
+  },
+  "longest_LH7_RH8_with_both_feet3": null,
+  "longest_LH8_RH8_with_both_feet3": {
+    "begin_s": 31.813000000000002,
+    "end_s_exclusive": 36.0,
+    "duration_s": 4.187
+  },
+  "terminal_two_seconds": {
+    "samples": 2000,
+    "all_destination_supports_at_every_ms": true,
+    "fz_min_N": [
+      5.682021610805509,
+      1.2165360114123818,
+      123.10619951793376,
+      160.56554832268503
+    ],
+    "fz_mean_N": [
+      6.16939533430874,
+      3.21808803455052,
+      152.46208229756232,
+      172.4820762949262
+    ],
+    "fz_max_N": [
+      6.693208763650769,
+      4.164518249745632,
+      180.56044903158408,
+      181.84925849980107
+    ],
+    "fz_last_N": [
+      6.0663543140207725,
+      3.6816874840479548,
+      153.32499059467636,
+      174.90251287132568
+    ],
+    "slip_max_m_s": [
+      0.003604605421360386,
+      0.0013072170183648503,
+      0.004253918805085114,
+      0.0011517376011410925
+    ],
+    "minimum_digit_normal_N": [
+      [
+        3.7475389071094862,
+        1.4049647904232403,
+        2.027065262562226,
+        1.5890395659582404,
+        0.8684749991746329
+      ],
+      [
+        14.300350712048065,
+        3.6128456611231203,
+        3.984132028872969,
+        2.4255690191612422,
+        1.5727642448530663
+      ]
+    ]
+  },
+  "commands_sha256": "cf13f9a762d64c7adaf7291314e07d4a1b6dc957dc7f5440a756c65baff896bd",
+  "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "max_recorded_qpos_error": 0.0,
+  "assistance": {
+    "passed": true,
+    "steps": 36000,
+    "first_bad_step": null,
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "allowed_internal_couplings": [
+      [
+        "left_o6_lh_thumb_ip",
+        "left_o6_lh_thumb_cmc_pitch"
+      ],
+      [
+        "left_o6_lh_index_dip",
+        "left_o6_lh_index_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_middle_dip",
+        "left_o6_lh_middle_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_ring_dip",
+        "left_o6_lh_ring_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_pinky_dip",
+        "left_o6_lh_pinky_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_thumb_ip",
+        "right_o6_rh_thumb_cmc_pitch"
+      ],
+      [
+        "right_o6_rh_index_dip",
+        "right_o6_rh_index_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_middle_dip",
+        "right_o6_rh_middle_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_ring_dip",
+        "right_o6_rh_ring_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_pinky_dip",
+        "right_o6_rh_pinky_mcp_pitch"
+      ]
+    ],
+    "max_internal_joint_equality_absforce": 0.7332235171507963,
+    "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
+  }
+}

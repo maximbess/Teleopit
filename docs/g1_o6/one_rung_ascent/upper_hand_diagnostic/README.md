@@ -1,0 +1,24 @@
+# Upper-feet hand-transfer diagnostic
+
+This independent MuJoCo experiment begins with both feet on rung 3 and both hands on rung 7. The robot starts at the 6.00 s pose of the upper-foot reference, with zero joint velocity. The native stance servo gains come from the verified G6 preparation. The controller requests a right-hand transfer to rung 8 followed by a left-hand transfer. Both feet and both hands reached their destination supports and remained stable for the final 4.187 s. The first required-support violation during seed settling occurred at 0.021 s. The left hand lost its required source grip at 1.807 s during right-hand release. The native replay matched the recorded poses exactly and measured zero unintended loaded contacts.
+
+The replay applies the recorded 41 position targets every 20 ms, integrates gravity and the floating robot every 1 ms, and measures signed contact forces, digit opposition, tangential slip, support stability, unintended contacts and external assistance. One integration runs through all 36 s, including earlier guard failures. The separate ascent replay begins at the measured launch with both feet on rung 2.
+
+Run this command from the repository root.
+
+```console
+python -m scripts.g1_o6_upper_hand_diagnostic --out outputs/g1_o6/upper_hand_diagnostic
+```
+
+The command writes `receipt.json` and `measurements.npz`. The arrays use support order LH, RH, LF, RF. The second support axis is source/destination for each limb. Times bound half-open intervals, so the terminal two seconds contain 2,000 native measurements.
+
+| Final two seconds, signed upward N | LH 8 | RH 8 | LF 3 | RF 3 |
+| --- | ---: | ---: | ---: | ---: |
+| Minimum | 5.682 | 1.217 | 123.106 | 160.566 |
+| Mean | 6.169 | 3.218 | 152.462 | 172.482 |
+| Maximum | 6.693 | 4.165 | 180.560 | 181.849 |
+| Last sample | 6.066 | 3.682 | 153.325 | 174.903 |
+
+`commands.npz` contains applied controls, the measured starting pose, 20 ms recorded poses, reference poses, twelve reference digit commands, phase labels and required support rungs. `UpperHandServos.command` accepts the live native state, a 58-coordinate reference pose, twelve reference digit targets, four support rung IDs, the phase, and the two preceding measured foot vertical reactions. It returns the next 41 position targets. The caller integrates the physical model and enforces transfer gates.
+
+
