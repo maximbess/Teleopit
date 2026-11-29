@@ -10,6 +10,21 @@ from .pose_contacts import FINGERS
 from .regrasp_trial import ANGLE_TOL_RAD, CRITERIA, POSITION_TOL_M
 
 
+def project_couplings(model, joints, open_qpos):
+    # Project the unloaded posture onto the compiled mimic equations. The
+    # loaded anchor retains the small measured deflection at the exact launch.
+    for joint, driver, polynomial in zip(
+        model.eq_obj1id, model.eq_obj2id, model.eq_data, strict=True
+    ):
+        if joint in joints and driver in joints:
+            value = (
+                open_qpos[joints.index(driver)] - model.qpos0[model.jnt_qposadr[driver]]
+            )
+            open_qpos[joints.index(joint)] = model.qpos0[
+                model.jnt_qposadr[joint]
+            ] + np.polynomial.polynomial.polyval(value, polynomial[:5])
+
+
 @dataclass(frozen=True)
 class HandTarget:
     """World mount transform, measured digit posture, and six native servo targets."""
@@ -71,19 +86,7 @@ class HandTransfer:
         open_qpos = np.clip(measured_open[ids], *model.jnt_range[joints].T)
         open_ctrl = command_open[actuators]
 
-        # Project the unloaded posture onto the compiled mimic equations. The
-        # loaded anchor retains the small measured deflection at the exact launch.
-        for joint, driver, polynomial in zip(
-            model.eq_obj1id, model.eq_obj2id, model.eq_data, strict=True
-        ):
-            if joint in joints and driver in joints:
-                value = (
-                    open_qpos[joints.index(driver)]
-                    - model.qpos0[model.jnt_qposadr[driver]]
-                )
-                open_qpos[joints.index(joint)] = model.qpos0[
-                    model.jnt_qposadr[joint]
-                ] + np.polynomial.polynomial.polyval(value, polynomial[:5])
+        project_couplings(model, joints, open_qpos)
 
         data = mujoco.MjData(model)
         data.qpos[:] = launch_qpos

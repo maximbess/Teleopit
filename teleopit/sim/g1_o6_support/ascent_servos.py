@@ -6,6 +6,7 @@ from scipy.spatial.transform import Rotation
 
 from teleopit.sim.g1_o6.diagnostics import contacts
 from teleopit.sim.g1_o6.holding import COMMAND_RATE_RAD_S
+from teleopit.sim.g1_o6.initialize import arm_joints
 from teleopit.sim.o6_grasp.controller import smooth
 
 from .regrasp_measure import SUPPORTS
@@ -31,33 +32,16 @@ class AscentServos:
                 "right_foot",
             )
         ]
+        sides = ("left", "right")
         self.arms = [
-            np.array(
-                [
-                    i
-                    for i in range(model.nu)
-                    if model.actuator(i).name.startswith(side + "_")
-                    and any(
-                        n in model.actuator(i).name
-                        for n in ("wrist", "elbow", "shoulder")
-                    )
-                ]
-            )
-            for side in ("left", "right")
+            np.flatnonzero(np.isin(self.joints, arm_joints(model, side)))
+            for side in sides
         ]
+        names = np.array([model.actuator(i).name for i in range(model.nu)])
         self.digits = [
-            np.array(
-                [
-                    i
-                    for i in range(model.nu)
-                    if model.actuator(i).name.startswith(side + "_o6_")
-                ]
-            )
-            for side in ("left", "right")
+            np.flatnonzero(np.char.startswith(names, side + "_o6_")) for side in sides
         ]
-        self.body_ids = np.array(
-            [i for i in range(model.nu) if "_o6_" not in model.actuator(i).name]
-        )
+        self.body_ids = np.setdiff1d(np.arange(model.nu), np.concatenate(self.digits))
         self.pelvis = model.body("pelvis").id
         self.last = data.ctrl.copy()
         self.launch_ctrl = self.last.copy()

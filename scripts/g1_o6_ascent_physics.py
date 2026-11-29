@@ -35,8 +35,7 @@ END = START + 1
 CONTROL_DT = 0.02
 
 
-def prepare(scene, archive):
-    model = load_launch_model(scene, archive)
+def verify_model(model):
     require_floating_root(model)
     if (
         model.opt.timestep != 0.001
@@ -48,6 +47,11 @@ def prepare(scene, archive):
         raise ValueError(
             "requires floating G6/physical O6 with 1 ms native integration"
         )
+
+
+def prepare(scene, archive):
+    model = load_launch_model(scene, archive)
+    verify_model(model)
     source = fixture(archive)
     data = mujoco.MjData(model)
     data.qpos[:], data.qvel[:], data.ctrl[:] = (
@@ -152,13 +156,7 @@ def assigned_rungs(support, moving, stage):
     return rungs
 
 
-def observe(env, rung_ids):
-    rows, _ = contacts(env.model, env.data)
-    targets = {
-        limb: f"left_ladder_rung_{int(rung):02d}"
-        for limb, rung in zip(SUPPORTS, rung_ids)
-    }
-    env.support_targets = targets
+def support_reactions(rows, targets):
     reaction_world, slip = np.zeros((4, 3)), np.zeros(4)
     loaded = np.zeros(4, dtype=bool)
     unintended = []
@@ -179,6 +177,17 @@ def observe(env, rung_ids):
         if row["normal_force"] >= LOADED_N:
             loaded[k] = True
             slip[k] = max(slip[k], row["slip_m_s"])
+    return reaction_world, slip, loaded, unintended
+
+
+def observe(env, rung_ids):
+    rows, _ = contacts(env.model, env.data)
+    targets = {
+        limb: f"left_ladder_rung_{int(rung):02d}"
+        for limb, rung in zip(SUPPORTS, rung_ids)
+    }
+    env.support_targets = targets
+    reaction_world, slip, loaded, unintended = support_reactions(rows, targets)
     grasp = []
     for side in ("left", "right"):
         details = external_hand_contacts(env, rows, side)
@@ -215,98 +224,100 @@ class TransferGates:
         self.events = []
         self.last_phase = None
 
+    def enter_limb(self, moving, obs):
+        if moving == self.limb:
+            return None
+        if self.limb >= 0:
+            if self.confirmed_s + 1e-9 < CRITERIA.persistence_s:
+                return (
+                    "destination load confirmation below 0.5 s: " + SUPPORTS[self.limb]
+                )
+            self.finished.append(self.limb)
+        self.limb, self.confirmed_s = moving, 0.0
+        if moving >= 0:
+            self.initial_load = abs(obs["fz"][moving])
+        return None
+
+    def unload_error(self, env, stage, moving, obs):
+        if abs(obs["fz"][moving]) > max(
+            LOADED_N, (1 - CRITERIA.unload_reduction) * self.initial_load
+        ):
+            return "source still loaded before " + stage + ": " + SUPPORTS[moving]
+        if stage == "retreat":
+            ids, start = self.initial_digits[SUPPORTS[moving].split("_")[0]]
+            if not measured_opening(start, env.data.actuator_length[ids]):
+                return (
+                    "six digit encoders have not verified opening: " + SUPPORTS[moving]
+                )
+        return None
+
     def check(self, env, phase, moving, support, obs, wrong, t):
         stage = phase.split("_")[-1]
         stable = obs["loaded"].copy()
         stable[:2] &= obs["grasp"]
         stable[2:] &= obs["fz"][2:] > LOADED_N
         stable &= obs["slip"] < 0.02
-        planted = np.asarray(support) > 0
-        if moving >= 0:
-            planted[moving] = False
-        gap = np.nan
-        if np.count_nonzero(planted) != (3 if moving >= 0 else 4):
-            return "missing anchored support assignment", gap
-        if wrong:
-            return "unintended loaded contact", gap
-        if np.any(planted & ~stable):
-            return "anchored support lost or slipped: " + SUPPORTS[
-                np.flatnonzero(planted & ~stable)[0]
-            ], gap
+        error = anchored_error(stable, support, moving, wrong) or self.enter_limb(
+            moving, obs
+        )
+        if error:
+            return error, np.nan
         changing = phase != self.last_phase
-        if moving != self.limb:
-            if self.limb >= 0 and self.confirmed_s + 1e-9 < CRITERIA.persistence_s:
-                return "destination load confirmation below 0.5 s: " + SUPPORTS[
-                    self.limb
-                ], gap
-            if self.limb >= 0:
-                self.finished.append(self.limb)
-            self.limb, self.confirmed_s = moving, 0.0
-            if moving >= 0:
-                self.initial_load = abs(obs["fz"][moving])
         self.last_phase = phase
         if changing:
             self.events.append(dict(time_s=t, phase=phase))
-        if moving < 0:
-            return None, gap
-        if stage in ("close", "hold", "land", "load"):
+        if stage in ("close", "hold", "land", "load") and moving >= 0:
             self.confirmed_s = self.confirmed_s + self.dt if stable[moving] else 0.0
+        return self.swing_state(env, stage, moving, changing, obs)
+
+    def swing_state(self, env, stage, moving, changing, obs):
         if changing and stage in ("retreat", "lift"):
-            if abs(obs["fz"][moving]) > max(
-                LOADED_N, (1 - CRITERIA.unload_reduction) * self.initial_load
-            ):
-                return "source still loaded before " + stage + ": " + SUPPORTS[
-                    moving
-                ], gap
-            if stage == "retreat":
-                ids, start = self.initial_digits[SUPPORTS[moving].split("_")[0]]
-                if not measured_opening(start, env.data.actuator_length[ids]):
-                    return "six digit encoders have not verified opening: " + SUPPORTS[
-                        moving
-                    ], gap
+            return self.unload_error(env, stage, moving, obs), np.nan
         if stage == "traverse":
             gap = self.gaps[moving].minimum(env.data)
             if gap < CRITERIA.clearance_m or obs["loaded"][moving]:
                 return "traverse clearance below 5 mm: " + SUPPORTS[moving], gap
-        return None, gap
+            return None, gap
+        return None, np.nan
 
 
-def run(scene, archive, out, trajectory, *, feedback=False):
-    env, launch_error = prepare(scene, archive)
-    model, data = env.model, env.data
-    baseline = trajectory is None
-    if baseline:
-        stream = baseline_hold(archive)
-    else:
-        with np.load(trajectory, allow_pickle=False) as saved:
-            stream = {
-                k: saved[k]
-                for k in (
-                    "time",
-                    "qpos",
-                    "qvel",
-                    "ctrl",
-                    "phase",
-                    "moving",
-                    "support",
-                    "grip",
-                )
-            }
-    validate(stream, env)
-    controller = None
-    if feedback:
-        from teleopit.sim.g1_o6_support.ascent_servos import AscentServos
+def anchored_error(stable, support, moving, wrong):
+    planted = np.asarray(support) > 0
+    if moving >= 0:
+        planted[moving] = False
+    if np.count_nonzero(planted) != (3 if moving >= 0 else 4):
+        return "missing anchored support assignment"
+    if wrong:
+        return "unintended loaded contact"
+    missing = np.flatnonzero(planted & ~stable)
+    if len(missing):
+        return "anchored support lost or slipped: " + SUPPORTS[missing[0]]
+    return None
 
-        controller = AscentServos(model, data, stream)
-    gates = TransferGates(env)
-    traces = defaultdict(list)
-    dt = model.opt.timestep
-    initial_pelvis = data.qpos[:3].copy()
-    pelvis = model.body("pelvis").id
-    initial_com = data.subtree_com[pelvis].copy()
-    pitch = (
-        data.geom("left_ladder_rung_08").xpos - data.geom("left_ladder_rung_07").xpos
+
+def failure_receipt(sample, moving, reason, obs, rows, wrong):
+    desired = sample["desired_force_world_N"]
+    return dict(
+        time_s=sample["time"],
+        phase=sample["phase"],
+        limb=SUPPORTS[moving] if moving >= 0 else None,
+        reason=reason,
+        fz_N=obs["fz"].tolist(),
+        force_world_N=obs["force_world_N"].tolist(),
+        desired_force_world_N=desired.tolist() if np.isfinite(desired).all() else None,
+        loaded=obs["loaded"].tolist(),
+        grasp=obs["grasp"].tolist(),
+        slip_m_s=obs["slip"].tolist(),
+        active_contacts=[r["geoms"] for r in rows if r["normal_force"] >= LOADED_N],
+        unintended=wrong,
     )
+
+
+def native_replay(env, stream, controller, gates):
+    model, data = env.model, env.data
+    dt = model.opt.timestep
+    pelvis = model.body("pelvis").id
+    traces = defaultdict(list)
     failure = None
     for i in range(len(stream["time"]) - 1):
         data.ctrl[:] = controller.command(data, i) if controller else stream["ctrl"][i]
@@ -346,61 +357,94 @@ def run(scene, archive, out, trajectory, *, feedback=False):
             for k, val in sample.items():
                 traces[k].append(val)
             if reason:
-                failure = dict(
-                    time_s=t,
-                    phase=phase,
-                    limb=SUPPORTS[moving] if moving >= 0 else None,
-                    reason=reason,
-                    fz_N=obs["fz"].tolist(),
-                    force_world_N=obs["force_world_N"].tolist(),
-                    desired_force_world_N=controller.last_forces.tolist()
-                    if controller
-                    else None,
-                    loaded=obs["loaded"].tolist(),
-                    grasp=obs["grasp"].tolist(),
-                    slip_m_s=obs["slip"].tolist(),
-                    active_contacts=[
-                        r["geoms"] for r in rows if r["normal_force"] >= LOADED_N
-                    ],
-                    unintended=wrong,
-                )
+                failure = failure_receipt(sample, moving, reason, obs, rows, wrong)
                 break
         if failure:
             break
         mujoco.mj_forward(model, data)
 
-    traces = {k: np.asarray(v) for k, v in traces.items()}
+    return {k: np.asarray(v) for k, v in traces.items()}, failure
+
+
+def terminal_stance(env, stream, traces, gates, initial_pelvis, initial_com, pitch):
+    dt = env.model.opt.timestep
+    data = env.data
+    n = len(traces["time"])
+    window = slice(-round(2 / dt), None)
+    dp = traces["qpos"][window, :3].mean(axis=0) - initial_pelvis - pitch
+    dc = traces["com"][window].mean(axis=0) - initial_com - pitch
+    angle = float(
+        pelvis_angle(traces["qpos"][window, 3:7], stream["qpos"][0, 3:7]).max()
+    )
+    terminal = dict(
+        pelvis_xyz_error_m=dp.tolist(),
+        com_xyz_error_m=dc.tolist(),
+        max_orientation_error_rad=angle,
+        terminal_qvel=data.qvel.tolist(),
+    )
+    checks = (
+        n >= 2 / dt,
+        np.all(traces["phase"][window] == "final_hold"),
+        np.all(traces["measured_rung"][window] == END),
+        traces["grasp"][window].all(),
+        len(gates.finished) == 4,
+        set(gates.finished) == set(range(4)),
+        np.linalg.norm(dp) <= 0.02,
+        np.linalg.norm(dc) <= 0.02,
+        angle <= np.deg2rad(5),
+    )
+    failure = None
+    if not all(checks):
+        failure = dict(
+            time_s=float(n * dt),
+            phase="terminal",
+            reason="four transfers and two-second terminal stance",
+        )
+    return terminal, failure
+
+
+def run(scene, archive, out, trajectory, *, feedback=False):
+    env, launch_error = prepare(scene, archive)
+    model, data = env.model, env.data
+    baseline = trajectory is None
+    if baseline:
+        stream = baseline_hold(archive)
+    else:
+        with np.load(trajectory, allow_pickle=False) as saved:
+            stream = {
+                k: saved[k]
+                for k in (
+                    "time",
+                    "qpos",
+                    "qvel",
+                    "ctrl",
+                    "phase",
+                    "moving",
+                    "support",
+                    "grip",
+                )
+            }
+    validate(stream, env)
+    controller = None
+    if feedback:
+        from teleopit.sim.g1_o6_support.ascent_servos import AscentServos
+
+        controller = AscentServos(model, data, stream)
+    gates = TransferGates(env)
+    dt = model.opt.timestep
+    initial_pelvis = data.qpos[:3].copy()
+    pelvis = model.body("pelvis").id
+    initial_com = data.subtree_com[pelvis].copy()
+    pitch = (
+        data.geom("left_ladder_rung_08").xpos - data.geom("left_ladder_rung_07").xpos
+    )
+    traces, failure = native_replay(env, stream, controller, gates)
     n = len(traces["time"])
     terminal = None
     if not baseline and failure is None:
-        window = slice(-round(2 / dt), None)
-        dp = traces["qpos"][window, :3].mean(axis=0) - initial_pelvis - pitch
-        dc = traces["com"][window].mean(axis=0) - initial_com - pitch
-        angle = float(
-            pelvis_angle(traces["qpos"][window, 3:7], stream["qpos"][0, 3:7]).max()
+        terminal, failure = terminal_stance(
+            env, stream, traces, gates, initial_pelvis, initial_com, pitch
         )
-        terminal = dict(
-            pelvis_xyz_error_m=dp.tolist(),
-            com_xyz_error_m=dc.tolist(),
-            max_orientation_error_rad=angle,
-            terminal_qvel=data.qvel.tolist(),
-        )
-        if not (
-            n >= 2 / dt
-            and np.all(traces["phase"][window] == "final_hold")
-            and np.all(traces["measured_rung"][window] == END)
-            and traces["grasp"][window].all()
-            and len(gates.finished) == 4
-            and set(gates.finished) == set(range(4))
-            and np.linalg.norm(dp) <= 0.02
-            and np.linalg.norm(dc) <= 0.02
-            and angle <= np.deg2rad(5)
-        ):
-            failure = dict(
-                time_s=float(n * dt),
-                phase="terminal",
-                reason="four transfers and two-second terminal stance",
-            )
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out / "physics.npz", **traces)
