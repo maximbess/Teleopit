@@ -383,3 +383,34 @@ def test_moving_foot_contact_on_unassigned_rung_is_localized():
     compare_observation(a, 0, obs, "land", 3, v)
     assert v.first()["check"] == "unintended_rung"
     assert v.first()["limb"] == "right_foot"
+
+
+def test_liftoff_replay_labels_certified_gap_and_continuing_source_contact():
+    from scripts.view.view_native_ascent import unfinished_shift_label
+
+    a = {
+        "phase": np.array(["left_foot_lift", "left_foot_lift"]),
+        "force": np.zeros((2, 4, 2, 3)),
+        "touched": np.zeros((2, 4, 2), bool),
+        "gap": np.array([0, 0.03]),
+    }
+    a["touched"][0, 2, 0] = True
+    a["force"][0, 2, 0, 2] = 43.2
+    receipt = {
+        "transfers": [
+            {
+                "limb": "left_foot",
+                "complete": False,
+                "source_rung": 2,
+                "initial_source_fz_N": 286.0,
+            }
+        ]
+    }
+    assert (
+        unfinished_shift_label(a, 0, receipt)
+        == "Left foot still touches rung 2 at 43.2 N."
+    )
+    assert (
+        unfinished_shift_label(a, 1, receipt)
+        == "Left foot has left rung 2. Certified clearance at least 30.0 mm."
+    )

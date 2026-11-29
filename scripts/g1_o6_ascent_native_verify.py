@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from itertools import pairwise
 from pathlib import Path
 
 import mujoco
@@ -220,7 +221,7 @@ def replay(a, model, data, audit, verdict):
 
 def intervals(values):
     edges = np.r_[0, np.flatnonzero(values[1:] != values[:-1]) + 1, len(values)]
-    return zip(edges[:-1], edges[1:])
+    return pairwise(edges)
 
 
 def check_anchors(a, m, v, lo, hi, moving, rungs):

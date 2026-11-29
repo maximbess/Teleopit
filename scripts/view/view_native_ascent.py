@@ -38,7 +38,7 @@ def native_inputs(run, receipt):
     with np.load(measurements, allow_pickle=False) as a:
         if not np.array_equal(trace["time"], a["time"]):
             raise ValueError("Measurement clock mismatch")
-        trace.update({k: a[k] for k in ("force", "loaded", "stable", "touched")})
+        trace.update({k: a[k] for k in ("force", "loaded", "stable", "touched", "gap")})
     return r, trace
 
 
@@ -108,21 +108,35 @@ def panel(pixels, trace, i, receipt):
 def unfinished_shift_label(trace, i, receipt):
     for row in receipt["transfers"]:
         limb = row["limb"]
-        if row["complete"] or trace["phase"][i] != limb + "_shift":
+        phase = trace["phase"][i]
+        if row["complete"] or phase not in (
+            limb + "_shift",
+            limb + "_lift",
+            limb + "_traverse",
+        ):
             continue
         k = SUPPORTS.index(limb)
         force = trace["force"][i, k, 0, 2]
-        threshold = max(
-            LOADED_N, (1 - CRITERIA.unload_reduction) * abs(row["initial_source_fz_N"])
-        )
         name = limb.replace("_", " ").capitalize()
-        rung = row["source_rung"]
-        if not trace["touched"][i, k, 0]:
-            return f"{name} has no contact with rung {rung}. Source load {force:.1f} N."
-        if abs(force) <= threshold:
-            return f"{name} still touches rung {rung} at {force:.1f} N, below the {threshold:.1f} N unload threshold."
-        return f"{name} carries {force:.1f} N on rung {rung}. Unload threshold {threshold:.1f} N."
+        touching = trace["touched"][i, k, 0]
+        if phase == limb + "_shift":
+            return source_load_label(row, name, force, touching)
+        if touching:
+            return f"{name} still touches rung {row['source_rung']} at {force:.1f} N."
+        return f"{name} has left rung {row['source_rung']}. Certified clearance at least {1000 * trace['gap'][i]:.1f} mm."
     return ""
+
+
+def source_load_label(row, name, force, touching):
+    rung = row["source_rung"]
+    threshold = max(
+        LOADED_N, (1 - CRITERIA.unload_reduction) * abs(row["initial_source_fz_N"])
+    )
+    if not touching:
+        return f"{name} has no contact with rung {rung}. Source load {force:.1f} N."
+    if abs(force) <= threshold:
+        return f"{name} still touches rung {rung} at {force:.1f} N, below the {threshold:.1f} N unload threshold."
+    return f"{name} carries {force:.1f} N on rung {rung}. Unload threshold {threshold:.1f} N."
 
 
 def verdict_label(receipt, t):
