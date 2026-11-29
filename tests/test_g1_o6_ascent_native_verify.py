@@ -325,11 +325,27 @@ def test_video_distinguishes_verified_prefix_from_contact_failure():
     assert "1/4" in verdict_label(receipt, 9.0)[0]
 
 
-def test_video_reports_measured_load_during_unfinished_weight_shift():
+@pytest.mark.parametrize(
+    "force,touch,expected",
+    [
+        (84.515, True, "Left foot carries 84.5 N on rung 2. Unload threshold 60.9 N."),
+        (
+            50.9,
+            True,
+            "Left foot still touches rung 2 at 50.9 N, below the 60.9 N unload threshold.",
+        ),
+        (0.0, False, "Left foot has no contact with rung 2. Source load 0.0 N."),
+    ],
+)
+def test_video_reports_measured_load_during_unfinished_weight_shift(
+    force, touch, expected
+):
     from scripts.view.view_native_ascent import unfinished_shift_label
 
     trace = {"phase": np.array(["left_foot_shift"]), "force": np.zeros((1, 4, 2, 3))}
-    trace["force"][0, 2, 0, 2] = 84.515
+    trace["force"][0, 2, 0, 2] = force
+    trace["touched"] = np.zeros((1, 4, 2), bool)
+    trace["touched"][0, 2, 0] = touch
     receipt = {
         "transfers": [
             {"limb": "right_foot", "complete": True},
@@ -341,10 +357,7 @@ def test_video_reports_measured_load_during_unfinished_weight_shift():
             },
         ]
     }
-    assert (
-        unfinished_shift_label(trace, 0, receipt)
-        == "Left foot carries 84.5 N on rung 2. Unload threshold 60.9 N."
-    )
+    assert unfinished_shift_label(trace, 0, receipt) == expected
 
 
 def test_moving_foot_contact_on_unassigned_rung_is_localized():

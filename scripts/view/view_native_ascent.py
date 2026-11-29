@@ -38,7 +38,7 @@ def native_inputs(run, receipt):
     with np.load(measurements, allow_pickle=False) as a:
         if not np.array_equal(trace["time"], a["time"]):
             raise ValueError("Measurement clock mismatch")
-        trace.update({k: a[k] for k in ("force", "loaded", "stable")})
+        trace.update({k: a[k] for k in ("force", "loaded", "stable", "touched")})
     return r, trace
 
 
@@ -116,7 +116,12 @@ def unfinished_shift_label(trace, i, receipt):
             LOADED_N, (1 - CRITERIA.unload_reduction) * abs(row["initial_source_fz_N"])
         )
         name = limb.replace("_", " ").capitalize()
-        return f"{name} carries {force:.1f} N on rung {row['source_rung']}. Unload threshold {threshold:.1f} N."
+        rung = row["source_rung"]
+        if not trace["touched"][i, k, 0]:
+            return f"{name} has no contact with rung {rung}. Source load {force:.1f} N."
+        if abs(force) <= threshold:
+            return f"{name} still touches rung {rung} at {force:.1f} N, below the {threshold:.1f} N unload threshold."
+        return f"{name} carries {force:.1f} N on rung {rung}. Unload threshold {threshold:.1f} N."
     return ""
 
 
