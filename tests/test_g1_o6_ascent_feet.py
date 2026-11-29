@@ -1,4 +1,5 @@
 from pathlib import Path
+import json
 
 import mujoco
 import numpy as np
@@ -70,3 +71,37 @@ def test_static_load_balances_at_launch_and_rejects_missing_support(launch):
     assert wrong["missing_supports"] == ["right_foot"]
     unsupported = screen.evaluate(data, [7, 0, 0, 0])
     assert not unsupported["feasible"]
+
+
+def test_control_tick_receipt_reports_load_ramp_and_missing_patch(launch, tmp_path):
+    from scripts.g1_o6_ascent_screen import evaluate
+    from teleopit.sim.g1_o6_support.ascent import SCENE
+    from teleopit.sim.g1_o6_support.ladder_campaign import file_hash
+
+    _, data = launch
+    (tmp_path / "manifest.json").write_text(
+        json.dumps(dict(scene=str(SCENE), scene_sha256=file_hash(SCENE)))
+    )
+    support = np.tile([7, 7, 2, 2], (4, 1))
+    support[-1, 3] = 3
+    np.savez(
+        tmp_path / "trajectory.npz",
+        time=np.arange(4) * 0.02,
+        phase=["right_foot_shift"] * 3 + ["right_foot_load"],
+        qpos=np.tile(data.qpos, (4, 1)),
+        moving=[3] * 4,
+        support=support,
+        source_rung=np.tile([7, 7, 2, 2], (4, 1)),
+        destination_rung=np.tile([8, 8, 3, 3], (4, 1)),
+    )
+    report = evaluate(tmp_path)
+    assert report["failed_samples"] == 1
+    assert report["phases"]["right_foot_load"]["first_force_failure"]["t"] == 0.06
+    with np.load(tmp_path / "support_trace.npz") as trace:
+        np.testing.assert_allclose(
+            trace["force_world_N"][:3, 3, 2],
+            trace["prescribed_swing_foot_fz_N"][:3],
+            atol=1.0e-6,
+        )
+        assert trace["force_world_N"][2, 3, 2] == pytest.approx(0.05)
+        assert {0, 1, 2, 3} == set(trace["patch_samples"][:, 0])

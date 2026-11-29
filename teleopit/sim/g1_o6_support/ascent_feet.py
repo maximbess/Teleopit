@@ -111,6 +111,26 @@ class Patch:
     jacobian: np.ndarray
 
 
+def _foot_bounds(caps, bounds):
+    if caps is None:
+        return bounds
+    if bounds is not None:
+        raise ValueError("supply caps or lower/upper foot-load bounds")
+    return [(None, cap) for cap in caps]
+
+
+def _vertical_row(patches, limb):
+    return np.concatenate([p.rays[:, 2] * (p.limb == limb) for p in patches])
+
+
+def _foot_load_rows(patches, bounds):
+    for limb, (floor, cap) in zip(LIMBS[2:], bounds, strict=True):
+        vertical = np.r_[_vertical_row(patches, limb), 0.0]
+        for value, sign in ((cap, 1.0), (floor, -1.0)):
+            if value is not None:
+                yield sign * vertical, sign * value
+
+
 def _load_bounds(patches, targets, foot_caps):
     """Normal load for each required grasp digit and sole, plus any unload caps."""
     limbs = np.array([p.limb for p in patches])
@@ -122,13 +142,9 @@ def _load_bounds(patches, targets, foot_caps):
             rows.append(np.r_[-np.repeat(selected, 4).astype(float), 0.0])
             bounds.append(-LOADED_N)
     if foot_caps is not None:
-        for limb, cap in zip(LIMBS[2:], foot_caps, strict=True):
-            if cap is not None:
-                vertical = np.concatenate(
-                    [p.rays[:, 2] * (p.limb == limb) for p in patches]
-                )
-                rows.append(np.r_[vertical, 0.0])
-                bounds.append(cap)
+        for row, value in _foot_load_rows(patches, foot_caps):
+            rows.append(row)
+            bounds.append(value)
     return rows, bounds
 
 
@@ -174,10 +190,7 @@ def _balance(dynamics, bias, limits, patches, targets, foot_caps, corridor):
 
     # Impose the actual motor limits. Minimize the common slack in N added to
     # the signed left/right hand load envelopes, independently of torque ranking.
-    vertical = [
-        np.concatenate([p.rays[:, 2] * (p.limb == h) for p in patches])
-        for h in LIMBS[:2]
-    ]
+    vertical = [_vertical_row(patches, h) for h in LIMBS[:2]]
     hands = np.r_[vertical, -np.array(vertical)]
     signed_limits = np.r_[TESTED_HAND_UPWARD_N, -TESTED_HAND_LOWER_N]
     over = linprog(
@@ -269,23 +282,39 @@ class StaticSupport:
                     )
         return targets, patches
 
-    def evaluate(self, data, rungs, foot_load_caps_N=None, *, com_corridor=False):
-        """Screen one pose. Optional [LF, RF] caps bound upward force during unload/load."""
-        if len(rungs) != len(LIMBS):
-            raise ValueError("rungs must specify LH, RH, LF, RF")
-        self.data.qpos[:] = data.qpos
-        mujoco.mj_forward(self.model, self.data)
-        targets, patches = self._patches(rungs)
-        missing = sorted(set(targets) - {p.limb for p in patches})
-        result = {
+    @staticmethod
+    def _patch_receipt(targets, patches):
+        return {
             "feasible": False,
-            "missing_supports": missing,
+            "missing_supports": sorted(set(targets) - {p.limb for p in patches}),
             "patches": {
                 limb: [p.position.tolist() for p in patches if p.limb == limb]
                 for limb in targets
             },
+            "patch_records": [
+                (p.limb, p.group, *p.position, *p.frame[0], float(p.friction))
+                for p in patches
+            ],
         }
-        if missing or not patches:
+
+    def evaluate(
+        self,
+        data,
+        rungs,
+        foot_load_caps_N=None,
+        *,
+        com_corridor=False,
+        foot_load_bounds_N=None,
+    ):
+        """Screen one pose. Optional [LF, RF] signed Fz bounds prescribe loading ramps."""
+        if len(rungs) != len(LIMBS):
+            raise ValueError("rungs must specify LH, RH, LF, RF")
+        foot_load_bounds_N = _foot_bounds(foot_load_caps_N, foot_load_bounds_N)
+        self.data.qpos[:] = data.qpos
+        mujoco.mj_forward(self.model, self.data)
+        targets, patches = self._patches(rungs)
+        result = self._patch_receipt(targets, patches)
+        if result["missing_supports"] or not patches:
             return result
 
         # Each nonnegative ray coefficient is a normal load in N.
@@ -297,12 +326,19 @@ class StaticSupport:
             upward = -self.model.body_subtreemass[pelvis.id] * self.model.opt.gravity
             corridor = (pelvis.xmat.reshape(3, 3), upward)
         optimized, excess, width = _balance(
-            dynamics, bias, self.limits, patches, targets, foot_load_caps_N, corridor
+            dynamics, bias, self.limits, patches, targets, foot_load_bounds_N, corridor
         )
         result["solver"] = optimized.message
-        if not optimized.success:
-            return result
-        coeffs = optimized.x[:-1].reshape(-1, 4)
+        if optimized.success:
+            result.update(
+                self._witness(optimized.x[:-1], patches, dynamics, bias, excess)
+            )
+        if com_corridor:
+            result["com_lateral_foreaft_halfwidth_m"] = width
+        return result
+
+    def _witness(self, coefficients, patches, dynamics, bias, excess):
+        coeffs = coefficients.reshape(-1, 4)
         limbs = np.array([p.limb for p in patches])
         forces = np.array([c @ p.rays for c, p in zip(coeffs, patches)])
         loads = np.array([forces[limbs == limb].sum(axis=0) for limb in LIMBS])
@@ -313,15 +349,22 @@ class StaticSupport:
             p.friction * (f @ p.frame[0]) - np.linalg.norm(p.frame[1:] @ f)
             for p, f in zip(patches, forces)
         ]
-        com = self.data.body("pelvis").subtree_com
+        pelvis = self.data.body("pelvis")
+        com = pelvis.subtree_com
         moment = np.cross(np.array([p.position for p in patches]) - com, forces).sum(
             axis=0
         )
-        result.update(
+        return dict(
             feasible=bool(utilization[worst] <= 1.0 + 1.0e-8),
             force_world_N=loads.tolist(),
             actuator_torque_Nm=torque.tolist(),
             moment_residual_Nm=float(np.linalg.norm(moment)),
+            force_residual_N=float(
+                np.linalg.norm(
+                    loads.sum(axis=0)
+                    + self.model.body_subtreemass[pelvis.id] * self.model.opt.gravity
+                )
+            ),
             friction_margin_N=float(min(friction)),
             torque_margin_fraction=float(1.0 - utilization[worst]),
             limiting_joint=self.model.joint(self.model.actuator_trnid[worst, 0]).name,
@@ -329,6 +372,3 @@ class StaticSupport:
             tested_lower_hand_margin_N=(loads[:2, 2] - TESTED_HAND_LOWER_N).tolist(),
             minimum_required_hand_excess_N=excess,
         )
-        if com_corridor:
-            result["com_lateral_foreaft_halfwidth_m"] = width
-        return result
