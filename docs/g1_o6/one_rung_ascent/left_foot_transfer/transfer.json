@@ -1,0 +1,60 @@
+{
+  "transfer": "left_foot",
+  "source_rung": 2,
+  "destination_rung": 3,
+  "verdict": "PASS",
+  "first_failure": null,
+  "duration_s": 10.34,
+  "native_step_s": 0.001,
+  "control_step_s": 0.02,
+  "traverse_minimum_clearance_m": 0.017518911904933376,
+  "destination_continuous_support_s": 2.06,
+  "maximum_anchored_slip_m_s": 0.009929597172040887,
+  "final_world_Fz_N": [
+    13.636477084668712,
+    5.164752779344173,
+    19.879734318124637,
+    295.83201297039363
+  ],
+  "unintended_loaded_contact_steps": 0,
+  "anchored_grasp_failure_steps": 0,
+  "verified_native_steps": 10340,
+  "command_sha256": "c29d8012654bca0000286969473411e0aae34d8e18e25367c41e660a2bdf608a",
+  "phase_start_s": {
+    "initial_hold": 0.0,
+    "left_foot_shift": 0.5,
+    "left_foot_lift": 2.02,
+    "left_foot_traverse": 4.02,
+    "left_foot_land": 7.84,
+    "left_foot_load": 8.28
+  },
+  "independent_replay": {
+    "steps": 10340,
+    "zero_assistance": true,
+    "max_replay_disagreement": {
+      "qpos_absmax": 0.0,
+      "qvel_absmax": 0.0,
+      "fz_absmax_N": 0.0
+    },
+    "transfer": {
+      "limb": "left_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": true,
+      "started_s": 0.5,
+      "initial_source_fz_N": 161.28178270906108,
+      "minimum_traverse_clearance_m": 0.017518911904933376,
+      "destination_fz_at_confirmation_N": 24.97829225233262,
+      "events_s": {
+        "unloaded": 1.88,
+        "source_contact_lost": 2.028,
+        "cleared": 2.69,
+        "first_destination_load": 8.273,
+        "destination_confirmed": 8.779
+      },
+      "final_continuous_destination_s": 2.06,
+      "all_three_anchors_persisted": true
+    },
+    "remaining_full_ascent_check": "missing_two_second_terminal_window"
+  }
+}
