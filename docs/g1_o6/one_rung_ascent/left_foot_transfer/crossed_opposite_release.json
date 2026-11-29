@@ -1,0 +1,169 @@
+{
+  "command_sha256": "7c81e7c9f3e00c73c0f77a37d91b73e420919b1f2b445d2cb90a07a4dd46c354",
+  "recording_sha256": "273f170ef5699569c43191d7213f57a1281d184dd077e79df88f6114519bc77b",
+  "duration_s": 9.94,
+  "native_samples": 9940,
+  "native_timestep_s": 0.001,
+  "control_period_s": 0.02,
+  "first_runner_failure": null,
+  "failed_runner_samples": 0,
+  "initial_state_errors": {
+    "qpos": 0.0,
+    "qvel": 0.0,
+    "ctrl": 0.0
+  },
+  "zero_assistance": {
+    "passed": true,
+    "steps": 16940,
+    "first_bad_step": null,
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "allowed_internal_couplings": [
+      [
+        "left_o6_lh_thumb_ip",
+        "left_o6_lh_thumb_cmc_pitch"
+      ],
+      [
+        "left_o6_lh_index_dip",
+        "left_o6_lh_index_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_middle_dip",
+        "left_o6_lh_middle_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_ring_dip",
+        "left_o6_lh_ring_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_pinky_dip",
+        "left_o6_lh_pinky_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_thumb_ip",
+        "right_o6_rh_thumb_cmc_pitch"
+      ],
+      [
+        "right_o6_rh_index_dip",
+        "right_o6_rh_index_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_middle_dip",
+        "right_o6_rh_middle_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_ring_dip",
+        "right_o6_rh_ring_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_pinky_dip",
+        "right_o6_rh_pinky_mcp_pitch"
+      ]
+    ],
+    "max_internal_joint_equality_absforce": 0.1982778497275721,
+    "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
+  },
+  "maximum_replay_disagreement": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "completed_support_rungs": [
+    7,
+    7,
+    3,
+    2
+  ],
+  "transfers": [
+    {
+      "limb": "left_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": true,
+      "started_s": 0.5,
+      "initial_source_fz_N": 161.28178270906108,
+      "minimum_traverse_clearance_m": 0.013016168983867593,
+      "destination_fz_at_confirmation_N": 31.73802221603507,
+      "events_s": {
+        "unloaded": 1.88,
+        "source_contact_lost": 2.028,
+        "cleared": 2.69,
+        "first_destination_load": 8.312,
+        "destination_confirmed": 8.818
+      },
+      "final_continuous_destination_s": 0.7010000000000001,
+      "all_three_anchors_persisted": true
+    },
+    {
+      "limb": "right_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": false,
+      "started_s": 9.02,
+      "initial_source_fz_N": 278.80009265079167,
+      "minimum_traverse_clearance_m": null,
+      "destination_fz_at_confirmation_N": null,
+      "events_s": {
+        "unloaded": 9.446,
+        "source_contact_lost": 9.757,
+        "cleared": null,
+        "first_destination_load": null,
+        "destination_confirmed": null
+      },
+      "final_continuous_destination_s": 0.0,
+      "all_three_anchors_persisted": true
+    }
+  ],
+  "first_zero_right_source_force_s": 9.757,
+  "first_positive_clearance_and_zero_source_force_s": 9.757,
+  "zero_source_force_positive_clearance_samples": 125,
+  "longest_zero_force_positive_clearance_s": 0.016,
+  "final_zero_force_positive_clearance_s": 0.002,
+  "peak_and_final_right_foot_gap_m": [
+    0.00034438899399278413,
+    0.00034438899399278413
+  ],
+  "final_world_Fz_N": [
+    13.312845250409481,
+    6.184912021629922,
+    316.7399127740789,
+    0.0
+  ],
+  "independent_full_ascent_verdict": "FAIL",
+  "remaining_full_ascent_check": {
+    "check": "missing_two_second_terminal_window",
+    "time_s": 9.94,
+    "frame": 9940,
+    "limb": "robot"
+  }
+}

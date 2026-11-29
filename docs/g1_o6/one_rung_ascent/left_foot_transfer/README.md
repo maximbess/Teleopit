@@ -12,3 +12,14 @@ python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/left_foot_transfer --
 ```
 
 The independent report records the completed left-foot transfer and the remaining full-ascent terminal criterion. The command archive contains the 20 ms actuator targets, measured poses and velocities, support assignments and a terminal boundary at 10.34 s.
+
+## Crossed left-foot placement and right-foot release
+
+[Crossed-placement commands](crossed_opposite_release.npz) bring the left sole across the centerline to about 25 mm on the robot’s right side. The left foot lands on rung 3 with both hands gripping rung 7. The right foot then unloads from rung 2. Its vertical reaction first reaches zero at 9.757 s. It briefly touches the source again and ends airborne with 0.344 mm of clearance at the last native sample. The left foot carries 316.74 N at that sample. The right-foot traverse and landing remain unfinished.
+
+The archive ends at the 9.94 s control boundary and includes the measured floating-base poses and velocities. The [release receipt](crossed_opposite_release.json) summarizes the per-millisecond independent replay. Reproduce it with the standard recorder and verifier.
+
+```console
+python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/left_foot_transfer/crossed_opposite_release.npz --out outputs/g1_o6/crossed_opposite_release
+python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/crossed_opposite_release --out outputs/g1_o6/crossed_opposite_release/check
+```
