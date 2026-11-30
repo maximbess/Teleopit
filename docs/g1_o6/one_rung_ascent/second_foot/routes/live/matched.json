@@ -1,0 +1,15 @@
+{
+  "at_s": 18.63,
+  "nominal_fore_aft_overlap_m": -0.028151520910530005,
+  "live_fore_aft_overlap_m": -0.009217968729091898,
+  "nominal_lowest_vertex_above_top_m": -0.1707914496530517,
+  "live_lowest_vertex_above_top_m": -0.1808954183288798,
+  "live_minus_nominal_sole_site_xyz_m": [
+    0.01855920746226336,
+    -0.013813945789209914,
+    -0.010880802814783652
+  ],
+  "native_same_time_left_hand_fz_change_N": -0.4460989587231019,
+  "first_changed_interval_s": 17.96,
+  "unchanged_other_motor_max_error_rad": 0.0
+}

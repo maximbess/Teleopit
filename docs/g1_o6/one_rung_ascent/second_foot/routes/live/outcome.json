@@ -1,0 +1,101 @@
+{
+  "first_failure": {
+    "time_s": 18.631,
+    "first_gate": "left_hand",
+    "missing_left_digits": [
+      "ring"
+    ],
+    "missing_right_digits": [],
+    "unintended": []
+  },
+  "last_valid": {
+    "time_s": 18.63,
+    "fore_aft_overlap_m": -0.009217968729091898,
+    "lateral_overlap_m": 0.08431598544672926,
+    "sole_height_above_top_m": -0.1808954183288798,
+    "toe_height_above_top_m": -0.1802912499909105,
+    "heel_height_above_top_m": -0.1808954183288798,
+    "clearance_capped_30mm_m": 0.03,
+    "sole_xyz_m": [
+      -0.7184621619367451,
+      0.1122841103829372,
+      0.6359791898701631
+    ],
+    "com_xyz_m": [
+      -0.6214109653058986,
+      0.01750651378047133,
+      1.373927187556553
+    ],
+    "com_velocity_m_s": [
+      -0.012077905473731538,
+      0.008086902244534837,
+      0.009024196546812455
+    ],
+    "vertical_force_N": [
+      5.01151023084979,
+      9.205546037998962,
+      0.0,
+      316.0137456986864
+    ],
+    "digit_force_N": [
+      [
+        19.283839799860367,
+        3.774193250383478,
+        2.3522966424766105,
+        1.2420580680422446,
+        25.41591705781498
+      ],
+      [
+        23.957172929428886,
+        9.329389025716859,
+        13.15323603702603,
+        12.95641850825783,
+        11.05739159546484
+      ]
+    ],
+    "slip_m_s": [
+      0.004295441425135547,
+      0.007600691686127482,
+      0.0,
+      0.009848518093025591
+    ],
+    "upper_left_foot_loaded": false,
+    "source_left_foot_touched": false
+  },
+  "above_front_edge": false,
+  "overlap_with_clear_sole": false,
+  "destination_contact": false,
+  "max_consecutive_loaded_top_s": 0.0,
+  "minimum_loaded_digit_at_last_sample_N": 1.2420580680422446,
+  "max_planted_foot_slip_m_s": 0.013687731252037375,
+  "start_s": 17.94,
+  "first_tick_world_twist": [
+    -0.26816899227039637,
+    -0.20837844200041386,
+    0.06223782807552483,
+    -0.2236005252175624,
+    0.3172123025620207,
+    0.7683330026116758
+  ],
+  "first_tick_twist_error": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "first_tick_pose_error": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "initial_command_max_delta_from_baseline_rad": 0.0,
+  "peak_command_slew_rad_s": 1.0000000000000009,
+  "command_sha256": "d99eb3c18df107fbc7011cb9006c42a5648c6107ab95294f27d78e9943837fc5",
+  "parent_command_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "gain": 0.7
+}
