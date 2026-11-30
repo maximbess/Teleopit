@@ -1,0 +1,219 @@
+[
+  {
+    "variant": "seat0",
+    "first_top_s": 22.372,
+    "hold_ms": 0,
+    "failure": {
+      "time_s": 22.402,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "ring"
+        ],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      5.465527925023456,
+      4.387843458415762,
+      11.92537674728306,
+      319.2356380178508
+    ]
+  },
+  {
+    "variant": "seat1",
+    "first_top_s": 22.36,
+    "hold_ms": 32,
+    "failure": {
+      "time_s": 22.41,
+      "first_gate": "right_foot",
+      "unintended": [],
+      "missing_digits": [
+        [],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      5.0773785403029,
+      3.751777908372075,
+      29.592141608486195,
+      304.3308088418547
+    ]
+  },
+  {
+    "variant": "seat2",
+    "first_top_s": 22.356,
+    "hold_ms": 103,
+    "failure": {
+      "time_s": 22.476,
+      "first_gate": "right_foot",
+      "unintended": [],
+      "missing_digits": [
+        [],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      4.529369158953834,
+      2.3346669994903113,
+      48.318506302477104,
+      243.025187327654
+    ]
+  },
+  {
+    "variant": "seat3",
+    "first_top_s": 22.357,
+    "hold_ms": 66,
+    "failure": {
+      "time_s": 22.44,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "ring"
+        ],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      3.050643950322882,
+      2.838722346081346,
+      29.79837427526773,
+      287.7247910053991
+    ]
+  },
+  {
+    "variant": "seat4",
+    "first_top_s": 22.359,
+    "hold_ms": 69,
+    "failure": {
+      "time_s": 22.445,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "ring"
+        ],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      1.9498039288634066,
+      2.6405898494716684,
+      49.20792942529706,
+      286.5928830260975
+    ]
+  },
+  {
+    "variant": "seat5",
+    "first_top_s": 22.353,
+    "hold_ms": 71,
+    "failure": {
+      "time_s": 22.48,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "ring"
+        ],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      3.0643361541644563,
+      2.557639127556114,
+      47.4009561937494,
+      270.0641600516923
+    ]
+  },
+  {
+    "variant": "seat6",
+    "first_top_s": 22.365,
+    "hold_ms": 107,
+    "failure": {
+      "time_s": 22.49,
+      "first_gate": "right_foot",
+      "unintended": [],
+      "missing_digits": [
+        [],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      4.740240514815748,
+      1.5021304395069581,
+      56.98129824810302,
+      242.47139011783676
+    ]
+  },
+  {
+    "variant": "seat7",
+    "first_top_s": 22.366,
+    "hold_ms": 100,
+    "failure": {
+      "time_s": 22.486,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "ring"
+        ],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      3.521747794115192,
+      1.2506520474604765,
+      59.940930149874404,
+      275.0796083411426
+    ]
+  },
+  {
+    "variant": "seat8",
+    "first_top_s": 22.367,
+    "hold_ms": 75,
+    "failure": {
+      "time_s": 22.462,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "ring"
+        ],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      1.0170730055530526,
+      2.1494775704871976,
+      61.536519600428164,
+      284.9446011549716
+    ]
+  },
+  {
+    "variant": "seat9",
+    "first_top_s": 22.368,
+    "hold_ms": 44,
+    "failure": {
+      "time_s": 22.432,
+      "first_gate": "unintended_contact",
+      "unintended": [
+        [
+          "left_ladder_rail_02",
+          "left_foot_omni_016_collision"
+        ]
+      ],
+      "missing_digits": [
+        [],
+        []
+      ]
+    },
+    "last_valid_force_N": [
+      3.1089400920944144,
+      2.7342562653386295,
+      34.39408636634562,
+      297.83425170090715
+    ]
+  }
+]

@@ -1,0 +1,7 @@
+# Upper-tread contact with a thigh-clearance correction
+
+The left hip rolled and pitched together to pass the upper corner of tread 4. The knee then extended and the ankle pitched to close the remaining gap between the tread and the part of the toe above its footprint. The command archive starts at the lower launch and includes 20 ms targets and the resulting native boundary states. Its final boundary repeats the previous target as a sentinel. Replay the commands with `python -m scripts.g1_o6_ascent_native_record <commands.npz> --out <directory>`.
+
+The left foot first loaded the top of tread 3 at 22.365 s with 19.98 N of vertical force. All four supports satisfied the native contact tests for 107 consecutive milliseconds from 22.383 through 22.489 s. At the last valid sample the left hand, right hand, left foot and right foot supported 4.74, 1.50, 56.98 and 242.47 N vertically. The right foot slipped at 27.21 mm/s at 22.490 s. All ten finger contacts retained opposition, and the simulator recorded no unintended loaded contact. The 0.5 s landing hold was incomplete.
+
+`trace.npz` contains 1 ms native measurements from 22.200 s through the first failing sample. `result.json` includes the first loaded contact points and normals in the tread's frame. `variants.json` compares the ten tested final knee and ankle targets. The command archive preserves the variant with the longest stable interval.
