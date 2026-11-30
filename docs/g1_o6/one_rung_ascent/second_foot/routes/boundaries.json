@@ -1,0 +1,68 @@
+{
+  "18.82": {
+    "world_sole_site_xyz_m": [
+      -0.7581380018001359,
+      0.13147698282823028,
+      0.6563146621328073
+    ],
+    "site_relative_to_tread_center_m": [
+      -0.19216400180013593,
+      0.13147698282823028,
+      -0.13868533786719273
+    ],
+    "site_vertical_deficit_to_top_m": 0.15773533786719274,
+    "site_vertical_deficit_to_right_sole_m": 0.160538564044028,
+    "lowest_vertex_vertical_deficit_to_top_m": 0.16250608510625575,
+    "signed_fore_aft_overlap_m": -0.04926356953794445,
+    "lateral_span_in_tread_frame_m": [
+      0.08230506434654797,
+      0.17779267639376825
+    ],
+    "roll_pitch_yaw_deg": [
+      0.958904285973321,
+      1.410682607261627,
+      -11.223958929895566
+    ],
+    "nearest_native_surface_distance_m": 0.10249391489374426,
+    "nearest_native_pair": [
+      "left_foot_omni_016_collision",
+      "left_ladder_rung_02"
+    ]
+  },
+  "19.559": {
+    "world_sole_site_xyz_m": [
+      -0.8013292345589351,
+      0.12499759011667991,
+      0.7221278845414657
+    ],
+    "site_relative_to_tread_center_m": [
+      -0.23535523455893514,
+      0.12499759011667991,
+      -0.07287211545853434
+    ],
+    "site_vertical_deficit_to_top_m": 0.09192211545853433,
+    "site_vertical_deficit_to_right_sole_m": 0.0945870543425762,
+    "lowest_vertex_vertical_deficit_to_top_m": 0.0984025732609307,
+    "signed_fore_aft_overlap_m": -0.10610070272117303,
+    "lateral_span_in_tread_frame_m": [
+      0.04699237002575325,
+      0.2046088004421712
+    ],
+    "roll_pitch_yaw_deg": [
+      -6.1468123623360675,
+      -0.9523063165521732,
+      -39.04409501700695
+    ],
+    "nearest_native_surface_distance_m": 0.11474010261306278,
+    "nearest_native_pair": [
+      "left_foot_omni_016_collision",
+      "left_ladder_rung_03"
+    ]
+  },
+  "e0_recording_sha256": "c32f37161679511d5fa7b0a38f9423b53197b71defb8a9ff3ef1e6b97616585d",
+  "source_commands_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "uninterrupted_18_820_qpos_and_qvel_max_errors": [
+    0.0,
+    0.0
+  ]
+}

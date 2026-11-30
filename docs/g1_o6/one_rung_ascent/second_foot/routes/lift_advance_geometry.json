@@ -1,0 +1,87 @@
+{
+  "route_sha256": "9a2a40f7718fb7a9b3de18e6d26bc49727475b92eed4b00171ac87b00c58ba8f",
+  "start_s": 18.82,
+  "end_s": 24.64,
+  "descent_start_s": 24.2,
+  "n_command_knots": 292,
+  "native_geometry_dt_s": 0.001,
+  "samples": 5821,
+  "peak_ctrl_rate_all_rad_s": 1.0000000000000009,
+  "peak_swing_joint_speed_rad_s": 0.8984789435126928,
+  "peak_swing_joint_acceleration_rad_s2": 4.442112818321409,
+  "boundary_swing_velocity_jump_rad_s": [
+    -0.2123239585218893,
+    0.07181418003948947,
+    0.06479118082833932,
+    -0.028073334825287552,
+    0.03749644170077278,
+    -0.018603353924779062
+  ],
+  "minimum_swing_joint_margin_rad": 0.021501710079992242,
+  "limiting_joint": "left_ankle_pitch_joint",
+  "limiting_joint_time_s": 24.2,
+  "anchor_motion_max_m": 0.0,
+  "anchor_rotation_max_rad": 0.0,
+  "unintended_contact_samples": 0,
+  "first_top_contact_s": 24.531,
+  "clearance_minima": {
+    "whole_leg_traverse": {
+      "gap_m": 0.01159551762968336,
+      "time_s": 19.524,
+      "method": "separating_plane_lower_bound",
+      "pair": [
+        "left_hip_yaw_omni_058_collision",
+        "left_ladder_rung_04"
+      ]
+    },
+    "foot_traverse": {
+      "gap_m": 0.011793974584182076,
+      "time_s": 24.199,
+      "method": "native",
+      "pair": [
+        "left_foot_omni_016_collision",
+        "left_ladder_rung_03"
+      ]
+    },
+    "whole_leg_unintended": {
+      "gap_m": 0.01159551762968336,
+      "time_s": 19.524,
+      "method": "separating_plane_lower_bound",
+      "pair": [
+        "left_hip_yaw_omni_058_collision",
+        "left_ladder_rung_04"
+      ]
+    },
+    "thigh_knee_to_ladder": {
+      "gap_m": 0.01159551762968336,
+      "time_s": 19.524,
+      "method": "separating_plane_lower_bound",
+      "pair": [
+        "left_hip_yaw_omni_058_collision",
+        "left_ladder_rung_04"
+      ]
+    },
+    "moving_leg_to_right_leg": {
+      "gap_m": 0.06246146213995561,
+      "time_s": 24.64,
+      "method": "native",
+      "pair": [
+        "left_foot_omni_015_collision",
+        "right_foot_omni_103_collision"
+      ]
+    },
+    "moving_leg_to_rails": {
+      "gap_m": 0.01319339622511606,
+      "time_s": 24.623,
+      "method": "separating_plane_lower_bound",
+      "pair": [
+        "left_knee_omni_071_collision",
+        "left_ladder_rail_02"
+      ]
+    }
+  },
+  "terminal_top_patch_points": 2,
+  "terminal_top_patch_span_m": 0.03774292596985085,
+  "terminal_deepest_contact_m": -0.0013384018148414611,
+  "passed_geometry": true
+}

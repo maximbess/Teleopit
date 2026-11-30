@@ -1,0 +1,71 @@
+{
+  "first_failure": {
+    "time_s": 19.006,
+    "first_gate": "left_hand",
+    "unintended": [],
+    "missing_left_digits": [
+      "index"
+    ],
+    "missing_right_digits": []
+  },
+  "last_valid": {
+    "time_s": 19.005,
+    "fore_aft_overlap_m": -0.06924741471023446,
+    "lateral_overlap_m": 0.09710608893718606,
+    "sole_height_above_top_m": -0.16194807306528824,
+    "toe_height_above_top_m": -0.16194807306528824,
+    "heel_height_above_top_m": -0.15396917056307813,
+    "clearance_capped_30mm_m": 0.03,
+    "sole_xyz_m": [
+      -0.7781906020933754,
+      0.14742268664872338,
+      0.6595321127954317
+    ],
+    "com_xyz_m": [
+      -0.6239764629806999,
+      0.03326798801595588,
+      1.3741094937169567
+    ],
+    "com_velocity_m_s": [
+      -0.00914004777517557,
+      0.06337166520407099,
+      -0.0007692783289803249
+    ],
+    "vertical_force_N": [
+      13.43079766395527,
+      5.877440008864763,
+      0.0,
+      314.53285077702526
+    ],
+    "digit_force_N": [
+      [
+        12.873246607815453,
+        2.504706969258553,
+        7.277933896846561,
+        9.759512489158553,
+        15.447296975719805
+      ],
+      [
+        29.999210734472125,
+        10.70042314769509,
+        13.804985289332924,
+        13.35157601808038,
+        11.831668189394122
+      ]
+    ],
+    "slip_m_s": [
+      0.003993849271081305,
+      0.00791909474434606,
+      0.0,
+      0.012048653123151277
+    ],
+    "upper_left_foot_loaded": false,
+    "source_left_foot_touched": false
+  },
+  "above_front_edge": false,
+  "overlap_with_clear_sole": false,
+  "destination_contact": false,
+  "max_consecutive_loaded_top_s": 0.0,
+  "minimum_loaded_digit_at_last_sample_N": 2.504706969258553,
+  "max_planted_foot_slip_m_s": 0.012048653123151277
+}
