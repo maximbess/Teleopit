@@ -50,9 +50,8 @@ def show(model, side, clock, phase, qpos, port):
     from mjviser import ViserMujocoScene
     from mjviser.conversions import get_body_name
 
-    server = viser.ViserServer(
-        host="127.0.0.1", port=port, label=f"Rung 7 · {side} hand"
-    )
+    title = f"Rung 7 · {side} hand" if side else "G1 one-rung ascent"
+    server = viser.ViserServer(host="127.0.0.1", port=port, label=title)
     data = mujoco.MjData(model)
     scene = ViserMujocoScene(server, model, num_envs=1)
     for geom in np.flatnonzero(model.geom_type == mujoco.mjtGeom.mjGEOM_PLANE):
@@ -64,13 +63,19 @@ def show(model, side, clock, phase, qpos, port):
     server.scene.world_axes.visible = False
     data.qpos[:] = qpos[0]
     mujoco.mj_forward(model, data)
-    focus = data.site(side + "_o6_wrist_mount").xpos.copy()
-    lateral = 1 if side == "left" else -1
+    if side:
+        focus = data.site(side + "_o6_wrist_mount").xpos.copy()
+        offset = [-0.36, 0.43 if side == "left" else -0.43, 0.12]
+        origin = "the open request"
+    else:
+        focus = data.body("pelvis").xpos + [0.20, 0.0, 0.15]
+        offset = [-1.6, 2.0, 0.3]
+        origin = "the lower launch"
 
     @server.on_client_connect
     def camera(client):
         client.camera.up_direction = (0, 0, 1)
-        client.camera.position = focus + [-0.36, lateral * 0.43, 0.12]
+        client.camera.position = focus + offset
         client.camera.look_at = focus
 
     play = server.gui.add_checkbox("Play", initial_value=True)
@@ -88,7 +93,7 @@ def show(model, side, clock, phase, qpos, port):
             mujoco.mj_kinematics(model, data)
             scene.update_from_mjdata(data)
             label.content = (
-                f"**{phase[i]}** · {clock[i] - clock[0]:.2f} s from the open request"
+                f"**{phase[i]}** · {clock[i] - clock[0]:.2f} s from {origin}"
             )
             time.sleep((clock[1] - clock[0]) / float(speed.value))
             if play.value and frame.value == i:

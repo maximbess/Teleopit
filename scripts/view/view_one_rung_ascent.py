@@ -1,6 +1,7 @@
 """Render the exported reference as synchronized whole-body and O6 close-up views."""
 
 import argparse
+import json
 from pathlib import Path
 
 import imageio.v2 as imageio
@@ -9,6 +10,21 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from scripts.g1_o6_ascent_check import Motion, read_run
+from teleopit.sim.g1_o6_support.ladder_campaign import file_hash
+
+
+def native_clip(run):
+    recording = json.loads((run / "ascent_recording.json").read_bytes())
+    verification = json.loads((run / "ascent_verification.json").read_bytes())
+    path = run / "ascent_commands.npz"
+    if (
+        file_hash(path) != recording["command_sha256"]
+        or recording["recording_sha256"] != verification["recording_sha256"]
+        or not verification["matches_recorded_state"]
+    ):
+        raise ValueError("The ascent archive and its native replay receipts disagree.")
+    with np.load(path, allow_pickle=False) as archive:
+        return archive["time"], archive["phase"], archive["qpos"]
 
 
 def camera(distance, azimuth, elevation):
@@ -102,7 +118,17 @@ def main():
     parser.add_argument("run", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--fps", type=float, default=15)
+    parser.add_argument(
+        "--viser", action="store_true", help="Loop the recorded native ascent in Viser."
+    )
+    parser.add_argument("--port", type=int, default=8012)
     args = parser.parse_args()
+    if args.viser:
+        from scripts.view.view_rung7_regrasp import show
+        from teleopit.sim.g1_o6_support.ascent_launch import load_launch_model
+
+        show(load_launch_model(), None, *native_clip(args.run), args.port)
+        return
     print(render(args.run, args.output or args.run / "replay.mp4", args.fps))
 
 
