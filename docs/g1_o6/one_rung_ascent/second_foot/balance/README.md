@@ -12,6 +12,8 @@ A small roll correction beginning at 19.320 s reduced lateral center-of-mass (CO
 
 ![Lateral center-of-mass speed and supporting left finger loads. Crosses mark each first invalid native sample.](comparison.png)
 
+A separate experiment used contact equilibrium to brake the swing and held all three anchors for 2.250 s. The combined route then raised the left foot 49.69 mm from the post-brake state before the left ring lost contact. [Three-support hover and route attempts](hover/README.md)
+
 ## Where lateral momentum came from
 
 The nominal COM reversed lateral direction at 18.575 s and moved away from the planted right sole. During the final acceleration, from 19.360 s up to 19.566 s, the right foot exerted +11.906 N·s of lateral impulse on the robot. The right hand supplied −7.802 N·s, the left hand −0.782 N·s and the airborne left foot zero. The resulting +3.322 N·s agrees with the 34.081 kg robot's change in lateral momentum of +3.323 N·s. The right sole site moved 0.46 mm laterally as its maximum loaded contact slip speed reached 17.44 mm/s, below the 20 mm/s guard. Stance-foot shear outweighed the lateral restraint supplied by the hands while the foot remained valid. [Unchanged native trace](control.npz)

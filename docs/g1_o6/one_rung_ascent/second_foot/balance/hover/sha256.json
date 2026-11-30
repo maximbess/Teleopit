@@ -1,0 +1,14 @@
+{
+  "checkpoints.json": "2da8486fdee3e70b8eedef3f2ea8c6ea3b051d3dab2332bd0cc34bcb5d7d8d7d",
+  "commands.npz": "cfa0e731eec02922d74bfb031ed598e3bcb26768cd8785b26618d8b6f9e0c290",
+  "hold_native.npz": "cb0a753050ac6ef199ea1754d8eb6d51b0aa07e9569759ed738133355410ee67",
+  "lift_advance_native.npz": "3884fc4397fd38d690fa978ecf8a81d3ba7223a5d7dc62bd4bad743a226fcc44",
+  "lift_first_native.npz": "f6c7d30e34c3ddb1b4227e01d0c7936f6e85c5d0c943bb0fb16a11fea4ba4d0d",
+  "native_comparison.png": "3499882c99e82c713bfd348aab10133f98b301041705492615d78744219ca0a5",
+  "outcomes.json": "ab049d4a3d043b0fb743c558a18343719e572798fadc0601f01aea031119ba0d",
+  "state_18740.npz": "64af3083614d83f5cac3e812e44dd9016be279e4ef59e9ce048c15b1089da5a8",
+  "state_19440.npz": "dd12c5d18277d8b293ec8fd974a8cc9f083c7486e4cac7e445451c5daf84d689",
+  "state_20240.npz": "628e252ea4ef824f9166d5978388e0c49afe840232eae188245fc64acf422a58",
+  "state_20480.npz": "33b575dfee44b172186f585e81202565250c16e4232d26b3ea0a5dbbcdd4d615",
+  "verification.json": "8c4591bc67b7938492f09edb1e02992a6c554de5506dd2a638ce6c4ebf0be0cd"
+}

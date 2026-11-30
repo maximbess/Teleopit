@@ -1,0 +1,160 @@
+{
+  "checkpoint_next_interval_qpos_qvel_absmax": {
+    "18.74": [
+      0.0,
+      0.0
+    ],
+    "19.44": [
+      0.0,
+      0.0
+    ],
+    "20.24": [
+      0.0,
+      0.0
+    ],
+    "20.48": [
+      0.0,
+      0.0
+    ]
+  },
+  "trials": {
+    "hold": {
+      "first_failure": {
+        "time_s": 20.49,
+        "first_gate": "right_foot",
+        "unintended": [],
+        "missing_left_digits": [],
+        "missing_right_digits": []
+      },
+      "max_planted_foot_slip_m_s": 0.01936514271258726,
+      "last_valid_xyz_displ_from_18740_m": [
+        0.0014065739053749082,
+        0.0022495374404912782,
+        -0.0016690763457438695
+      ],
+      "last_valid_deficit_m": 0.20441281253659194,
+      "last_valid_fore_aft_overlap_m": -0.027172982344994913,
+      "last_valid_com_speed_m_s": 0.020354656932528067,
+      "last_valid_swing_speed_m_s": 0.02002238558961973,
+      "max_com_speed_18p94_19p64_m_s": 0.006040375538162935,
+      "max_sole_speed_18p94_19p64_m_s": 0.004691606184685489,
+      "max_slip_18p94_19p64_m_s": 0.01310711550620548,
+      "min_loaded_digit_18p94_19p64_N": 0.9483916367642129,
+      "minimum_valid_clearance_capped_30mm_m": 0.03,
+      "min_valid_deficit_m": 0.19803665374534507,
+      "first_failure_slip_m_s": [
+        0.0018355746287554045,
+        0.0042889567003022685,
+        0.0,
+        0.020254420205081756
+      ],
+      "destination_contact": false,
+      "above_front_edge": false
+    },
+    "lift_first": {
+      "first_failure": {
+        "time_s": 19.944,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "missing_left_digits": [
+          "ring"
+        ],
+        "missing_right_digits": []
+      },
+      "max_planted_foot_slip_m_s": 0.018741778040833275,
+      "last_valid_xyz_displ_from_18740_m": [
+        -0.10849637590915051,
+        0.04701899596250912,
+        0.030660424959968346
+      ],
+      "last_valid_deficit_m": 0.1850706767246577,
+      "last_valid_fore_aft_overlap_m": -0.1357857830500331,
+      "last_valid_com_speed_m_s": 0.03289421923383357,
+      "last_valid_swing_speed_m_s": 0.13313199701209721,
+      "max_com_speed_18p94_19p64_m_s": 0.02397328871980703,
+      "max_sole_speed_18p94_19p64_m_s": 0.16559820595673425,
+      "max_slip_18p94_19p64_m_s": 0.013057547100698072,
+      "min_loaded_digit_18p94_19p64_N": 0.8905847425976023,
+      "minimum_valid_clearance_capped_30mm_m": 0.03,
+      "min_valid_deficit_m": 0.1850706767246577,
+      "first_failure_slip_m_s": [
+        0.0019639870919783953,
+        0.0045507961290275996,
+        0.0,
+        0.015594509424740416
+      ],
+      "destination_contact": false,
+      "above_front_edge": false
+    },
+    "lift_advance": {
+      "first_failure": {
+        "time_s": 19.582,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "missing_left_digits": [
+          "ring"
+        ],
+        "missing_right_digits": []
+      },
+      "max_planted_foot_slip_m_s": 0.013437824890083326,
+      "last_valid_xyz_displ_from_18740_m": [
+        -0.022321207916820907,
+        0.04667519528590956,
+        0.049690613765803526
+      ],
+      "last_valid_deficit_m": 0.15820953457510845,
+      "last_valid_fore_aft_overlap_m": -0.04899318674156065,
+      "last_valid_com_speed_m_s": 0.024287526087770905,
+      "last_valid_swing_speed_m_s": 0.11553949357080175,
+      "max_com_speed_18p94_19p64_m_s": 0.024458438091147484,
+      "max_sole_speed_18p94_19p64_m_s": 0.13641414040909255,
+      "max_slip_18p94_19p64_m_s": 0.013437824890083326,
+      "min_loaded_digit_18p94_19p64_N": 0.0,
+      "minimum_valid_clearance_capped_30mm_m": 0.03,
+      "min_valid_deficit_m": 0.15820953457510845,
+      "first_failure_slip_m_s": [
+        0.0023393242482588218,
+        0.004126131671406058,
+        0.0,
+        0.012966931509645088
+      ],
+      "destination_contact": false,
+      "above_front_edge": false
+    },
+    "position_only": {
+      "first_failure": {
+        "time_s": 20.26,
+        "first_gate": "right_hand",
+        "unintended": [],
+        "missing_left_digits": [],
+        "missing_right_digits": [
+          "pinky"
+        ]
+      },
+      "max_planted_foot_slip_m_s": 0.013328909210526907,
+      "last_valid_xyz_displ_from_18740_m": [
+        0.008574688126769092,
+        0.014560981670560136,
+        0.01771908883369211
+      ],
+      "last_valid_deficit_m": 0.18535401636651783,
+      "last_valid_fore_aft_overlap_m": -0.02117709243048175,
+      "last_valid_com_speed_m_s": 0.02207124534747514,
+      "last_valid_swing_speed_m_s": 0.02589724703680629,
+      "max_com_speed_18p94_19p64_m_s": 0.008962463673048565,
+      "max_sole_speed_18p94_19p64_m_s": 0.029504831426080482,
+      "max_slip_18p94_19p64_m_s": 0.011847155397027855,
+      "min_loaded_digit_18p94_19p64_N": 1.2914499530366539,
+      "minimum_valid_clearance_capped_30mm_m": 0.03,
+      "min_valid_deficit_m": 0.18535401636651783,
+      "first_failure_slip_m_s": [
+        0.004200686218629471,
+        0.003958642869015059,
+        0.0,
+        0.010216106205866363
+      ],
+      "destination_contact": false,
+      "above_front_edge": false
+    }
+  }
+}
