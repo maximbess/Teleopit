@@ -13,3 +13,4 @@ second_foot/hold/*.json -text
 second_foot/touchdown/*.json -text
 second_foot/grasp/upper/verification.json -text
 second_foot/grasp/upper/hand_release.json -text
+second_foot/grasp/raised_reach/*.json -text
