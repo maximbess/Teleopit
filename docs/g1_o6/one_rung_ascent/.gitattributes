@@ -8,3 +8,8 @@ second_foot/rear/*.json -text
 second_foot/turn_first/*.json -text
 second_foot/high_advance/*.json -text
 second_foot/approach/*.json -text
+second_foot/corridor/*.json -text
+second_foot/edge/*.json -text
+second_foot/descent/*.json -text
+second_foot/hold/*.json -text
+second_foot/touchdown/*.json -text

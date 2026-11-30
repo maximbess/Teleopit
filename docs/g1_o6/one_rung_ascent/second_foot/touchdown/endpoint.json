@@ -1,0 +1,192 @@
+{
+  "source": "patchDown6",
+  "body_weight_N": 334.33561062,
+  "first_failure": {
+    "check": "anchored_support",
+    "time_s": 22.562,
+    "frame": 22562,
+    "limb": "left_hand",
+    "assigned_rung": 7,
+    "fz_N": 5.592901319612805,
+    "slip_m_s": 0.0023902210151506786,
+    "planned_rung": 7,
+    "missing_ordered_digits": [
+      "ring"
+    ],
+    "finger_loads_N": [
+      8.44494879822859,
+      5.859839479307661,
+      2.419607708663334,
+      0.0,
+      5.148894596449297
+    ]
+  },
+  "last_valid_time_s": 22.561,
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "signed_vertical_forces_N": [
+    6.613346701070646,
+    4.4751293901390365,
+    17.212215626737198,
+    305.97520023047304
+  ],
+  "percent_body_weight": [
+    1.9780563275346879,
+    1.3385141301102352,
+    5.148184961457875,
+    91.51738268713441
+  ],
+  "mean_preceding_500ms_vertical_forces_N": [
+    8.762713384257465,
+    5.157085885918918,
+    10.092266627928094,
+    308.93272377499545
+  ],
+  "slip_mm_s": [
+    2.3918292394080964,
+    5.595782178706251,
+    2.5515651046118926,
+    10.411975810857355
+  ],
+  "digit_normal_force_N": [
+    [
+      9.107489647716427,
+      5.589802050009744,
+      2.279730523453976,
+      1.4269343745066685,
+      5.282417326804991
+    ],
+    [
+      21.69217507001273,
+      5.561725835637586,
+      5.897217359750374,
+      7.071739419445353,
+      8.8917311153177
+    ]
+  ],
+  "fore_aft_overlap_mm": 21.850108779410146,
+  "lateral_overlap_mm": 195.52215479421713,
+  "whole_sole_height_above_tread_mm": -3.8594666476341364,
+  "toe_height_above_tread_mm": -3.8594666476341364,
+  "heel_height_above_tread_mm": 7.865998191086143,
+  "sole_site_xyz_m": [
+    -0.649449277211609,
+    0.0707832857820293,
+    0.8227884999130973
+  ],
+  "pelvis_displacement_mm": [
+    -1.4858776710636734,
+    -34.59808489743613,
+    143.08631843257635
+  ],
+  "com_displacement_mm": [
+    1.260239729317436,
+    -6.219403343072623,
+    142.78413363982943
+  ],
+  "first_projected_overlap_after_18s": 18.001,
+  "reached_traverse_5mm_above_destination_top": true,
+  "destination_loaded_samples": 275,
+  "transfers": [
+    {
+      "limb": "right_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": true,
+      "started_s": 0.0,
+      "initial_source_fz_N": 164.31453195438246,
+      "minimum_traverse_clearance_m": 0.010458813806647808,
+      "destination_fz_at_confirmation_N": 11.341871310961672,
+      "events_s": {
+        "unloaded": 1.84,
+        "source_contact_lost": 2.032,
+        "cleared": 3.819,
+        "first_destination_load": 9.607,
+        "destination_confirmed": 10.125
+      },
+      "final_continuous_destination_s": 2.0020000000000002,
+      "all_three_anchors_persisted": true
+    },
+    {
+      "limb": "left_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": false,
+      "started_s": 12.6,
+      "initial_source_fz_N": 288.7138606452143,
+      "minimum_traverse_clearance_m": 0.0051421149253361165,
+      "destination_fz_at_confirmation_N": null,
+      "events_s": {
+        "unloaded": 17.12,
+        "source_contact_lost": 17.731,
+        "cleared": 17.827,
+        "first_destination_load": 22.271,
+        "destination_confirmed": null
+      },
+      "final_continuous_destination_s": 0.293,
+      "all_three_anchors_persisted": false
+    }
+  ],
+  "max_replay_disagreement": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "max_fore_aft_overlap_while_5mm_above_top_mm": -2.571652971141515,
+  "positive_projection_while_5mm_above_top": false,
+  "lowest_overlapping_foot_material_above_top_mm": -0.07545172390608854,
+  "first_native_upper_load_s": 22.271,
+  "maximum_upper_vertical_load_while_valid_N": 39.15971888838901,
+  "longest_stable_top_interval_before_failure_s": 0.275,
+  "final_two_seconds": {
+    "time_s": [
+      20.562,
+      22.561
+    ],
+    "samples": 2000,
+    "mean_signed_reactions_N": [
+      10.156529275363054,
+      7.316455513244677,
+      2.5230666569820235,
+      314.27703137265866
+    ],
+    "mean_percent_body_weight": [
+      3.037824554951996,
+      2.1883566335266726,
+      0.7546508887591088,
+      94.00046581632621
+    ],
+    "max_slip_mm_s": [
+      4.470746192272475,
+      5.867706405677728,
+      343.05473735301865,
+      18.30181627860648
+    ],
+    "min_digit_force_N": [
+      [
+        5.6362068810783,
+        1.9711426453642367,
+        2.1519832948752757,
+        1.2846416485511178,
+        1.3746758114347906
+      ],
+      [
+        12.195227670057385,
+        4.5799834338361425,
+        4.4277716404231695,
+        4.985653026531478,
+        3.6597284030892308
+      ]
+    ]
+  },
+  "longest_four_support_hold": {
+    "start_s": 22.287,
+    "last_sample_s": 22.561,
+    "duration_s": 0.275,
+    "samples": 275
+  }
+}
