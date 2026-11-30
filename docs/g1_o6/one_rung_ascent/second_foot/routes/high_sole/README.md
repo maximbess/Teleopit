@@ -30,3 +30,5 @@ Three further native trials start at the measured 20.800 s state on this route. 
 | 150 mm with +48° yaw | 21.439 s | +61.737 mm | 168.787 mm | Right thumb at 21.440 s |
 
 The largest horizontal recovery was 25.714 mm relative to the previous last valid sample. The foot still requires 157.567 mm of additional advance to overlap the front edge. [45 mm targets](advance/fore_commands.npz) · [45 mm native trace](advance/fore_native.npz) · [90 mm targets](advance/turn_commands.npz) · [90 mm native trace](advance/turn_native.npz) · [150 mm targets](advance/turn_long_commands.npz) · [150 mm native trace](advance/turn_long_native.npz)
+
+The full-ascent verifier reintegrated all 21,200 physics samples with zero disagreement in position, velocity and signed vertical load. All 28,200 assistance checks, including preparation, passed. All 43,460 ascent motor-target transitions satisfied the slew limit. The official verdict is **FAIL** at 21.180 s on right-hand thumb opposition. The last confirmed support assignments are [7, 7, 2, 3]. [Verifier report](verification.json) · [Native contact measurements](native_measurements.npz) · [Assistance audit](assistance.npz)
