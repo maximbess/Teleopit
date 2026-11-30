@@ -1,12 +1,13 @@
 # Four-support body rise
 
-The floating robot reached 115.01 mm of additional pelvis rise after the 23.000 s boundary. Both feet held tread 3 and both hands retained tread 7. A vertical-first variant produced the largest center-of-mass rise at 94.51 mm. Its four-support interval lasted 3.340 s from 22.320 s until the right index lost contact at 25.660 s. The remaining hand transfers and the terminal body pose were incomplete.
+The floating robot reached 130.08 mm of additional pelvis rise and 100.54 mm of center-of-mass rise after the 23.000 s boundary. Both feet held tread 3 and both hands retained tread 7 for 3.401 s from 22.320 s until the left ring finger lost contact at 25.721 s. The pelvis came within 0.31 mm of the target height. Its horizontal position and orientation, the COM position and the remaining hand transfers were incomplete.
 
 | Native result | Last valid sample | Pelvis change, xyz (mm) | COM change, xyz (mm) | Remaining pelvis / COM distance | Remaining pelvis angle | First failure |
 |---|---:|---|---|---:|---:|---|
 | [Vertical rise](rise/result.json) | 25.659 s | +31.85, +38.83, +111.70 | +11.81, +15.31, +94.51 | 71.24 / 91.39 mm | 37.60° | Right index at 25.660 s |
 | [Forward rise](advance/result.json) | 24.455 s | +86.69, +46.90, +90.17 | +53.93, +29.24, +65.08 | 46.34 / 81.09 mm | 19.42° | Right hand base contacted its thumb metacarpal at 24.456 s |
 | [Slower forward rise](slow_advance/result.json) | 25.055 s | +110.58, +65.31, +115.01 | +72.34, +39.20, +83.20 | 41.85 / 63.72 mm | 17.05° | Right shoulder contacted the torso at 25.056 s |
+| [Blended rise](blend/result.json) | 25.720 s | +83.20, +58.41, +130.08 | +51.07, +34.68, +100.54 | 34.67 / 62.27 mm | 21.56° | Left ring finger at 25.721 s |
 
 The starting pelvis still needed +99.73, +27.94, +130.39 mm of movement in world xyz toward its final target. The COM needed +95.26, +1.32, +129.02 mm. The pelvis orientation error was 31.68°. At the last valid vertical-rise sample the signed vertical forces for left hand, right hand, left foot and right foot were +5.97, −7.10, +41.89 and +293.45 N. The forward-rise run ended with all ten fingers still in contact.
 
@@ -17,6 +18,8 @@ The runs start at the lower launch and reuse the exact four30 controls through 2
 The command archives contain absolute 20 ms targets and the resulting native boundary positions and velocities. The final row is a repeated target sentinel. Each `native.npz` contains 1 ms body positions, pelvis orientation, four signed support loads, maximum slip, digit loads and four-support validity through the first failing sample. The saved streams reproduced the original poses, forces, slip and validity exactly at all 2,661 vertical-rise samples, 1,457 forward-rise samples and 2,057 slower forward-rise samples from 23.000 s. The result files include command checksums and last valid forces for each run. [Vertical-rise commands](rise/commands.npz) · [Forward-rise commands](advance/commands.npz) · [Slower forward-rise commands](slow_advance/commands.npz) · [Transition comparisons](transitions.json)
 
 To reproduce a run, use `python -m scripts.g1_o6_ascent_native_record <commands.npz> --out <directory>` followed by `python -m scripts.g1_o6_ascent_native_verify <directory> --out <verification-directory>`.
+
+The blended run combined 65% of the forward joint offsets with 35% of the vertical joint offsets over 3.125 s. It activated 2.4 N grasp feedback at 23.600 s. This was the largest clean rise in the 20 tested transitions. The last valid vertical forces were −9.96, −4.04, +37.17 and +313.23 N. The saved commands reproduced all 2,722 samples through the first failing left-ring sample. Its COM remained 28.48 mm below the target height. The full independent vertical-rise replay reproduced all 25,680 recorded positions, velocities and vertical loads exactly and passed all 32,680 assistance checks, including preparation. [Blended-rise commands](blend/commands.npz) · [Blended-rise native measurements](blend/native.npz) · [Vertical-rise verification](rise/verification.json)
 
 ## Static geometry
 
