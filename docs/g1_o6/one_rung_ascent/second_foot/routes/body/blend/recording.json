@@ -1,0 +1,13 @@
+{
+  "mode": "diagnostic_continuation",
+  "command_sha256": "b83bc2db1d878690237c16eb2192b4dec2ccbda7112443ba2449c1e63aa30844",
+  "recording_sha256": "82bd48556acfc9832ed9ead2d33d3ffab730527b68aab680cae04457bec85c06",
+  "launch_errors": 0.0,
+  "samples": 25740,
+  "first_runner_failure": {
+    "time_s": 25.721,
+    "phase": "four_support_hold",
+    "reason": "anchored support lost or slipped: left_hand"
+  },
+  "failed_runner_samples": 4
+}
