@@ -1,0 +1,547 @@
+{
+  "sha256": "ebece12ba0c98778abbe204befa6f19e2be154192050d2d27c9bd048e355b7a4",
+  "fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+  "mujoco_version": "3.8.1",
+  "native_model_sha256": "fea076b8dd545416c1b02af997c0e09990be01ff24219a17d95e0346ab0a63ab",
+  "model_hashed_arrays": [
+    "body_mass",
+    "body_inertia",
+    "body_pos",
+    "body_quat",
+    "body_gravcomp",
+    "jnt_type",
+    "jnt_range",
+    "jnt_axis",
+    "dof_damping",
+    "geom_type",
+    "geom_size",
+    "geom_pos",
+    "geom_quat",
+    "geom_friction",
+    "geom_solimp",
+    "geom_solref",
+    "geom_margin",
+    "geom_contype",
+    "geom_conaffinity",
+    "mesh_vert",
+    "mesh_face",
+    "eq_type",
+    "eq_obj1id",
+    "eq_obj2id",
+    "eq_data",
+    "actuator_trnid",
+    "actuator_gainprm",
+    "actuator_biasprm",
+    "actuator_forcerange"
+  ],
+  "repo_commit": "7eb9cf6ccccddbe61df647ab922417a0dec54d86",
+  "code_sha256": {
+    "scripts/g1_o6_ascent_native_verify.py": "3b38a3d8bdb2ffcf54a8f0cfb6f486c842c00a6d3cb3f2c680eab29dd344262a",
+    "teleopit/sim/g1_o6_support/ascent_native_audit.py": "6c62712eadff9b7deef7ab67a2fed05245bd151f825ec87c20f8fcd7b32392a7"
+  },
+  "num_actual_intervals": 2902,
+  "end_s": 58.04,
+  "preparation_max_errors": {
+    "qpos": 0.0,
+    "qvel": 0.0,
+    "ctrl": 0.0
+  },
+  "clock_dt_native_s": 0.001,
+  "motor_count": 41,
+  "gravity": [
+    0.0,
+    0.0,
+    -9.81
+  ],
+  "launch_to_endpoint_max_qpos": 0.0,
+  "launch_to_endpoint_max_qvel": 0.0,
+  "all_control_slew_rad": 0.020000000000000018,
+  "rung_pitch_mm": [
+    96.45179999999999,
+    0.0,
+    265.0000000000001
+  ],
+  "foot_pitch_mm": [
+    96.45199999999998,
+    0.0,
+    265.0
+  ],
+  "initial_averaging_native_samples": 500,
+  "independent_mass_weighted_com_disagreement_m": 1.5543122344752192e-15,
+  "launch_vs_initial_pelvis_mm": [
+    0.15814833195071376,
+    -0.08049636570159249,
+    0.009490445076254517
+  ],
+  "launch_vs_initial_com_mm": [
+    0.16740317463959098,
+    -0.05742307860498387,
+    -0.033111705242783174
+  ],
+  "audited_late_start_s": 53.5,
+  "first_native_support_or_collision_loss": null,
+  "native_forbidden_count": 0,
+  "maximum_native_torque_range_excess_Nm": 0.0,
+  "limited_actuators": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1
+  ],
+  "max_torque_per_motor": [
+    4.051972264011502,
+    5.142532507459848,
+    0.11108661235515171,
+    3.0660965001151226,
+    15.801912593262557,
+    2.2942085041044913,
+    22.326201750066947,
+    5.704338249546936,
+    5.692116046040297,
+    19.51659136992629,
+    2.0452326444919393,
+    5.703951617882536,
+    2.3504325886948543,
+    9.50068106481399,
+    24.102787901540545,
+    4.399837501103516,
+    2.6423050769918657,
+    1.5010484309590595,
+    0.587893420931251,
+    0.3544910301632669,
+    0.4052162546188427,
+    0.5031892941943585,
+    3.0094100926533756,
+    0.11050631431095326,
+    0.607521611508945,
+    1.300674399603471,
+    0.7422130509793812,
+    1.519505728662316,
+    0.1952830905185774,
+    0.35,
+    0.05937952452643036,
+    0.20759823540859412,
+    0.21392875945110523,
+    0.2056238558137582,
+    0.19717911492028595,
+    0.35,
+    0.35,
+    0.35,
+    0.35,
+    0.3461219085133549,
+    0.31209664137298354
+  ],
+  "last_window": {
+    "start": 56.04,
+    "end_exclusive": 58.04,
+    "all_native_support_and_phase_samples": true,
+    "pelvis_err_mm": [
+      -7.7964879120332995,
+      -7.727586033239698,
+      -3.783493860906739
+    ],
+    "com_err_mm": [
+      -16.521178176712986,
+      -1.519164756902914,
+      -4.1258125377369925
+    ],
+    "pelvis_norm_mm": 11.611013541423572,
+    "com_norm_mm": 17.096184340426994,
+    "max_angle_deg": 4.464141685214344,
+    "min_hand_digit_N": [
+      [
+        2.1759946544197346,
+        1.7405511653977388,
+        1.801831941241458,
+        1.7595474278541536,
+        1.6718780993090088
+      ],
+      [
+        21.498095919011032,
+        5.260869860136608,
+        6.649095411597572,
+        6.1558826251472745,
+        1.7295555146264407
+      ]
+    ],
+    "vertical_reactions_min_N": [
+      5.024634223260772,
+      -2.218756580465183,
+      120.37412302265258,
+      205.38626751960712
+    ],
+    "max_slip_mm_s": [
+      0.9911272332891322,
+      1.7222258515877287,
+      0.07258129960389131,
+      1.3502934155314317
+    ],
+    "true_fixed_reference_start_s": 55.92,
+    "peak_instant_pelvis_error_mm": 12.658833742114872,
+    "peak_instant_com_error_mm": 17.71737165954443,
+    "pelvis_pos_range_mm": [
+      1.693696195132821,
+      1.835264554539166,
+      0.16370800107168293
+    ],
+    "com_pos_range_mm": [
+      1.0157860596134993,
+      1.4450747149287697,
+      0.21953381211381462
+    ],
+    "net_pelvis_drift_mm": [
+      1.693696195132821,
+      1.6034986350032245,
+      -0.054862255701282336
+    ],
+    "net_com_drift_mm": [
+      1.0157860596134993,
+      1.3397040390218875,
+      0.026979502091295515
+    ],
+    "peak_linear_pelvis_speed_mm_s": 8.25779302090519,
+    "peak_pelvis_angular_speed_deg_s": 0.9526816124694265,
+    "peak_pelvis_rot_change_from_window_start_deg": 1.0683108198228979
+  },
+  "best_joint_geometry_window": {
+    "start": 55.92,
+    "end_exclusive": 57.92,
+    "all_native_support_and_phase_samples": true,
+    "pelvis_err_mm": [
+      -7.933730201847826,
+      -7.82378913741495,
+      -3.784883359618508
+    ],
+    "com_err_mm": [
+      -16.60454123441218,
+      -1.5960653109824197,
+      -4.135604914360121
+    ],
+    "pelvis_norm_mm": 11.76779900526694,
+    "com_norm_mm": 17.186082802369345,
+    "max_angle_deg": 4.392639623689031,
+    "min_hand_digit_N": [
+      [
+        1.7568725272646706,
+        1.5979556988745132,
+        1.6877441100636021,
+        1.6615619559498462,
+        1.6371008703060919
+      ],
+      [
+        21.498095919011032,
+        5.260869860136608,
+        6.649095411597572,
+        6.144829313096401,
+        1.5952341982896336
+      ]
+    ],
+    "vertical_reactions_min_N": [
+      4.547099769730172,
+      -2.218756580465183,
+      120.37412302265258,
+      205.62281792295522
+    ],
+    "max_slip_mm_s": [
+      1.0686212726848585,
+      1.7222258515877287,
+      0.0689247974326664,
+      1.3502934155314317
+    ],
+    "true_fixed_reference_start_s": 55.92,
+    "peak_instant_pelvis_error_mm": 13.835989778750296,
+    "peak_instant_com_error_mm": 18.627720128180453,
+    "pelvis_pos_range_mm": [
+      2.9786747203688346,
+      1.6983909068087837,
+      0.2916080159847123
+    ],
+    "com_pos_range_mm": [
+      1.8466501209183361,
+      1.3341186283183586,
+      0.4930790911867877
+    ],
+    "net_pelvis_drift_mm": [
+      2.9786747203688346,
+      1.6983909068087837,
+      0.13441386115098375
+    ],
+    "net_com_drift_mm": [
+      1.8466501209183361,
+      1.2516227312569117,
+      0.30560491424824754
+    ],
+    "peak_linear_pelvis_speed_mm_s": 14.466644159873677,
+    "peak_pelvis_angular_speed_deg_s": 1.654267134602889,
+    "peak_pelvis_rot_change_from_window_start_deg": 1.1496254921532445
+  },
+  "first_full_window": {
+    "start": 55.92,
+    "end_exclusive": 57.92,
+    "all_native_support_and_phase_samples": true,
+    "pelvis_err_mm": [
+      -7.933730201847826,
+      -7.82378913741495,
+      -3.784883359618508
+    ],
+    "com_err_mm": [
+      -16.60454123441218,
+      -1.5960653109824197,
+      -4.135604914360121
+    ],
+    "pelvis_norm_mm": 11.76779900526694,
+    "com_norm_mm": 17.186082802369345,
+    "max_angle_deg": 4.392639623689031,
+    "min_hand_digit_N": [
+      [
+        1.7568725272646706,
+        1.5979556988745132,
+        1.6877441100636021,
+        1.6615619559498462,
+        1.6371008703060919
+      ],
+      [
+        21.498095919011032,
+        5.260869860136608,
+        6.649095411597572,
+        6.144829313096401,
+        1.5952341982896336
+      ]
+    ],
+    "vertical_reactions_min_N": [
+      4.547099769730172,
+      -2.218756580465183,
+      120.37412302265258,
+      205.62281792295522
+    ],
+    "max_slip_mm_s": [
+      1.0686212726848585,
+      1.7222258515877287,
+      0.0689247974326664,
+      1.3502934155314317
+    ],
+    "true_fixed_reference_start_s": 55.92,
+    "peak_instant_pelvis_error_mm": 13.835989778750296,
+    "peak_instant_com_error_mm": 18.627720128180453,
+    "pelvis_pos_range_mm": [
+      2.9786747203688346,
+      1.6983909068087837,
+      0.2916080159847123
+    ],
+    "com_pos_range_mm": [
+      1.8466501209183361,
+      1.3341186283183586,
+      0.4930790911867877
+    ],
+    "net_pelvis_drift_mm": [
+      2.9786747203688346,
+      1.6983909068087837,
+      0.13441386115098375
+    ],
+    "net_com_drift_mm": [
+      1.8466501209183361,
+      1.2516227312569117,
+      0.30560491424824754
+    ],
+    "peak_linear_pelvis_speed_mm_s": 14.466644159873677,
+    "peak_pelvis_angular_speed_deg_s": 1.654267134602889,
+    "peak_pelvis_rot_change_from_window_start_deg": 1.1496254921532445
+  },
+  "last_full_window": {
+    "start": 56.04,
+    "end_exclusive": 58.04,
+    "all_native_support_and_phase_samples": true,
+    "pelvis_err_mm": [
+      -7.7964879120332995,
+      -7.727586033239698,
+      -3.783493860906739
+    ],
+    "com_err_mm": [
+      -16.521178176712986,
+      -1.519164756902914,
+      -4.1258125377369925
+    ],
+    "pelvis_norm_mm": 11.611013541423572,
+    "com_norm_mm": 17.096184340426994,
+    "max_angle_deg": 4.464141685214344,
+    "min_hand_digit_N": [
+      [
+        2.1759946544197346,
+        1.7405511653977388,
+        1.801831941241458,
+        1.7595474278541536,
+        1.6718780993090088
+      ],
+      [
+        21.498095919011032,
+        5.260869860136608,
+        6.649095411597572,
+        6.1558826251472745,
+        1.7295555146264407
+      ]
+    ],
+    "vertical_reactions_min_N": [
+      5.024634223260772,
+      -2.218756580465183,
+      120.37412302265258,
+      205.38626751960712
+    ],
+    "max_slip_mm_s": [
+      0.9911272332891322,
+      1.7222258515877287,
+      0.07258129960389131,
+      1.3502934155314317
+    ],
+    "true_fixed_reference_start_s": 55.92,
+    "peak_instant_pelvis_error_mm": 12.658833742114872,
+    "peak_instant_com_error_mm": 17.71737165954443,
+    "pelvis_pos_range_mm": [
+      1.693696195132821,
+      1.835264554539166,
+      0.16370800107168293
+    ],
+    "com_pos_range_mm": [
+      1.0157860596134993,
+      1.4450747149287697,
+      0.21953381211381462
+    ],
+    "net_pelvis_drift_mm": [
+      1.693696195132821,
+      1.6034986350032245,
+      -0.054862255701282336
+    ],
+    "net_com_drift_mm": [
+      1.0157860596134993,
+      1.3397040390218875,
+      0.026979502091295515
+    ],
+    "peak_linear_pelvis_speed_mm_s": 8.25779302090519,
+    "peak_pelvis_angular_speed_deg_s": 0.9526816124694265,
+    "peak_pelvis_rot_change_from_window_start_deg": 1.0683108198228979
+  },
+  "passing_two_second_windows": 121,
+  "ancestry": [
+    {
+      "sha256": "ebece12ba0c98778abbe204befa6f19e2be154192050d2d27c9bd048e355b7a4",
+      "intervals": 2902
+    }
+  ],
+  "assistance": {
+    "passed": true,
+    "steps": 65040,
+    "first_bad_step": null,
+    "gravity_m_s2": [
+      0.0,
+      0.0,
+      -9.81
+    ],
+    "per_step_columns": [
+      "qfrc_applied_absmax",
+      "xfrc_applied_absmax",
+      "root_actuator_force_absmax",
+      "active_equality_count",
+      "equality_row_count",
+      "unexpected_equality_rows",
+      "inactive_finger_equalities"
+    ],
+    "min": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "max": [
+      0.0,
+      0.0,
+      0.0,
+      10.0,
+      10.0,
+      0.0,
+      0.0
+    ],
+    "allowed_internal_couplings": [
+      [
+        "left_o6_lh_thumb_ip",
+        "left_o6_lh_thumb_cmc_pitch"
+      ],
+      [
+        "left_o6_lh_index_dip",
+        "left_o6_lh_index_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_middle_dip",
+        "left_o6_lh_middle_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_ring_dip",
+        "left_o6_lh_ring_mcp_pitch"
+      ],
+      [
+        "left_o6_lh_pinky_dip",
+        "left_o6_lh_pinky_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_thumb_ip",
+        "right_o6_rh_thumb_cmc_pitch"
+      ],
+      [
+        "right_o6_rh_index_dip",
+        "right_o6_rh_index_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_middle_dip",
+        "right_o6_rh_middle_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_ring_dip",
+        "right_o6_rh_ring_mcp_pitch"
+      ],
+      [
+        "right_o6_rh_pinky_dip",
+        "right_o6_rh_pinky_mcp_pitch"
+      ]
+    ],
+    "max_internal_joint_equality_absforce": 0.6432362507698224,
+    "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
+  }
+}

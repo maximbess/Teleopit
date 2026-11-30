@@ -1,0 +1,9 @@
+{
+  "mode": "diagnostic_continuation",
+  "command_sha256": "ebece12ba0c98778abbe204befa6f19e2be154192050d2d27c9bd048e355b7a4",
+  "recording_sha256": "76a6070dd57259618375c59f636668f40f9c5d510492f9b615efaba50b480244",
+  "launch_errors": 0.0,
+  "samples": 58040,
+  "first_runner_failure": null,
+  "failed_runner_samples": 0
+}
