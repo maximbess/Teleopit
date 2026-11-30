@@ -68,3 +68,9 @@ The native control streams, contact and load receipts, and videos are linked fro
 | Regression and review | 110 ascent, regrasp, redistribution, geometry and replay tests passed in the integrated run. Ten focused tests passed after extracting contact and hull reporting, and the public turn-and-lift controller matched its two recorded command streams. Reconstructed all 1,116 touchdown commands and all 1,281 hold commands from feedback, with exact agreement on all 41 motors. The touchdown regression also reproduced the four-support capture directly from the approach commands. Four deliberately incorrect variants of the slew, source-release, last-valid-frame and overlap calculations were detected. Ruff passed. The test runner emitted one installed anyio deprecation warning. |
 
 [Candidate table, load measurements and replays](second_foot/README.md)
+
+## Supporting thumb and the right-hand transfer
+
+The original floating run lost the left thumb at 26.322 s during right-hand release. Adjusting finger closure alone left the wrist and body moment on that grip. We reduced the six-axis right-wrist load, moved the COM over the foot contact polygon, then controlled five measured left-finger contact points while the right shoulder and wrist advanced. The matched closed-hand run shared motor targets through 26.639 s.
+
+The independently recorded 34.400 s lower-launch run confirmed the two feet on 3 and right hand on 8. Left-thumb opposition persisted throughout right release and acquisition. All four holds in the resulting mixed stance remained valid for 1.779 s. The full ascent detector still requires a fourth transfer and two-second hold on [8, 8, 3, 3]. The signed force data, matched approach trial, native receipts and replay are available in the [raised-stance results](second_foot/grasp/raised_reach/README.md).

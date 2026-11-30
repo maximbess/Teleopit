@@ -15,6 +15,8 @@ from teleopit.sim.g1_o6.posture import geom_clearance
 from teleopit.sim.g1_o6_support.ascent_grasp_feedback import GraspFeedback
 from teleopit.sim.g1_o6_support.ascent_hands import HandTransfer
 from teleopit.sim.g1_o6_support.guards import measured_opening
+from teleopit.sim.g1_o6_support.ascent_feet import _tangent_map
+from teleopit.sim.g1_o6_support.pose_contacts import FINGERS
 
 CAPTURE = 25.400
 START = round(CAPTURE / DT)
@@ -151,6 +153,12 @@ class RaisedReach:
         target[0] -= 0.032 * smooth(u / 0.50)
         target[1:] += delta[1:] * smooth(u / 1.35)
         target[0] += (delta[0] + 0.032) * smooth((u - 1.35 + 0.15) / 1.15)
+        if getattr(self, "early_advance", False):
+            target[0] = (
+                self.takeoff[0]
+                - 0.032 * smooth(u / 0.50)
+                + (delta[0] + 0.032) * smooth((u - 0.39) / 1.30)
+            )
         self.initial[15:18] = target
         self.initial[15] += 0.05 * smooth(u / 0.95)
         arm = self.grasp.arms[1]
@@ -240,11 +248,77 @@ class RaisedReach:
         return self.grasp.command(data, command, (7, 0 if opening else 7))
 
 
+class SeatedReach(RaisedReach):
+    """Retain the five original LH pad material points throughout braking and reach."""
+
+    early_advance = True
+
+    def __init__(self, stage, data, *, closed=False):
+        super().__init__(stage, data, closed=closed, lift=True)
+        self.left_trim = np.zeros(self.m.nu)
+        self.left_motors = np.r_[self.grasp.arms[0], self.grasp.digits[0]]
+        self.tangent = _tangent_map(self.m)[:, 6 + self.left_motors]
+        self.axes = data.geom("left_ladder_rung_07").xmat.reshape(3, 3).copy()
+        self.previous_depth = np.zeros(5)
+        self.pads = []
+        reader = stage.reader
+        for digit in FINGERS:
+            patches = []
+            for index, contact in enumerate(data.contact):
+                rung, geom = contact.geom
+                if geom in reader.rungs:
+                    rung, geom = geom, rung
+                if reader.rungs.get(rung) != 7 or reader.limbs[geom] != 0:
+                    continue
+                if reader.groups[geom] == digit:
+                    force = np.zeros(6)
+                    mujoco.mj_contactForce(self.m, data, index, force)
+                    patches.append((force[0], geom, contact.pos.copy()))
+            if not patches:
+                raise ValueError(f"No native LH {digit} patch at seated capture")
+            _, geom, point = max(patches, key=lambda patch: patch[0])
+            body = self.m.geom_bodyid[geom]
+            local = data.xmat[body].reshape(3, 3).T @ (point - data.xpos[body])
+            self.pads.append((body, local, point))
+
+    def nominal(self, elapsed):
+        return super().nominal(elapsed) + getattr(self, "left_trim", 0.0)
+
+    def command(self, data, tick):
+        depth = np.array([0.003, 0.009, 0.012, 0.006, 0.003]) * smooth(tick * DT / 1.35)
+        matrices, displacements = [], []
+        weights = np.array([1.0, 0.35, 2.5])
+        for i, (body, local, original) in enumerate(self.pads):
+            destination = original + self.axes[:, 0] * depth[i]
+            point = data.xpos[body] + data.xmat[body].reshape(3, 3) @ local
+            jacobian = np.zeros((3, self.m.nv))
+            mujoco.mj_jac(self.m, data, jacobian, None, point, body)
+            matrices.append(weights[:, None] * (self.axes.T @ jacobian @ self.tangent))
+            step = self.axes[:, 0] * (depth[i] - self.previous_depth[i]) + 0.05 * (
+                destination - point
+            )
+            displacements.extend(weights * (self.axes.T @ step))
+        self.previous_depth = depth
+        count = len(self.left_motors)
+        matrix = np.vstack(matrices + [0.018 * np.eye(count)])
+        update = np.linalg.lstsq(
+            matrix, np.r_[displacements, np.zeros(count)], rcond=0.003
+        )[0]
+        self.left_trim[self.left_motors] += np.clip(update, -0.012, 0.012)
+        self.left_trim = np.clip(self.left_trim, -0.23, 0.23)
+        return super().command(data, tick)
+
+
 def generate(parent, count, mode):
     """Replay the lower-launch prefix, then generate one control per physical tick."""
     stage = NativeBranch(parent, START)
     data = stage.checkpoint
-    controller = RaisedReach(stage, data, closed=mode == "closed", lift=mode == "fast")
+    if mode in ("pad", "pad-closed"):
+        controller = SeatedReach(stage, data, closed=mode == "pad-closed")
+    else:
+        controller = RaisedReach(
+            stage, data, closed=mode == "closed", lift=mode == "fast"
+        )
     issued = list(parent["ctrl"][:START])
     for k in range(count):
         command = controller.command(data, k)
@@ -261,7 +335,11 @@ if __name__ == "__main__":
         "parent", type=Path, help="Raised four-contact route from the lower launch"
     )
     parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--mode", choices=("fast", "hold", "closed"), default="fast")
+    parser.add_argument(
+        "--mode",
+        choices=("fast", "hold", "closed", "pad", "pad-closed"),
+        default="fast",
+    )
     parser.add_argument(
         "--ticks", type=int, default=167, help="20 ms intervals after capture"
     )

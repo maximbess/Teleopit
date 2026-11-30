@@ -1,6 +1,6 @@
 # Two foot transfers from the measured G6 launch
 
-**Both feet climbed from tread 2 to tread 3 in one unassisted simulation.** The right foot confirmed at 10.125 s and the left at 22.786 s. Both hands retained opposition on tread 7. The robot then shifted 19.37 N onto the newly landed foot and returned it to within 0.10 N of a matched hold. The hand transfers to tread 8 remain open. [Watch the measured landing and hold](hold/native.mp4) · [Independent replay verdict](hold/verification.json) · [Matched weight shift](balance/load/README.md)
+**Both feet climbed from tread 2 to tread 3 in one unassisted simulation.** The right foot confirmed at 10.125 s and the left at 22.786 s. Both hands retained opposition on tread 7. The robot then shifted 19.37 N onto the newly landed foot and returned it to within 0.10 N of a matched hold. A continuation from the raised stance transferred the right hand to tread 8, confirmed at 33.120 s. [Watch the measured landing and hold](hold/native.mp4) · [Matched weight shift](balance/load/README.md) · [Right-hand results](grasp/raised_reach/README.md)
 
 ## Milestones
 
@@ -11,8 +11,8 @@
 | Measured left foot 2 → 3 | **Pass.** Unloaded at 17.120 s, released the source at 17.731 s, cleared at 17.827 s and first loaded the top face at 22.271 s. Minimum traverse clearance 5.14 mm. All three anchors persisted throughout each foot transfer. |
 | Second-foot load acceptance | **Pass.** Four supports stayed valid from 22.287 through 25.619 s, 3.333 s total. The 500th stable sample carried 32.04 N on the left foot. The run then held for another 2.833 s. [Events and loads](hold/endpoint.json) |
 | Reversible weight shift after 2 s | **Pass.** Relative to a matched hold, the left foot gained 19.37 N, the right foot shed 19.34 N and the COM moved 1.46 mm toward the left foot. Left-foot tracking error was 1.02 N RMS against a 20 N request. [Measurements](balance/load/comparison.json) |
-| Right hand 7 → 8 | **Incomplete.** The moving hand released its source, then the supporting left hand lost a required digit before the upper grasp. [Native comparison](grasp/upper/comparison.json) |
-| Full floating ascent and final hold | **FAIL.** Two foot transfers confirmed. No run from the measured lower launch confirmed a hand transfer to 8. The 25.620 s foot-only replay ends with the verifier reporting a missing terminal window on [8, 8, 3, 3]. |
+| Right hand 7 → 8 | **Pass.** The left hand retained opposition, both feet retained their top contacts and right-hand opposition on 8 reached the 500 ms criterion at 33.120 s. [Raised-stance experiments](grasp/raised_reach/README.md) |
+| Full floating ascent and final hold | The 34.400 s mixed-stance run ends on [7, 8, 3, 3]. The full ascent requires left-hand placement on 8 and a two-second terminal hold. |
 
 ## Landing and measured load
 
