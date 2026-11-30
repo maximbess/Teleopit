@@ -1,0 +1,149 @@
+{
+  "parent": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "first_changed_interval_ends_s": 18.26,
+  "common_prefix_intervals": 912,
+  "route_start_s": 18.74,
+  "control_period_s": 0.02,
+  "native_period_s": 0.001,
+  "archive_sha256": "d49e0054a4cabc629fb7c516615eebf6e00b9e6a14c15414276cc79e1cb3fa8c",
+  "trials": {
+    "combined_912_lift_advance_0.65": {
+      "first_failure": {
+        "time_s": 21.481,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_048_collision"
+          ]
+        ],
+        "missing_left_digits": [],
+        "missing_right_digits": []
+      },
+      "last_valid_time_s": 21.48,
+      "delta_world_from_route_start_m": [
+        -0.015586013000382426,
+        0.02972914594758795,
+        0.08639924591497927
+      ],
+      "min_vert_deficit_m": 0.1194231387250546,
+      "last_valid_vertical_deficit_m": 0.1194231387250546,
+      "last_valid_fore_aft_overlap_m": -0.04199440254818702,
+      "failed_sample_slip_m_s": [
+        0.0029665353080786977,
+        0.005149051320863504,
+        0.0,
+        0.01042036014690364
+      ],
+      "failed_sample_digit_normal_N": [
+        [
+          6.517903504614205,
+          2.4222622649067964,
+          5.261281265671462,
+          4.547912657860113,
+          8.279976851027998
+        ],
+        [
+          10.966681999741752,
+          8.9600656364041,
+          8.668480479468911,
+          6.847004171940524,
+          4.534425264940315
+        ]
+      ],
+      "destination_load": false,
+      "edge_cleared": false
+    },
+    "combined_912_lift_first_0.65": {
+      "first_failure": {
+        "time_s": 21.502,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_048_collision"
+          ]
+        ],
+        "missing_left_digits": [],
+        "missing_right_digits": []
+      },
+      "last_valid_time_s": 21.501,
+      "delta_world_from_route_start_m": [
+        -0.09859623404609996,
+        0.006239106688738547,
+        0.06393066195757746
+      ],
+      "min_vert_deficit_m": 0.19803665374534507,
+      "last_valid_vertical_deficit_m": 0.2055393145862694,
+      "last_valid_fore_aft_overlap_m": -0.14493162769409842,
+      "failed_sample_slip_m_s": [
+        0.003535144809299703,
+        0.005439433985547967,
+        0.0,
+        0.015979654998726462
+      ],
+      "failed_sample_digit_normal_N": [
+        [
+          5.357160201957942,
+          2.5008961094888837,
+          6.511771703378635,
+          2.733375884199917,
+          6.282576352396395
+        ],
+        [
+          12.238117306905291,
+          9.864508300795325,
+          9.374649807083395,
+          6.821072847085616,
+          4.021424489622909
+        ]
+      ],
+      "destination_load": false,
+      "edge_cleared": false
+    },
+    "combined_912_increment_0.65": {
+      "first_failure": {
+        "time_s": 21.02,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "missing_left_digits": [
+          "index"
+        ],
+        "missing_right_digits": []
+      },
+      "last_valid_time_s": 21.019,
+      "delta_world_from_route_start_m": [
+        0.007494504750824027,
+        0.008957059228998518,
+        0.07869803834630773
+      ],
+      "min_vert_deficit_m": 0.14424444110728807,
+      "last_valid_vertical_deficit_m": 0.14424444110728807,
+      "last_valid_fore_aft_overlap_m": -0.021421011253727897,
+      "failed_sample_slip_m_s": [
+        0.001705133132973062,
+        0.0035656054111819534,
+        0.0,
+        0.00972901280639085
+      ],
+      "failed_sample_digit_normal_N": [
+        [
+          6.310797740349594,
+          0.0,
+          6.649594705006774,
+          4.727792241727883,
+          4.573603955859456
+        ],
+        [
+          7.137614819737185,
+          4.84047033421405,
+          7.922960955824021,
+          6.652165729062348,
+          7.232493191528932
+        ]
+      ],
+      "destination_load": false,
+      "edge_cleared": false
+    }
+  }
+}

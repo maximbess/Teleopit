@@ -1,0 +1,97 @@
+{
+  "parent": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "first_changed_interval_ends_s": 18.26,
+  "common_prefix_intervals": 912,
+  "route_start_s": 18.74,
+  "control_period_s": 0.02,
+  "native_period_s": 0.001,
+  "archive_sha256": "63440c0f16c34d02cd229c6f232e749b786695f6f6387eee1cbcaf08df522a9b",
+  "trials": {
+    "pelvis_912_lift_advance_0.65": {
+      "first_failure": {
+        "time_s": 21.64,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "missing_left_digits": [
+          "index"
+        ],
+        "missing_right_digits": []
+      },
+      "last_valid_time_s": 21.639,
+      "delta_world_from_route_start_m": [
+        -0.01774776150108559,
+        0.026117269522317257,
+        0.09010714399524633
+      ],
+      "min_vert_deficit_m": 0.11596214937393055,
+      "last_valid_vertical_deficit_m": 0.11596214937393055,
+      "last_valid_fore_aft_overlap_m": -0.04455141444794689,
+      "failed_sample_slip_m_s": [
+        0.0014609746141643462,
+        0.00439497377550713,
+        0.0,
+        0.013986360166646793
+      ],
+      "failed_sample_digit_normal_N": [
+        [
+          6.651965166276375,
+          0.0,
+          6.515805883658413,
+          3.857515563196133,
+          2.6228528013199823
+        ],
+        [
+          10.670407873712424,
+          8.725349913784655,
+          9.02400097753194,
+          6.79461012661106,
+          4.220979640600589
+        ]
+      ],
+      "destination_load": false,
+      "edge_cleared": false
+    },
+    "pelvis_912_lift_first_0.65": {
+      "first_failure": {
+        "time_s": 21.024,
+        "first_gate": "right_foot",
+        "unintended": [],
+        "missing_left_digits": [],
+        "missing_right_digits": []
+      },
+      "last_valid_time_s": 21.023,
+      "delta_world_from_route_start_m": [
+        -0.11331455638092491,
+        0.0040839118761094445,
+        0.06260881607489999
+      ],
+      "min_vert_deficit_m": 0.19803665374534507,
+      "last_valid_vertical_deficit_m": 0.20665193761637235,
+      "last_valid_fore_aft_overlap_m": -0.16088025407846088,
+      "failed_sample_slip_m_s": [
+        0.0024130615314953527,
+        0.0031285487306307517,
+        0.0,
+        0.02018292230701646
+      ],
+      "failed_sample_digit_normal_N": [
+        [
+          5.218763975514696,
+          2.8015897348041205,
+          5.871261745425705,
+          2.818622763975299,
+          7.206162449345626
+        ],
+        [
+          10.669409551341747,
+          7.073132363811424,
+          9.211243973109498,
+          6.124192012127813,
+          4.723854984334877
+        ]
+      ],
+      "destination_load": false,
+      "edge_cleared": false
+    }
+  }
+}

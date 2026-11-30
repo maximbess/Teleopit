@@ -1,0 +1,58 @@
+{
+  "parent": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "first_changed_interval_ends_s": 18.26,
+  "common_prefix_intervals": 912,
+  "route_start_s": 18.74,
+  "control_period_s": 0.02,
+  "native_period_s": 0.001,
+  "archive_sha256": "c02a908ea1d8eac183127dca2ad3b4cff02fe0ce159f85da8878d62769e96115",
+  "trials": {
+    "guarded_912_lift_advance_0.65": {
+      "first_failure": {
+        "time_s": 21.817,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_048_collision"
+          ]
+        ],
+        "missing_left_digits": [],
+        "missing_right_digits": []
+      },
+      "last_valid_time_s": 21.816,
+      "delta_world_from_route_start_m": [
+        -0.029680195679453347,
+        0.025041815698157652,
+        0.08549872174165585
+      ],
+      "min_vert_deficit_m": 0.11884663205197397,
+      "last_valid_vertical_deficit_m": 0.11884663205197397,
+      "last_valid_fore_aft_overlap_m": -0.05610510439709052,
+      "failed_sample_slip_m_s": [
+        0.0033736938512942544,
+        0.004434525540693193,
+        0.0,
+        0.016125100952686672
+      ],
+      "failed_sample_digit_normal_N": [
+        [
+          6.786830700131809,
+          3.3711440243633444,
+          3.0051285245054826,
+          2.2100306486432206,
+          13.790582772356503
+        ],
+        [
+          12.831130849180878,
+          9.98008956874312,
+          9.385383428062926,
+          6.784865620378149,
+          3.787268068058693
+        ]
+      ],
+      "destination_load": false,
+      "edge_cleared": false
+    }
+  }
+}

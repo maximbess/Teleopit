@@ -18,6 +18,23 @@ The three runs used identical controls through 18.740 s. Both route attempts tra
 
 A position-only request toward the first lift-first waypoint produced 17.72 mm of rise before the right pinky unloaded at 20.260 s. Applying the full six-joint path increased vertical progress and moved more of the support demand onto the left grasp. The combined route retained both hands and the right foot through 0.841 s of route execution. This establishes upward motion from the hover. The original, uninterrupted swing still achieved a higher foot position. [Lift-first execution](lift_first_native.npz) · [Combined execution](lift_advance_native.npz)
 
+## Whole-body feedback and thigh clearance
+
+Regulating right-foot yaw, COM motion and supporting-digit loads with the whole body extended both route attempts. Both hands and the right foot were still valid when the left thigh first loaded tread 4. The table gives the last valid sole-site rise relative to 18.740 s and the remaining separation between the lowest sole vertex and the top of tread 3. [Matched route controls and native traces](stance_routes.npz) · [First failed samples](stance_routes.json)
+
+| Swing with whole-body feedback | First invalid native sample | Sole-site rise | Remaining vertical deficit | Fore–aft distance short of overlap |
+| --- | --- | ---: | ---: | ---: |
+| Lift and advance | 21.481 s, thigh mesh 048 on tread 4 | 86.40 mm | 119.42 mm | 41.99 mm |
+| Lift first | 21.502 s, same thigh contact | 63.93 mm | 205.54 mm | 144.93 mm |
+| Incremental lift and advance | 21.020 s, left index | 78.70 mm | 144.24 mm | 21.42 mm |
+| Lift and advance with thigh clearance feedback | 21.817 s, same thigh contact | 85.50 mm | 118.85 mm | 56.11 mm |
+| Lift and advance with pelvis pose feedback | 21.640 s, left index | 90.11 mm | 115.96 mm | 44.55 mm |
+| Lift first with pelvis pose feedback | 21.024 s, right-foot slip | 62.61 mm | 206.65 mm | 160.88 mm |
+
+For the first two runs, the controller re-solved the published waypoint poses from the measured hover and pursued the resulting swing-joint targets. The commanded 20 ms joints followed quintic segments with a 0.65 rad/s nominal peak. The incremental alternative used successive 10 mm forward and 35 mm upward goals. The fourth run added a swing-leg correction along the thigh clearance gradient while preserving sole translation to first order. It delayed the loaded thigh collision by 336 ms and increased the remaining fore–aft gap by 14.12 mm. [Thigh correction commands and trace](thigh_clearance_attempt.npz) · [Measured outcome](thigh_clearance_attempt.json)
+
+The frozen-base lift-first geometry at 21.501 s predicted 85.75 mm between mesh 048 and tread 4. Substituting the six measured leg angles at the frozen base retained 77.54 mm. Substituting the measured pelvis pose with the planned leg instead produced 4.39 mm of penetration. The actual gap was 0.02 mm. The pelvis had translated (+19.7, +13.4, −13.1) mm and its world rotation vector relative to capture was (−8.53°, −2.11°, −26.05°). For lift-and-advance, planned and measured root poses with the planned leg yielded +6.90 and −1.17 mm, respectively, and the actual last-valid gap was 0.03 mm. These geometric substitutions isolate the effect of base pose on clearance. Adding position, orientation and velocity feedback on the floating pelvis increased the rise on the combined route to 90.11 mm before the left index unloaded. On lift-first, the same change caused the right foot to slip before thigh contact. [Pelvis feedback controls and traces](pelvis_routes.npz) · [Native measurements](pelvis_routes.json)
+
 ## Controller and controls
 
 The simulations used the measured seven-second preparation, the original compiled G6 model and the first 912 archived commands. At capture, a static contact-force calculation matched the measured contact forces and joint torques subject to free-root gravity equilibrium, the native friction cones and torque limits, and at least 0.5 N of modeled normal load for every supporting digit. The body servo targets ramped to captured angle plus static torque divided by native gain over 0.180 s, while the finger servos retained their measured preload. Native grasp preview adjusted the hand commands every 20 ms. From 0.200 s onward a 100 ms simulation preview corrected the leg and waist targets from the measured COM, both feet and both wrist positions. Per-tick corrections were limited to 0.0025 rad and every executed command remained within the common 0.020 rad slew bound. [Controller implementation](../../../../../../scripts/g1_o6_second_foot_hover.py)

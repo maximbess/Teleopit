@@ -6,9 +6,15 @@
   "lift_first_native.npz": "f6c7d30e34c3ddb1b4227e01d0c7936f6e85c5d0c943bb0fb16a11fea4ba4d0d",
   "native_comparison.png": "3499882c99e82c713bfd348aab10133f98b301041705492615d78744219ca0a5",
   "outcomes.json": "ab049d4a3d043b0fb743c558a18343719e572798fadc0601f01aea031119ba0d",
+  "pelvis_routes.json": "1e0a33f52374d4cfafd3c4cc36a1287446e580827438f24d61c1bd001ee1aa28",
+  "pelvis_routes.npz": "63440c0f16c34d02cd229c6f232e749b786695f6f6387eee1cbcaf08df522a9b",
+  "stance_routes.json": "9b27c64c0679997003068b9dce7bb76e1f67de65e045187fe0b35d28a2dee93c",
+  "stance_routes.npz": "d49e0054a4cabc629fb7c516615eebf6e00b9e6a14c15414276cc79e1cb3fa8c",
   "state_18740.npz": "64af3083614d83f5cac3e812e44dd9016be279e4ef59e9ce048c15b1089da5a8",
   "state_19440.npz": "dd12c5d18277d8b293ec8fd974a8cc9f083c7486e4cac7e445451c5daf84d689",
   "state_20240.npz": "628e252ea4ef824f9166d5978388e0c49afe840232eae188245fc64acf422a58",
   "state_20480.npz": "33b575dfee44b172186f585e81202565250c16e4232d26b3ea0a5dbbcdd4d615",
+  "thigh_clearance_attempt.json": "dd13af3c06e210588af8649eeca1f0a514e3a28e56a6d0a0c75e9552c1ee3376",
+  "thigh_clearance_attempt.npz": "c02a908ea1d8eac183127dca2ad3b4cff02fe0ce159f85da8878d62769e96115",
   "verification.json": "8c4591bc67b7938492f09edb1e02992a6c554de5506dd2a638ce6c4ebf0be0cd"
 }
