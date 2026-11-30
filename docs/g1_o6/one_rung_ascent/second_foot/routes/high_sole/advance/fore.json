@@ -1,0 +1,31 @@
+{
+  "first_failure": {
+    "time_s": 21.3,
+    "first_gate": "right_hand",
+    "wrong": [],
+    "digits": [
+      [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      [
+        false,
+        true,
+        true,
+        true,
+        true
+      ]
+    ]
+  },
+  "fore_aft_overlap_m": -0.16487572224191752,
+  "min_height_m": 0.0719734901853666,
+  "max_height_m": 0.0719734901853666,
+  "sole_xyz_m": [
+    -0.8600581840963254,
+    0.1340911512630865,
+    0.9444802863071937
+  ]
+}

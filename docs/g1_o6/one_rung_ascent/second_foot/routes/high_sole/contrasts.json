@@ -1,0 +1,317 @@
+[
+  {
+    "name": "back_only",
+    "start_s": 20.0,
+    "endpoint_offset_rad": [
+      0.16,
+      0,
+      0,
+      0.2,
+      0.02,
+      0
+    ],
+    "rise_duration_s": 0.52,
+    "first_failure": {
+      "time_s": 20.428,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.045384749338947414,
+    "last_valid_fore_aft_overlap_m": -0.0878846545662755
+  },
+  {
+    "name": "behind",
+    "start_s": 20.0,
+    "endpoint_offset_rad": [
+      0.13,
+      -0.09,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rise_duration_s": 0.48,
+    "first_failure": {
+      "time_s": 20.439,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.04186191806869409,
+    "last_valid_fore_aft_overlap_m": -0.09657099981109754
+  },
+  {
+    "name": "behind_fold",
+    "start_s": 20.0,
+    "endpoint_offset_rad": [
+      0.18,
+      -0.12,
+      0,
+      0.25,
+      0.06,
+      0.04
+    ],
+    "rise_duration_s": 0.56,
+    "first_failure": {
+      "time_s": 20.449,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.04297160433457957,
+    "last_valid_fore_aft_overlap_m": -0.11373835036663674
+  },
+  {
+    "name": "late_behind",
+    "start_s": 20.16,
+    "endpoint_offset_rad": [
+      0.14,
+      -0.095,
+      0,
+      0.12,
+      0.02,
+      0
+    ],
+    "rise_duration_s": 0.32,
+    "first_failure": {
+      "time_s": 20.514,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.02924601576972251,
+    "last_valid_fore_aft_overlap_m": -0.11835935784811027
+  },
+  {
+    "name": "late_behind_feedback",
+    "start_s": 20.16,
+    "endpoint_offset_rad": [
+      0.14,
+      -0.095,
+      0,
+      0.12,
+      0.02,
+      0
+    ],
+    "rise_duration_s": 0.32,
+    "first_failure": {
+      "time_s": 20.94,
+      "first_gate": "right_hand",
+      "unintended": [],
+      "missing_digits": [
+        [],
+        [
+          "index"
+        ]
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.026487553477188664,
+    "last_valid_fore_aft_overlap_m": -0.07624191267290073
+  },
+  {
+    "name": "late_behind_grip",
+    "start_s": 20.16,
+    "endpoint_offset_rad": [
+      0.14,
+      -0.095,
+      0,
+      0.12,
+      0.02,
+      0
+    ],
+    "rise_duration_s": 0.32,
+    "first_failure": {
+      "time_s": 21.18,
+      "first_gate": "right_hand",
+      "unintended": [],
+      "missing_digits": [
+        [],
+        [
+          "thumb"
+        ]
+      ]
+    },
+    "last_valid_sole_above_top_m": 0.0542211468348396,
+    "last_valid_fore_aft_overlap_m": -0.1832812784339151
+  },
+  {
+    "name": "late_less_feedback",
+    "start_s": 20.16,
+    "endpoint_offset_rad": [
+      0.08,
+      -0.05,
+      0,
+      0.08,
+      0,
+      0
+    ],
+    "rise_duration_s": 0.3,
+    "first_failure": {
+      "time_s": 20.6,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.04148491488303062,
+    "last_valid_fore_aft_overlap_m": -0.07848181558182768
+  },
+  {
+    "name": "late_less_grip",
+    "start_s": 20.16,
+    "endpoint_offset_rad": [
+      0.08,
+      -0.05,
+      0,
+      0.08,
+      0,
+      0
+    ],
+    "rise_duration_s": 0.3,
+    "first_failure": {
+      "time_s": 20.98,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": 0.035872101211091315,
+    "last_valid_fore_aft_overlap_m": -0.15828551570879504
+  },
+  {
+    "name": "late_medial_grip",
+    "start_s": 20.16,
+    "endpoint_offset_rad": [
+      0.09,
+      -0.13,
+      0,
+      0.2,
+      0,
+      0.02
+    ],
+    "rise_duration_s": 0.34,
+    "first_failure": {
+      "time_s": 20.78,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": 0.01745696893080485,
+    "last_valid_fore_aft_overlap_m": -0.16685154620316592
+  },
+  {
+    "name": "medial",
+    "start_s": 20.0,
+    "endpoint_offset_rad": [
+      0,
+      -0.16,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rise_duration_s": 0.48,
+    "first_failure": {
+      "time_s": 20.398,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.0495009771168564,
+    "last_valid_fore_aft_overlap_m": -0.06379836355014426
+  },
+  {
+    "name": "nominal",
+    "start_s": 20.0,
+    "endpoint_offset_rad": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "rise_duration_s": 0.5,
+    "first_failure": {
+      "time_s": 20.385,
+      "first_gate": "unintended_contact",
+      "unintended": [
+        [
+          "left_ladder_rung_04",
+          "left_hip_yaw_omni_058_collision"
+        ]
+      ],
+      "missing_digits": [
+        [],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.05711727906557083,
+    "last_valid_fore_aft_overlap_m": -0.04040700379697896
+  },
+  {
+    "name": "yaw",
+    "start_s": 20.0,
+    "endpoint_offset_rad": [
+      0,
+      0,
+      -0.18,
+      0,
+      0,
+      0
+    ],
+    "rise_duration_s": 0.48,
+    "first_failure": {
+      "time_s": 20.168,
+      "first_gate": "left_hand",
+      "unintended": [],
+      "missing_digits": [
+        [
+          "index"
+        ],
+        []
+      ]
+    },
+    "last_valid_sole_above_top_m": -0.11962239375547067,
+    "last_valid_fore_aft_overlap_m": -0.00712365531580731
+  }
+]

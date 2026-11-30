@@ -1,0 +1,85 @@
+{
+  "first_failure": {
+    "time_s": 21.18,
+    "first_gate": "right_hand",
+    "unintended": [],
+    "missing_left_digits": [],
+    "missing_right_digits": [
+      "thumb"
+    ]
+  },
+  "last_valid": {
+    "time_s": 21.179,
+    "fore_aft_overlap_m": -0.1832812784339151,
+    "lateral_overlap_m": 0.10390844907471317,
+    "sole_height_above_top_m": 0.0542211468348396,
+    "toe_height_above_top_m": 0.0542211468348396,
+    "heel_height_above_top_m": 0.12777884514765503,
+    "clearance_capped_30mm_m": 0.03,
+    "sole_xyz_m": [
+      -0.8805325754204876,
+      0.133618489240996,
+      0.9230320505377886
+    ],
+    "com_xyz_m": [
+      -0.6284459405850565,
+      0.012343180721928835,
+      1.4137265952710647
+    ],
+    "com_velocity_m_s": [
+      0.005849262783693408,
+      -0.0005210932103233428,
+      0.00607203478016439
+    ],
+    "vertical_force_N": [
+      11.31203912296875,
+      14.61903827448322,
+      0.0,
+      306.3508450484507
+    ],
+    "digit_force_N": [
+      [
+        10.4250805151518,
+        2.295790185361336,
+        6.816298666900788,
+        3.691467176334311,
+        6.412977109750689
+      ],
+      [
+        6.979044521644136,
+        6.925415325166629,
+        5.917252302711714,
+        5.748187798047149,
+        5.215897673364967
+      ]
+    ],
+    "slip_m_s": [
+      0.002574414990587605,
+      0.0034584514649639224,
+      0.0,
+      0.007770706708966919
+    ],
+    "upper_left_foot_loaded": false,
+    "source_left_foot_touched": false
+  },
+  "above_front_edge": true,
+  "overlap_with_clear_sole": false,
+  "destination_contact": false,
+  "max_consecutive_loaded_top_s": 0.0,
+  "minimum_loaded_digit_at_last_sample_N": 2.295790185361336,
+  "max_planted_foot_slip_m_s": 0.01295952256533075,
+  "confirmed_max_abs_error": {
+    "time_s": 0.0,
+    "sole_xyz_m": 0.0,
+    "sole_height_above_top_m": 0.0,
+    "fore_aft_overlap_m": 0.0,
+    "vertical_force_N": 0.0,
+    "digit_force_N": 0.0,
+    "slip_m_s": 0.0
+  },
+  "first_vertex_above_tread_s": 20.673,
+  "first_all_vertices_above_5mm_s": 20.701,
+  "max_lowest_vertex_height_m": 0.0542211468348396,
+  "highest_at_s": 21.179,
+  "signed_overlap_at_highest_m": -0.1832812784339151
+}
