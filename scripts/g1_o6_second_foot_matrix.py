@@ -90,6 +90,18 @@ def fault(obs, phase, gap):
     return None
 
 
+def first_failure(time, gate, obs):
+    digits = np.asarray(FINGERS)
+    missing = [digits[~ordered].tolist() for ordered in obs["ordered"][:, 0]]
+    return {
+        "time_s": time,
+        "first_gate": gate,
+        "unintended": obs["wrong"],
+        "missing_left_digits": missing[0],
+        "missing_right_digits": missing[1],
+    }
+
+
 class NativeBranch:
     def __init__(self, parent, start):
         self.env, _ = prepare(None, DEFAULT_FIXTURE)
@@ -162,21 +174,7 @@ class NativeBranch:
                     rows[key].append(value)
                 lost = fault(obs, phase[tick], gap)
                 if lost:
-                    failure = {
-                        "time_s": t,
-                        "first_gate": lost,
-                        "unintended": obs["wrong"],
-                        "missing_left_digits": [
-                            name
-                            for name, ok in zip(FINGERS, obs["ordered"][0, 0])
-                            if not ok
-                        ],
-                        "missing_right_digits": [
-                            name
-                            for name, ok in zip(FINGERS, obs["ordered"][1, 0])
-                            if not ok
-                        ],
-                    }
+                    failure = first_failure(t, lost, obs)
                     break
             if failure:
                 break

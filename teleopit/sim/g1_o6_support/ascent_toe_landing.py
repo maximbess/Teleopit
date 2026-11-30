@@ -82,15 +82,7 @@ class ToeLanding:
                 dx = override
             dz = rung.size[2] - 0.00005 - start[2]
         else:
-            foot = [
-                g
-                for g in range(self.model.ngeom)
-                if self.model.geom(g).name.startswith(side + "_foot_")
-                and (self.model.geom_contype[g] or self.model.geom_conaffinity[g])
-            ]
-            hulls = [
-                (world_vertices(self.model, data, g) - center) @ frame for g in foot
-            ]
+            hulls = self.foot_hulls(data, side, center, frame)
             local_x = np.concatenate([h[:, 0] for h in hulls])
             overlap = min(0.040, 2 * rung.size[0], np.ptp(local_x))
             dx = np.clip(
@@ -102,6 +94,15 @@ class ToeLanding:
                 dx = override
             dz = rung.size[2] - 0.001 - self.lowest_over_tread(hulls, dx, rung.size)
         return dx * frame[:, 0], dz * frame[:, 2]
+
+    def foot_hulls(self, data, side, center, frame):
+        """Collision vertices of the moving foot in the destination tread frame."""
+        return [
+            (world_vertices(self.model, data, g) - center) @ frame
+            for g in range(self.model.ngeom)
+            if self.model.geom(g).name.startswith(side + "_foot_")
+            and (self.model.geom_contype[g] or self.model.geom_conaffinity[g])
+        ]
 
     @staticmethod
     def lowest_over_tread(hulls, dx, size):

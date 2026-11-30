@@ -52,3 +52,24 @@ def test_refuses_an_empty_execution_or_a_different_phase(endpoint):
     invalid[-1] = "right_foot_load"
     with pytest.raises(ValueError, match="left-foot"):
         branch.trial(targets, invalid)
+
+
+def test_landing_requires_destination_load_after_source_release():
+    from scripts.g1_o6_second_foot_matrix import summarize
+
+    # Fore-aft overlap can precede top clearance. A source contact interrupts
+    # the loaded interval; the terminal invalid sample cannot extend it.
+    trace = {
+        "time_s": np.arange(6) * 0.001,
+        "fore_aft_overlap_m": np.full(6, 0.003),
+        "sole_height_above_top_m": np.full(6, -0.02),
+        "upper_left_foot_loaded": np.array([False, True, True, True, True, True]),
+        "source_left_foot_touched": np.array([False, False, True, False, False, False]),
+        "digit_force_N": np.ones((6, 2, 5)),
+        "slip_m_s": np.zeros((6, 4)),
+    }
+    result = summarize(trace, 5, {"time_s": 0.005})
+    assert result["destination_contact"]
+    assert result["max_consecutive_loaded_top_s"] == pytest.approx(0.002)
+    assert not result["overlap_with_clear_sole"]
+    assert result["last_valid"]["time_s"] == pytest.approx(0.004)
