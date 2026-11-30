@@ -29,3 +29,20 @@ def test_turn_precedes_the_measured_lift_and_keeps_stance_sites_fixed():
     np.testing.assert_array_equal(moved[1:], sites[1:])
     np.testing.assert_array_equal(rotated[1:], frames[1:])
     np.testing.assert_allclose(target_com - com, [0.008, -0.035, 0.095])
+
+
+def test_corridor_step_trades_forward_reach_for_thigh_clearance():
+    from scripts.g1_o6_second_foot_swing import corridor_step
+
+    jacobian = np.zeros((3, 6))
+    jacobian[0, 0] = 1
+    jacobian[1, 1] = 1
+    jacobian[2, 0] = -1
+    bounds = np.tile([-0.18, 0.18], (6, 1))
+    goal = np.array([0.040, 0.020])
+    for gap, expected_forward in ((0.20, 0.04 / 1.002), (0.062, 0.04 / 17.002)):
+        delta = corridor_step(np.array([0.0, 0.0, gap]), jacobian, goal, bounds)
+        np.testing.assert_allclose(
+            delta[:2], [expected_forward, 0.02 / 1.002], atol=2e-6
+        )
+        np.testing.assert_array_equal(delta[2:], 0)
