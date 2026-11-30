@@ -16,13 +16,13 @@ from teleopit.sim.g1_o6_support.pose_contacts import FINGERS
 FULL = mj.mjtState.mjSTATE_FULLPHYSICS
 
 
-def equilibrium(model, live):
+def equilibrium(model, live, rungs=(7, 7, 0, 3)):
     """Return a static witness as close as possible to native capture torques and forces."""
     static = StaticSupport(model)
     static_pose = static.data
     static_pose.qpos[:] = live.qpos
     mj.mj_forward(model, static_pose)
-    targets, patches = static._patches([7, 7, 0, 3])
+    targets, patches = static._patches(rungs)
     contact_map = np.concatenate([patch.jacobian for patch in patches]).T
     bias = static.projection.T @ (static_pose.qfrc_bias - static_pose.qfrc_passive)
     ray_count = contact_map.shape[1]
@@ -57,6 +57,8 @@ def equilibrium(model, live):
     )
     b = np.r_[reference, -reference]
     for limb in ("left_hand", "right_hand"):
+        if limb not in targets:
+            continue
         for digit in FINGERS:
             row = np.concatenate(
                 [
@@ -65,10 +67,17 @@ def equilibrium(model, live):
                 ]
             )
             digit_load_rows.append(row)
-    A = np.vstack(
-        (A, np.column_stack((-np.array(digit_load_rows), np.zeros((10, error_count)))))
-    )
-    b = np.r_[b, np.full(10, -0.5)]
+    if digit_load_rows:
+        count = len(digit_load_rows)
+        A = np.vstack(
+            (
+                A,
+                np.column_stack(
+                    (-np.array(digit_load_rows), np.zeros((count, error_count)))
+                ),
+            )
+        )
+        b = np.r_[b, np.full(count, -0.5)]
     # Bound both signs of every native motor torque and balance the six free-root DOFs.
     torque_limits = model.actuator_forcerange
     A = np.vstack(
@@ -102,7 +111,7 @@ class HoverControl:
     The k argument counts the elapsed 20 ms periods from capture.
     """
 
-    def __init__(self, stage, data):
+    def __init__(self, stage, data, *, support_rungs=(7, 7, 0, 3)):
         self.m = stage.model
         self.horizon = 100
         self.pel = stage.pelvis
@@ -121,7 +130,7 @@ class HoverControl:
         ]
         self.held = (
             data.actuator_length.copy()
-            + equilibrium(self.m, data) / self.m.actuator_gainprm[:, 0]
+            + equilibrium(self.m, data, support_rungs) / self.m.actuator_gainprm[:, 0]
         )
         self.held[29:] = data.ctrl[29:]
         self.orig = data.ctrl.copy()

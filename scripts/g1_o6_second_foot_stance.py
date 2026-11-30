@@ -20,8 +20,10 @@ class FullStance(HoverControl):
     first just before calling command, as it does for the original hover.
     """
 
-    def __init__(self, stage, data, route=None, yaw_gain=5.0):
-        super().__init__(stage, data)
+    def __init__(
+        self, stage, data, route=None, yaw_gain=5.0, *, support_rungs=(7, 7, 0, 3)
+    ):
+        super().__init__(stage, data, support_rungs=support_rungs)
         self.route = route
         self.yaw_gain = yaw_gain
         self.initial_digit_forces = self.gr.loads(data, (7, 7)).ravel().copy()
