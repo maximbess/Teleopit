@@ -1,0 +1,648 @@
+{
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "capture_s": 25.0,
+  "accepted_control_prefix": 1250,
+  "parent_command_sha256": "fd0e2b7064bcb25ac7f700a5c3b6f1e150ee53f076aab6d7c11b6f1aa8ef8c15",
+  "units": {
+    "load": "N, signed world Z",
+    "slip": "mm/s, contact tangential speed"
+  },
+  "cases": {
+    "gap_closed_1.65": {
+      "command_sha256": "fbcfdf1d65da93f20e08d1ab44ae0f183ce1a2a3cc1ee6dbd8f61d71864f8fc8",
+      "first_failure": null,
+      "milestones": {},
+      "closed_comparison_s": 29.399,
+      "closed_four_loads_N": [
+        7.224307431693977,
+        13.420682610161132,
+        32.35518614199486,
+        281.28039989355364
+      ],
+      "four_loads_N": [
+        7.224307431693977,
+        13.420682610161132,
+        32.35518614199486,
+        281.28039989355364
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        11.788654395836033,
+        4.001237617934947,
+        3.8722953216181035,
+        4.605850148761222,
+        2.458242551697353
+      ],
+      "final_sample_s": 29.399,
+      "final_loads_N": [
+        7.224307431693977,
+        13.420682610161132,
+        32.35518614199486,
+        281.28039989355364
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "gap_release_1.65": {
+      "command_sha256": "3d6e5079e411728bf92b30bd481be532acb6d9959991ee75695e816c00c4e663",
+      "first_failure": {
+        "time_s": 25.68,
+        "reason": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          10.662702753715434,
+          0.0,
+          32.331089517060505,
+          285.4069809682001
+        ],
+        "slip_mm_s": [
+          4.3883235695356895,
+          0.0,
+          3.2508917136369266,
+          4.904569932066026
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            true,
+            true,
+            false,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "right_encoders": [
+          0.16883948042035074,
+          0.7321098252708008,
+          0.7505997263631994,
+          0.8702700980153083,
+          0.8638545987355879,
+          0.8429937111502964
+        ]
+      },
+      "milestones": {
+        "right_source_opposition_or_stability_ended": 25.433,
+        "right_signed_load_below_1_N": 25.463,
+        "right_source_no_loaded_patch": 25.463,
+        "right_source_no_contact": 25.463
+      },
+      "closed_comparison_s": 25.68,
+      "closed_four_loads_N": [
+        6.294193560843581,
+        8.679108803424723,
+        32.2360223051698,
+        286.6064199684663
+      ],
+      "four_loads_N": [
+        10.662702753715434,
+        0.0,
+        32.331089517060505,
+        285.4069809682001
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        11.619914816719959,
+        4.231993552133966,
+        0.0,
+        4.963680455351518,
+        3.5363702639136445
+      ],
+      "final_sample_s": 25.68,
+      "final_loads_N": [
+        10.662702753715434,
+        0.0,
+        32.331089517060505,
+        285.4069809682001
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "historical25_closed_3.0": {
+      "command_sha256": "08142ead1140f29bb15743e4cf384fbde8db5f7494a4ab5644b8595e58349cbd",
+      "first_failure": {
+        "time_s": 25.071,
+        "reason": "anchored support lost or slipped: right_hand",
+        "fz_N": [
+          7.453410808057766,
+          6.888424669046003,
+          93.199409122968,
+          222.95987726495986
+        ],
+        "slip_mm_s": [
+          1.975508629886111,
+          4.878065762506739,
+          5.601284873684123,
+          2.770899841255538
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            false,
+            true,
+            true,
+            true
+          ]
+        ],
+        "right_encoders": [
+          -0.005290624270247655,
+          1.1289392850177802,
+          0.8199385985325899,
+          0.957674284837431,
+          0.9852489272376272,
+          0.9747986212491918
+        ]
+      },
+      "milestones": {},
+      "closed_comparison_s": 25.071,
+      "closed_four_loads_N": [
+        7.000273239312468,
+        8.784078979424063,
+        31.906296677823768,
+        287.39312668105947
+      ],
+      "four_loads_N": [
+        7.453410808057766,
+        6.888424669046003,
+        93.199409122968,
+        222.95987726495986
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        12.819730837859128,
+        4.592962613998324,
+        5.3505334660061505,
+        4.101933071526703,
+        2.278598243647535
+      ],
+      "final_sample_s": 25.071,
+      "final_loads_N": [
+        7.453410808057766,
+        6.888424669046003,
+        93.199409122968,
+        222.95987726495986
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "historical25_3.0": {
+      "command_sha256": "bca2abbbb355be5bf0f5ba628ebb85e3e410d7f883d170a49b029073d60c5064",
+      "first_failure": {
+        "time_s": 26.29,
+        "reason": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          18.714261627497137,
+          0.0,
+          122.27964000166897,
+          192.31003694159915
+        ],
+        "slip_mm_s": [
+          3.1883184177186883,
+          0.0,
+          5.058216718345058,
+          7.376547482883903
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "right_encoders": [
+          0.15275562382769578,
+          0.6847414431493162,
+          0.6866098885888192,
+          0.7936514989024278,
+          0.7887147552763514,
+          0.7725688298867865
+        ]
+      },
+      "milestones": {
+        "right_source_opposition_or_stability_ended": 25.295,
+        "right_signed_load_below_1_N": 25.745,
+        "right_source_no_loaded_patch": 26.049,
+        "right_source_no_contact": 26.049
+      },
+      "closed_comparison_s": 26.29,
+      "closed_four_loads_N": [
+        6.9480640328769,
+        9.301788595794832,
+        32.100678258145564,
+        285.20045734968795
+      ],
+      "four_loads_N": [
+        18.714261627497137,
+        0.0,
+        122.27964000166897,
+        192.31003694159915
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        0.0,
+        3.2842378022377523,
+        2.3868835833724416,
+        2.005540101786087,
+        2.2196566078438247
+      ],
+      "final_sample_s": 26.29,
+      "final_loads_N": [
+        18.714261627497137,
+        0.0,
+        122.27964000166897,
+        192.31003694159915
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "historical25_feedback_3.0": {
+      "command_sha256": "01b450c06b4624c46e08e19e318868d6cdb3efca187abaaae850526ac4768aab",
+      "first_failure": {
+        "time_s": 26.322,
+        "reason": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          18.616039353860334,
+          0.0,
+          125.56245759001551,
+          196.32952042502887
+        ],
+        "slip_mm_s": [
+          4.201781174819244,
+          0.0,
+          4.296914751731994,
+          7.2515872925405995
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            false,
+            true,
+            true,
+            true,
+            true
+          ],
+          [
+            false,
+            false,
+            false,
+            false,
+            false
+          ]
+        ],
+        "right_encoders": [
+          0.14549626584600622,
+          0.6617389266427295,
+          0.6671745556427063,
+          0.7706363797109604,
+          0.7657830831438805,
+          0.7500398279070596
+        ]
+      },
+      "milestones": {
+        "right_source_opposition_or_stability_ended": 25.295,
+        "right_signed_load_below_1_N": 25.745,
+        "right_source_no_loaded_patch": 26.049,
+        "right_source_no_contact": 26.049
+      },
+      "closed_comparison_s": 26.322,
+      "closed_four_loads_N": [
+        6.898613894786804,
+        9.453270229382106,
+        32.11227481464182,
+        286.1167216992198
+      ],
+      "four_loads_N": [
+        18.616039353860334,
+        0.0,
+        125.56245759001551,
+        196.32952042502887
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        0.0,
+        3.4984653974892344,
+        2.5385204972156497,
+        2.158646923736913,
+        2.2196566078438247
+      ],
+      "final_sample_s": 26.322,
+      "final_loads_N": [
+        18.616039353860334,
+        0.0,
+        125.56245759001551,
+        196.32952042502887
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "historical25_feedback_seat-1.5_3.0": {
+      "command_sha256": "33e5cabb20221890a3a29d8b39ef8a64058b82f488a776cd09c95c15ddd8fd87",
+      "first_failure": {
+        "time_s": 25.823,
+        "reason": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          8.87163701114514,
+          4.930483094805484,
+          118.63504416256824,
+          203.8458844178486
+        ],
+        "slip_mm_s": [
+          3.836378539779439,
+          2.0286489308134303,
+          9.379378981426623,
+          0.945154417145328
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            true,
+            true,
+            true,
+            false,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        ],
+        "right_encoders": [
+          0.028853870620280418,
+          1.0059741938341418,
+          0.8265966164381398,
+          0.9721318411253621,
+          1.0060000982601114,
+          1.0011898308387384
+        ]
+      },
+      "milestones": {
+        "right_source_opposition_or_stability_ended": 25.295,
+        "right_signed_load_below_1_N": 25.745
+      },
+      "closed_comparison_s": 25.823,
+      "closed_four_loads_N": [
+        6.78624631758262,
+        8.938120261706924,
+        30.819759221509624,
+        287.3406264567196
+      ],
+      "four_loads_N": [
+        8.87163701114514,
+        4.930483094805484,
+        118.63504416256824,
+        203.8458844178486
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        12.790445954588401,
+        4.106047924622183,
+        5.054895362076108,
+        0.0,
+        2.2196566078438247
+      ],
+      "final_sample_s": 25.823,
+      "final_loads_N": [
+        8.87163701114514,
+        4.930483094805484,
+        118.63504416256824,
+        203.8458844178486
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "historical25_feedback_seat1.5_3.0": {
+      "command_sha256": "8157678fc937499a36e6ee4a4a25e4669c7b512ec81842278040ca6891145646",
+      "first_failure": {
+        "time_s": 25.887,
+        "reason": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          6.193131682324571,
+          2.585511722750181,
+          118.4094023625329,
+          202.65507690337367
+        ],
+        "slip_mm_s": [
+          2.2752674965804576,
+          36.75985440422232,
+          4.345684638789025,
+          1.129201480489004
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        ],
+        "right_encoders": [
+          0.05125358214242851,
+          0.96192808128988,
+          0.8279504826281922,
+          0.9727748107257663,
+          1.0057488895263118,
+          1.0001453580665396
+        ]
+      },
+      "milestones": {
+        "right_source_opposition_or_stability_ended": 25.295,
+        "right_signed_load_below_1_N": 25.745
+      },
+      "closed_comparison_s": 25.887,
+      "closed_four_loads_N": [
+        6.718958211143661,
+        9.23665437969736,
+        32.20945595512461,
+        287.4797653649727
+      ],
+      "four_loads_N": [
+        6.193131682324571,
+        2.585511722750181,
+        118.4094023625329,
+        202.65507690337367
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        12.790445954588401,
+        0.0,
+        4.820215312709783,
+        3.3243561762714755,
+        1.6051451718269392
+      ],
+      "final_sample_s": 25.887,
+      "final_loads_N": [
+        6.193131682324571,
+        2.585511722750181,
+        118.4094023625329,
+        202.65507690337367
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    },
+    "historical25_feedback_seat3_3.0": {
+      "command_sha256": "433d00af113a77106408af761f06260ce4c505a4a01dbeb0a27237cf54f21406",
+      "first_failure": {
+        "time_s": 25.71,
+        "reason": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          6.948115854888842,
+          5.027649665300711,
+          118.00097176989571,
+          203.47669808503176
+        ],
+        "slip_mm_s": [
+          2.3018969369240527,
+          3.0344740710329927,
+          8.107083043092235,
+          0.9764253418047759
+        ],
+        "wrong": [],
+        "ordered": [
+          [
+            true,
+            false,
+            true,
+            true,
+            true
+          ],
+          [
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        ],
+        "right_encoders": [
+          -0.001593378253663872,
+          1.088142581946703,
+          0.820605631528246,
+          0.9649150975858284,
+          0.9986923657951623,
+          0.9941482671399114
+        ]
+      },
+      "milestones": {
+        "right_source_opposition_or_stability_ended": 25.295
+      },
+      "closed_comparison_s": 25.71,
+      "closed_four_loads_N": [
+        6.460857576591975,
+        8.8687816902582,
+        31.906572633919257,
+        287.29116959082097
+      ],
+      "four_loads_N": [
+        6.948115854888842,
+        5.027649665300711,
+        118.00097176989571,
+        203.47669808503176
+      ],
+      "closed_four_stable": [
+        true,
+        true,
+        true,
+        true
+      ],
+      "minimum_anchored_normal_loads_N": [
+        12.790445954588401,
+        0.0,
+        5.34581098259718,
+        3.3243561762714755,
+        1.6749551860786869
+      ],
+      "final_sample_s": 25.71,
+      "final_loads_N": [
+        6.948115854888842,
+        5.027649665300711,
+        118.00097176989571,
+        203.47669808503176
+      ],
+      "destination_opposition_samples": 0,
+      "right_open_encoder_samples": 0,
+      "max_issued_change_rad": 0.020000000000000018
+    }
+  }
+}
