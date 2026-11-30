@@ -1,0 +1,3775 @@
+{
+  "parent_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "prefix_source": "parent ctrl[:start_tick]",
+  "suffix_source": "screened_controls.npz[name]",
+  "clock": "20 ms intervals from original launch; first gate in outcome is read on a 1 ms clock",
+  "cases": {
+    "center28": {
+      "start_tick": 631,
+      "intervals": 895,
+      "float64_le_control_sha256": "3dc35fcc22f1b34493771102d8c2d567ac5a356bc1d174489a9a52373c0ebe65",
+      "outcome": {
+        "time_s": 17.881,
+        "phase": "left_foot_lift",
+        "reason": "unintended loaded contact",
+        "digits": [
+          [
+            15.952484150975307,
+            2.370438556120542,
+            2.5398118881136678,
+            6.128464009844936,
+            26.032364912260974
+          ],
+          [
+            27.317737810943047,
+            9.892786170344712,
+            11.522809690511796,
+            9.705199249490722,
+            6.436647255467813
+          ]
+        ],
+        "slip_m_s": [
+          0.004302670956867303,
+          0.004796497878142494,
+          0.0,
+          0.011975431327838066
+        ],
+        "fz_N": [
+          13.26818589817544,
+          7.213145709459181,
+          0.0,
+          312.4207910204634
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_03",
+            "left_knee_omni_065_collision"
+          ]
+        ]
+      }
+    },
+    "center55": {
+      "start_tick": 631,
+      "intervals": 889,
+      "float64_le_control_sha256": "e23e468fcef01b7367706bc7fee47cc0a67d5f42f5527e537aed6a162b62fcf5",
+      "outcome": {
+        "time_s": 17.763,
+        "phase": "left_foot_lift",
+        "reason": "anchored support lost or slipped: left_hand",
+        "digits": [
+          [
+            12.214140865795617,
+            0.0,
+            2.365694794014505,
+            2.62552664268956,
+            16.749359279260855
+          ],
+          [
+            13.952528967241438,
+            4.427588891017883,
+            7.131298433668533,
+            8.376937397710337,
+            9.570531143127328
+          ]
+        ],
+        "slip_m_s": [
+          0.0037435272842487096,
+          0.00451479265843878,
+          0.0,
+          0.006963560053855585
+        ],
+        "fz_N": [
+          6.84715324683415,
+          14.944161835702264,
+          0.0,
+          305.13676429605135
+        ],
+        "unintended": []
+      }
+    },
+    "descend0": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "9bcdc2a4a4794d4533c1bef16c0169bb495f37280b9025dace91381629b6a5dc",
+      "outcome": {
+        "time_s": 22.294,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.22,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "descend1": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "a4a54429ba26d66692ff23d10e55b9ed13beee3cd88089bcee9330cb8e5d7583",
+      "outcome": {
+        "time_s": 22.238,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": 22.22,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "descend2": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "42f358e96175dad3933ac667de584dcf468012e25bd5363f69d2b741318df631",
+      "outcome": {
+        "time_s": 22.295,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.22,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "descend3": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "2dbc617023ec7ee1622d405de8862c53813e5860bd074893ead6df85242afe83",
+      "outcome": {
+        "time_s": 22.297,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "descend4": {
+      "start_tick": 912,
+      "intervals": 1116,
+      "float64_le_control_sha256": "924cc3fb2b2262cc61ec4d7edb1a6c71ec4eafc426e43d259868be4211cc95cd",
+      "outcome": {
+        "time_s": 22.302,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.22,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "descend5": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "b0ea708c843acc152b1ec33d2841d2725d8c295a79b936526ac0c53444b58d54",
+      "outcome": {
+        "time_s": 22.236,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "descend6": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "507f3ad462f879a683081e47cbd443b64fb3cf058a955945ca47ce7fcc4574ce",
+      "outcome": {
+        "time_s": 22.288,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "descend7": {
+      "start_tick": 912,
+      "intervals": 1111,
+      "float64_le_control_sha256": "ee5dfc294bc84b911119777378e8bdf37e8f3a5360e09e345e1a3cb1ced92dad",
+      "outcome": {
+        "time_s": 22.219,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "descend8": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "370a4e40c2a6137468ed16fee5e5e72288011408429a47d74a6fa8b9f603cda9",
+      "outcome": {
+        "time_s": 22.289,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.22,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "descend9": {
+      "start_tick": 912,
+      "intervals": 1116,
+      "float64_le_control_sha256": "1c381ecf8e455e3acad6a1313ca9804a1f370979850bd97a1ae235482f9c5ebb",
+      "outcome": {
+        "time_s": 22.305,
+        "first_gate": "left_hand",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.22,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "edge_guard": {
+      "start_tick": 301,
+      "intervals": 963,
+      "float64_le_control_sha256": "bc873690ca13b68573c568c5b656f7d6eb8f011db8e3ef7223fcde632e061f7b",
+      "outcome": {
+        "time_s": 19.24,
+        "guard": "anchored support lost or slipped: left_hand",
+        "digit_N": [
+          [
+            13.057574160247512,
+            11.22746975847331,
+            9.350189110295359,
+            0.0,
+            14.45536757723153
+          ],
+          [
+            30.32836745815262,
+            10.408154015962014,
+            20.90061215311594,
+            10.77779545487033,
+            7.159050049551099
+          ]
+        ],
+        "slip": [
+          0.004599844790401539,
+          0.007187725844301013,
+          0.0,
+          0.013050532181176026
+        ],
+        "wrong": [],
+        "fz_N": [
+          12.228130746449978,
+          5.7684234804565335,
+          0.0,
+          319.8694751933864
+        ]
+      }
+    },
+    "finish1100base": {
+      "start_tick": 912,
+      "intervals": 1114,
+      "float64_le_control_sha256": "c48fef9b75c49c2ec3dec7cd288b4496e63752494400eea809fcfbee4d545c5c",
+      "outcome": {
+        "time_s": 22.278,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ]
+        ],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "finish1100front": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "f512455b48625ea842365fbc1a4d0f8991823a86cea5d15ab45e2a440abaeef6",
+      "outcome": {
+        "time_s": 22.285,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "finish1100knee": {
+      "start_tick": 912,
+      "intervals": 1114,
+      "float64_le_control_sha256": "01ca2ac5aca1a5263d14b75565f3d19339075c5be4369fc87672b079c0e69ca9",
+      "outcome": {
+        "time_s": 22.275,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.26,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "finish1100out": {
+      "start_tick": 912,
+      "intervals": 1111,
+      "float64_le_control_sha256": "ee43e018f7953511089101169f10aa2fed1f7335768033f75112e6f81889b717",
+      "outcome": {
+        "time_s": 22.215,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "finish1100roll": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "41bf191903db578810b6acda0c82546828aa3a4ee50b0faecc87fe1730ff05e5",
+      "outcome": {
+        "time_s": 22.223,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "finish1100turn": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "6565e6f3f71564e9bbe4d7c0904784abc2ee9ce88e8dae2ef31cdc1db5f4196f",
+      "outcome": {
+        "time_s": 22.236,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "finish1100yaw": {
+      "start_tick": 912,
+      "intervals": 1115,
+      "float64_le_control_sha256": "6904878f2e3070c3faf35fe3cf66f88bc9622830294650e6f5184fefacd6df91",
+      "outcome": {
+        "time_s": 22.294,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.26,
+        "landing_start": 22.28,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1114,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "four30": {
+      "start_tick": 912,
+      "intervals": 1201,
+      "float64_le_control_sha256": "5f7d8c209a2b3adf563408a3f90b4e528beec0d6037a924916cf7d821ee57f19",
+      "outcome": {
+        "time_s": 24.016,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "streak_after_boundary_ms": 1696,
+        "fz_N": [
+          7.1737494882835025,
+          7.180487212831779,
+          31.164584418027967,
+          290.9164676264654
+        ],
+        "slip_mm_s": [
+          1.0800963736593574,
+          3.613944731261827,
+          1.7728177160703218,
+          3.6049795920633714
+        ],
+        "digits": [
+          [
+            13.805473353097062,
+            6.169737191233215,
+            6.582208395515814,
+            5.63014587313539,
+            3.207772975488184
+          ],
+          [
+            14.734087448723624,
+            5.852021398936116,
+            5.877921892659119,
+            5.6284602425824,
+            5.4377414024131125
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1116,
+          "left_foot_land"
+        ],
+        [
+          1141,
+          "left_foot_load"
+        ]
+      ]
+    },
+    "four40": {
+      "start_tick": 912,
+      "intervals": 1134,
+      "float64_le_control_sha256": "a39a4677b10c4341fe4d49a99cf355b16cd85682a20006f572c2825f0278de2e",
+      "outcome": {
+        "time_s": 22.671,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_053_collision"
+          ]
+        ],
+        "streak_after_boundary_ms": 28,
+        "fz_N": [
+          6.980648722941686,
+          6.501986296338147,
+          0.0,
+          320.50771651478755
+        ],
+        "slip_mm_s": [
+          2.4590296821686186,
+          2.545142441124102,
+          0.0,
+          11.647783079896993
+        ],
+        "digits": [
+          [
+            12.348500086597554,
+            4.859262858132819,
+            5.779849070847569,
+            2.149410229152002,
+            1.8329317157277762
+          ],
+          [
+            15.054206309001934,
+            6.488985872139551,
+            6.929483361484684,
+            6.446623284327756,
+            5.683607690402358
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1121,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "fourBack": {
+      "start_tick": 912,
+      "intervals": 1281,
+      "float64_le_control_sha256": "5082e4ca57e2c39296e0f45eb612eabc5af0028d9b89c6e8c7d087f57f2ef03b",
+      "outcome": null,
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1116,
+          "left_foot_land"
+        ],
+        [
+          1141,
+          "left_foot_load"
+        ]
+      ]
+    },
+    "fourGap": {
+      "start_tick": 912,
+      "intervals": 1281,
+      "float64_le_control_sha256": "5c6741fb76c092a8b184a56e3cd418a8e71956be6a0bda7d66f5a74e10a6e88c",
+      "outcome": null,
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1116,
+          "left_foot_land"
+        ],
+        [
+          1141,
+          "left_foot_load"
+        ]
+      ]
+    },
+    "fourRelax": {
+      "start_tick": 912,
+      "intervals": 1141,
+      "float64_le_control_sha256": "18de201d804124baa0fc58891b02caf363ed7d14f9a4b345499654eefb94bf70",
+      "outcome": {
+        "time_s": 22.817,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "streak_after_boundary_ms": 155,
+        "fz_N": [
+          8.782416992856259,
+          6.390412981614759,
+          20.927277730464372,
+          298.2757623266142
+        ],
+        "slip_mm_s": [
+          2.429441586693343,
+          4.321451979012882,
+          1.8539424724446074,
+          10.836225410441719
+        ],
+        "digits": [
+          [
+            11.287678772588679,
+            4.102364166910242,
+            7.07914027897931,
+            3.240197556294331,
+            2.0289091098455687
+          ],
+          [
+            14.907366428270876,
+            6.610393926289628,
+            6.988670741637842,
+            6.016298882288522,
+            4.488098439212246
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1119,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "fourStrong": {
+      "start_tick": 912,
+      "intervals": 1281,
+      "float64_le_control_sha256": "a8159f589ee6de26f5252bfc3c90302d9bb592d3996d83cd780697df719c29cf",
+      "outcome": null,
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1116,
+          "left_foot_land"
+        ],
+        [
+          1141,
+          "left_foot_load"
+        ]
+      ]
+    },
+    "highBrake": {
+      "start_tick": 912,
+      "intervals": 1096,
+      "float64_le_control_sha256": "23fe13bd7bca9e8650cdcf51b942dec59c4ea668eff0074016af9d67f9bd5cad",
+      "outcome": {
+        "time_s": 21.91,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          8.177520124462742,
+          10.948169369002084,
+          0.0,
+          317.35728458829266
+        ],
+        "slip_m_s": [
+          0.0028040680663668194,
+          0.0038696767919871077,
+          0.0,
+          0.011646524984372766
+        ],
+        "digits": [
+          [
+            8.996991899861346,
+            2.2209608057490677,
+            7.207087661952866,
+            4.515779127143285,
+            1.3267247888572447
+          ],
+          [
+            10.838278287792736,
+            6.557710626032477,
+            6.692389014238594,
+            5.521106417815803,
+            4.2740221696557885
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_054_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "hover_body": {
+      "start_tick": 912,
+      "intervals": 991,
+      "float64_le_control_sha256": "71581263dd52f7ed738ec44a1f2cc0dde775fa1365519949df8f8e173ea2e479",
+      "outcome": {
+        "time_s": 19.8,
+        "first_gate": "left_hand",
+        "fz_N": [
+          10.431153796962386,
+          22.004070601146857,
+          0.0,
+          309.20174543076604
+        ],
+        "slip_m_s": [
+          0.0020535071456574674,
+          0.0049982747262557565,
+          0.0,
+          0.01280417031532234
+        ],
+        "digits": [
+          [
+            5.3076628585465615,
+            0.0,
+            5.8830786735200915,
+            2.979218328147897,
+            7.8257551570505335
+          ],
+          [
+            0.0,
+            4.749073592395554,
+            4.658466199956181,
+            5.833520896659525,
+            6.763009912134182
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "hover_rise": {
+      "start_tick": 912,
+      "intervals": 1001,
+      "float64_le_control_sha256": "1eeb1537546027461dd9bb1a997d32eec74ff0226976ddae9a30c4b19e3fb09c",
+      "outcome": {
+        "time_s": 20.0,
+        "first_gate": "right_hand",
+        "fz_N": [
+          12.685006210641872,
+          20.44792467098626,
+          0.0,
+          307.3134275224317
+        ],
+        "slip_m_s": [
+          0.0024461031020601874,
+          0.0047615024105493505,
+          0.0,
+          0.0152256605163205
+        ],
+        "digits": [
+          [
+            6.430946541792972,
+            2.7635132176640806,
+            5.6652755028445805,
+            1.8683479467571225,
+            9.225038286763459
+          ],
+          [
+            0.0,
+            4.70410619309552,
+            4.4679240518759755,
+            5.162857058857342,
+            6.11303736714438
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "hover_slow": {
+      "start_tick": 912,
+      "intervals": 1022,
+      "float64_le_control_sha256": "0ab2d06a9272c4bb2cac95792ab229b256ac68fd08ebeaa637ea37ea993ad4eb",
+      "outcome": {
+        "time_s": 20.42,
+        "first_gate": "right_hand",
+        "fz_N": [
+          11.550208101722742,
+          20.749834728905594,
+          0.0,
+          308.4704975470172
+        ],
+        "slip_m_s": [
+          0.0015023437118504538,
+          0.005517929880631318,
+          0.0,
+          0.011032963836156595
+        ],
+        "digits": [
+          [
+            7.000677978416349,
+            4.243630246105188,
+            7.094346942019212,
+            1.5609990738588033,
+            6.89021969444028
+          ],
+          [
+            0.0,
+            3.802289967138322,
+            4.280575685045352,
+            5.468556818901261,
+            7.19841225782497
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "kin12": {
+      "start_tick": 301,
+      "intervals": 977,
+      "float64_le_control_sha256": "4e00c5677c0d9d712e3c3c8a716d01901d686fe3d41183f8c3b6e5f1f2eeed03",
+      "outcome": {
+        "time_s": 19.534,
+        "phase": "left_foot_traverse",
+        "reason": "unintended loaded contact",
+        "digits": [
+          [
+            14.01045207361517,
+            9.184083839687545,
+            9.103201906291735,
+            3.4274833679246446,
+            4.891365301514709
+          ],
+          [
+            32.67215253419839,
+            11.885974010527155,
+            15.121260174852312,
+            13.635294546861745,
+            11.55071935094855
+          ]
+        ],
+        "slip_m_s": [
+          0.0057729086013458665,
+          0.007978783318819238,
+          0.0,
+          0.014897938643141925
+        ],
+        "fz_N": [
+          10.7475994305736,
+          3.594804272063744,
+          0.0,
+          346.3740001807742
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_048_collision"
+          ]
+        ]
+      }
+    },
+    "kin25": {
+      "start_tick": 301,
+      "intervals": 482,
+      "float64_le_control_sha256": "b7d24ef7a303d81c946fe2eeef7a5a4d99b6586fdbd269ab1f56c4fb02bfe9ea",
+      "outcome": {
+        "time_s": 9.625,
+        "phase": "right_foot_land",
+        "reason": "anchored support lost or slipped: right_hand",
+        "digits": [
+          [
+            17.937029940879842,
+            2.7367423849676684,
+            3.688348765867902,
+            3.5075224362312354,
+            4.184084790806646
+          ],
+          [
+            21.227802920037224,
+            0.0,
+            8.02216794915785,
+            10.197057681208603,
+            8.736588497567505
+          ]
+        ],
+        "slip_m_s": [
+          0.002488530184686757,
+          0.002100456676606964,
+          0.0018194525112038393,
+          0.002117323554549582
+        ],
+        "fz_N": [
+          -1.2178524871103686,
+          6.241505173542404,
+          307.1669890396345,
+          17.7885377502496
+        ],
+        "unintended": []
+      }
+    },
+    "kin50": {
+      "start_tick": 301,
+      "intervals": 484,
+      "float64_le_control_sha256": "4497298adf8f6acba1146d4df105f395eb2c8254b51d75b19110e2a601f83a8d",
+      "outcome": {
+        "time_s": 9.66,
+        "phase": "right_foot_land",
+        "reason": "anchored support lost or slipped: left_hand",
+        "digits": [
+          [
+            15.310287976045654,
+            0.0,
+            2.5264303540446447,
+            2.439882877084198,
+            5.53110250426935
+          ],
+          [
+            21.306054675195018,
+            3.6406606377388226,
+            7.0722052867927525,
+            9.366842409002603,
+            8.610413051757943
+          ]
+        ],
+        "slip_m_s": [
+          0.003116454718334379,
+          0.0034208087776021437,
+          0.0015970766956643978,
+          0.016406228257227175
+        ],
+        "fz_N": [
+          -2.5474708766805447,
+          7.841786846080357,
+          309.6484585647305,
+          18.026976602551994
+        ],
+        "unintended": []
+      }
+    },
+    "lane_medium": {
+      "start_tick": 301,
+      "intervals": 458,
+      "float64_le_control_sha256": "771c26e55e80a2302747eeeb3586573939c9e66039a3bf7accf002313e1440c6",
+      "outcome": {
+        "start": 6.0,
+        "lane_m": 0.05,
+        "failure": {
+          "time": 9.152,
+          "phase": "right_foot_traverse",
+          "reason": "anchored support lost or slipped: left_hand",
+          "grasp": [
+            false,
+            true
+          ],
+          "digits": [
+            [
+              19.699895588678356,
+              3.6521247157621515,
+              0.0,
+              2.5082092199538915,
+              5.851759786741304
+            ],
+            [
+              33.17172957882652,
+              5.501820591111558,
+              8.154052417087192,
+              8.429168299461072,
+              7.28775228148719
+            ]
+          ],
+          "forces": [
+            -3.6298455010112445,
+            -2.2472116088964817,
+            335.67141953588026,
+            0.0
+          ],
+          "wrong": [],
+          "slip": [
+            0.004227914121588128,
+            0.003368828602194189,
+            0.0026759101862549343,
+            0.0
+          ]
+        },
+        "right_sole_xyz_m": [
+          -0.7215746538320695,
+          -0.04854396934919286,
+          0.8213658483401374
+        ]
+      }
+    },
+    "lane_mild": {
+      "start_tick": 301,
+      "intervals": 459,
+      "float64_le_control_sha256": "6891125cd035d506308852ee1b81cc0cc5675420c06c810b8a3c826350f09f09",
+      "outcome": {
+        "start": 6.0,
+        "lane_m": 0.008,
+        "failure": {
+          "time": 9.166,
+          "phase": "right_foot_traverse",
+          "reason": "anchored support lost or slipped: left_hand",
+          "grasp": [
+            false,
+            true
+          ],
+          "digits": [
+            [
+              14.437270114168783,
+              2.0439512026773885,
+              0.0,
+              2.4824356082608348,
+              8.233840167338226
+            ],
+            [
+              29.189200060219292,
+              5.545541765921867,
+              7.292514899444074,
+              7.637971214390026,
+              7.106145511472152
+            ]
+          ],
+          "forces": [
+            -0.3278238142310439,
+            -2.4190009637911656,
+            343.7762161401951,
+            0.0
+          ],
+          "wrong": [],
+          "slip": [
+            0.0029913768602506654,
+            0.0009538997195180548,
+            0.008371475015285141,
+            0.0
+          ]
+        },
+        "right_sole_xyz_m": [
+          -0.7179560429793674,
+          -0.11188426823405694,
+          0.8192073678860979
+        ]
+      }
+    },
+    "lane_small": {
+      "start_tick": 301,
+      "intervals": 458,
+      "float64_le_control_sha256": "f40366e1a617c7f15b6b34f01918f0791d05c2689ae26e4473502cfda9580718",
+      "outcome": {
+        "start": 6.0,
+        "lane_m": 0.02,
+        "failure": {
+          "time": 9.156,
+          "phase": "right_foot_traverse",
+          "reason": "anchored support lost or slipped: left_hand",
+          "grasp": [
+            false,
+            true
+          ],
+          "digits": [
+            [
+              16.578818233512358,
+              3.039529138021432,
+              0.0,
+              2.621184728327277,
+              6.026697432296068
+            ],
+            [
+              31.468031474976467,
+              5.85641525420798,
+              7.992206987420408,
+              8.508290524283662,
+              8.006700339690262
+            ]
+          ],
+          "forces": [
+            -2.2780368574742473,
+            -3.712392927961316,
+            335.96460321213,
+            0.0
+          ],
+          "wrong": [],
+          "slip": [
+            0.0031575758286780903,
+            0.0016296337404697434,
+            0.002997488249377167,
+            0.0
+          ]
+        },
+        "right_sole_xyz_m": [
+          -0.720448052918496,
+          -0.09425504421001994,
+          0.8199778161418028
+        ]
+      }
+    },
+    "lane_small_grip": {
+      "start_tick": 301,
+      "intervals": 474,
+      "float64_le_control_sha256": "0e45df0c50a1be029e634b61b00a32d17e25d67a7033f31a1bc3de1bc0b3fbfe",
+      "outcome": {
+        "start": 6.0,
+        "lane_m": 0.02,
+        "failure": {
+          "time": 9.462,
+          "phase": "right_foot_land",
+          "reason": "anchored support lost or slipped: right_hand",
+          "grasp": [
+            true,
+            false
+          ],
+          "digits": [
+            [
+              21.354754245040077,
+              4.936823086724645,
+              2.726868567385873,
+              2.9700319472391463,
+              6.1486545541613795
+            ],
+            [
+              25.468852684469212,
+              0.0,
+              6.879141167204018,
+              8.900409838402515,
+              8.520261181226576
+            ]
+          ],
+          "forces": [
+            -2.3715172572995575,
+            0.32665367289935787,
+            328.90077292953686,
+            0.0
+          ],
+          "wrong": [],
+          "slip": [
+            0.0027262531595290034,
+            0.0031196087609215582,
+            0.0027107767694573405,
+            0.0
+          ]
+        },
+        "right_sole_xyz_m": [
+          -0.6620067181736262,
+          -0.09456519608611333,
+          0.8235163331764699
+        ]
+      }
+    },
+    "liftHigh": {
+      "start_tick": 912,
+      "intervals": 953,
+      "float64_le_control_sha256": "f218aaef30bca72fa2563701dd12ca13bcc3d81ce9538234173143a98825ab80",
+      "outcome": {
+        "time_s": 19.042,
+        "first_gate": "left_hand",
+        "fz_N": [
+          10.84233705600534,
+          12.427394059029876,
+          0.0,
+          316.24473031925726
+        ],
+        "slip_m_s": [
+          0.002469278450252191,
+          0.006604689601603267,
+          0.0,
+          0.01075891601091966
+        ],
+        "digits": [
+          [
+            7.047463451174718,
+            0.0,
+            5.355186361638554,
+            3.067901906841439,
+            14.332501088186175
+          ],
+          [
+            15.951494168814843,
+            8.668302365578333,
+            8.811097587623616,
+            6.696459964461659,
+            4.7508067378815015
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "midHigh": {
+      "start_tick": 912,
+      "intervals": 1029,
+      "float64_le_control_sha256": "798d175792b95ee3fc12d7f944f58bae62facc3ccd677655c066ddf309fa1158",
+      "outcome": {
+        "time_s": 20.562,
+        "first_gate": "right_foot",
+        "fz_N": [
+          9.541159306677425,
+          11.594133842641295,
+          0.0,
+          317.09229426655
+        ],
+        "slip_m_s": [
+          0.0023621181928735707,
+          0.003932027247594539,
+          0.0,
+          0.020754178265902812
+        ],
+        "digits": [
+          [
+            10.55659201143811,
+            2.4889398054327123,
+            5.836578882985183,
+            3.9746958251956936,
+            6.751613968886434
+          ],
+          [
+            10.194138606163003,
+            6.315040976171835,
+            5.64079676477525,
+            5.042766710045636,
+            4.395145288936987
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "midLift": {
+      "start_tick": 912,
+      "intervals": 1023,
+      "float64_le_control_sha256": "579f34120c6d355dfeb401c9fb89744bf6aaa074b4ac1f088c9e2f521e986295",
+      "outcome": {
+        "time_s": 20.453,
+        "first_gate": "right_foot",
+        "fz_N": [
+          9.785155860588256,
+          10.895325265593407,
+          0.0,
+          314.35550960350287
+        ],
+        "slip_m_s": [
+          0.0029686962539881533,
+          0.0029287938603018183,
+          0.0,
+          0.020738719482439546
+        ],
+        "digits": [
+          [
+            9.690555192483588,
+            2.558608763723485,
+            5.636986841392687,
+            3.341272713198278,
+            6.527367916765148
+          ],
+          [
+            11.333987549702005,
+            6.1860527994697625,
+            6.0982668209825714,
+            5.062544996993574,
+            4.151504995573514
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "midStop": {
+      "start_tick": 912,
+      "intervals": 1025,
+      "float64_le_control_sha256": "0a86b49095acc26cee1f79392530c625ea7633c98b10c3b754fbf4e07ca8f158",
+      "outcome": {
+        "time_s": 20.49,
+        "first_gate": "right_foot",
+        "fz_N": [
+          9.377863687050924,
+          11.772692045846572,
+          0.0,
+          312.50068360910984
+        ],
+        "slip_m_s": [
+          0.002415043689302414,
+          0.003096601847279086,
+          0.0,
+          0.02046197849635926
+        ],
+        "digits": [
+          [
+            9.981097309256365,
+            3.127811489741048,
+            5.612222775382481,
+            2.826586352277269,
+            6.5154312748810375
+          ],
+          [
+            10.859492345523552,
+            5.815979398251621,
+            5.73317553015608,
+            5.494465430126947,
+            5.324766091230306
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "patchDown0": {
+      "start_tick": 912,
+      "intervals": 1116,
+      "float64_le_control_sha256": "ba84c4861e33d285ea8a0c56ff445ece835b528889b32bd3e0146222bd622239",
+      "outcome": {
+        "time_s": 22.306,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": 22.266
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "patchDown1": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "f7196d20b9524bfd6349facc6d872907f1b304324fccb0ea985f65e41fe35b2d",
+      "outcome": {
+        "time_s": 22.239,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "patchDown2": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "29976b859f74c318217f01e01b1aba28d353f6d80b29148d54f434ad3c73aaf7",
+      "outcome": {
+        "time_s": 22.232,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "patchDown3": {
+      "start_tick": 912,
+      "intervals": 1111,
+      "float64_le_control_sha256": "1c978f9860b28ddd2f0b4df9540d555431de21f00c3804f59253a1b6bb2c498c",
+      "outcome": {
+        "time_s": 22.215,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "patchDown4": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "47ccc24e328e988ec06fed62c1684bba0f22195ba3705e11138eb52e5bdb1933",
+      "outcome": {
+        "time_s": 22.236,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "patchDown5": {
+      "start_tick": 912,
+      "intervals": 1116,
+      "float64_le_control_sha256": "146f1423a6b5844ed5c800ee031bbf1cf680d06f197330bfc32cbed7b3f99c7e",
+      "outcome": {
+        "time_s": 22.305,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": 22.285
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "patchDown6": {
+      "start_tick": 912,
+      "intervals": 1129,
+      "float64_le_control_sha256": "3e07a5cd8f1d74cfd4fd3978b1f183b88f6fae4be92d3bc52ae664522a9cfc9e",
+      "outcome": {
+        "time_s": 22.562,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": 22.271
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "patchDown7": {
+      "start_tick": 912,
+      "intervals": 1117,
+      "float64_le_control_sha256": "ac9bb9439ba190c5077a199601e89f47a80856afe8b0258670da60ab6795a297",
+      "outcome": {
+        "time_s": 22.329,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": 22.265
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "patchDown8": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "692b179059b142163d3c1805d3d0312d23d7f2094108760f52f1fe60aa8c5a17",
+      "outcome": {
+        "time_s": 22.236,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "patchDown9": {
+      "start_tick": 912,
+      "intervals": 1116,
+      "float64_le_control_sha256": "f278ce00abe3ed1b411a5343e15eebd5d2bad9d1673c11a8dbfe45a0026caa2f",
+      "outcome": {
+        "time_s": 22.306,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "first_qualified_overlap": 22.240000000000002,
+        "landing_start": 22.240000000000002,
+        "first_load": 22.274
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ],
+        [
+          1112,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "pressure": {
+      "start_tick": 711,
+      "intervals": 911,
+      "float64_le_control_sha256": "92783558244dc3efa41725fc4a73ba8b9af933e697ecaba0994d128151880aec",
+      "outcome": {
+        "time_s": 18.202,
+        "first_gate": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          0.5324012596343657,
+          4.845378094373926,
+          0.0,
+          319.87452645660704
+        ],
+        "digit_N": [
+          [
+            24.88539737213684,
+            5.784844426345529,
+            2.368978323931919,
+            0.0,
+            30.349845177980658
+          ],
+          [
+            38.987934021894745,
+            10.626481978102069,
+            15.453463138988736,
+            16.79112273092533,
+            15.639193847037392
+          ]
+        ],
+        "slip": [
+          0.006420793273936324,
+          0.010396299310426575,
+          0.0,
+          0.010646162119232581
+        ],
+        "unintended": []
+      }
+    },
+    "pressure_late": {
+      "start_tick": 821,
+      "intervals": 909,
+      "float64_le_control_sha256": "5b2eb37f09431a05dea15cb101a70f07b1fbe58b362473eb7834883a1d76edc0",
+      "outcome": {
+        "time_s": 18.163,
+        "first_gate": "anchored support lost or slipped: left_hand",
+        "fz_N": [
+          -0.1629331824951059,
+          1.9877644254075406,
+          0.0,
+          305.8912003852836
+        ],
+        "digit_N": [
+          [
+            25.61265998901939,
+            6.695952703173587,
+            2.3096984574992736,
+            0.0,
+            29.90357463745875
+          ],
+          [
+            43.06228362127,
+            11.76163431895323,
+            16.771159260520093,
+            16.686592997393266,
+            14.156841557629777
+          ]
+        ],
+        "slip": [
+          0.0063904569683787505,
+          0.010924010484306645,
+          0.0,
+          0.010453948121774678
+        ],
+        "unintended": []
+      }
+    },
+    "raise_after": {
+      "start_tick": 301,
+      "intervals": 963,
+      "float64_le_control_sha256": "16a14715c2512a23f66a8088da85918358c8a8955d28ef8299a7c5b6df7163de",
+      "outcome": {
+        "time_s": 19.248,
+        "guard": "anchored support lost or slipped: left_hand",
+        "digit_N": [
+          [
+            11.977907339917744,
+            10.422323331893427,
+            8.572648870501014,
+            0.0,
+            14.770048332257272
+          ],
+          [
+            28.370682685964546,
+            11.49711807277655,
+            15.468263406237915,
+            12.77522652318999,
+            8.726078090517
+          ]
+        ],
+        "slip": [
+          0.004413467184896327,
+          0.007356184072149052,
+          0.0,
+          0.013855895370054525
+        ],
+        "wrong": [],
+        "fz_N": [
+          12.582528539733316,
+          6.365425308427707,
+          0.0,
+          316.9736449523545
+        ]
+      }
+    },
+    "raise_early": {
+      "start_tick": 301,
+      "intervals": 920,
+      "float64_le_control_sha256": "bca3205151b9cd6b73bf664a13adb94979e29908268780998f1e915264d1f486",
+      "outcome": {
+        "time_s": 18.38,
+        "guard": "anchored support lost or slipped: left_hand",
+        "digit_N": [
+          [
+            25.334677118056817,
+            9.07228597618044,
+            2.9169608093774,
+            0.0,
+            24.142872640280576
+          ],
+          [
+            37.40436688021011,
+            10.879188915956513,
+            15.469714848660471,
+            17.703891510168503,
+            17.622554380831073
+          ]
+        ],
+        "slip": [
+          0.00618664827494631,
+          0.00781693472661217,
+          0.0,
+          0.010601021947196825
+        ],
+        "wrong": [],
+        "fz_N": [
+          -0.6812105129864285,
+          4.105389675657772,
+          0.0,
+          336.8926201079673
+        ]
+      }
+    },
+    "raisedBrake": {
+      "start_tick": 912,
+      "intervals": 1130,
+      "float64_le_control_sha256": "dfc37fd6a6da51f40ae8a2bcd0f58dd4877f9ac7e6511c685f44edc15b56974b",
+      "outcome": {
+        "time_s": 22.582,
+        "first_gate": "right_foot",
+        "fz_N": [
+          11.930549524389829,
+          10.88500236532018,
+          0.0,
+          309.7684795503823
+        ],
+        "slip_m_s": [
+          0.0033369774047119992,
+          0.0037021202180101942,
+          0.0,
+          0.020171170738238493
+        ],
+        "digits": [
+          [
+            7.772967687204087,
+            2.315082494217979,
+            6.602731763763382,
+            5.290388970987757,
+            4.80377436880931
+          ],
+          [
+            9.881525623469436,
+            6.602496589963299,
+            5.936384177524211,
+            5.006494089707533,
+            4.273003847766333
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "raisedLevel": {
+      "start_tick": 912,
+      "intervals": 1092,
+      "float64_le_control_sha256": "fb98afcbffe536d1e77cc3611ff133be7f7b7516e9f24944129ebe7fa3a526ab",
+      "outcome": {
+        "time_s": 21.828,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          11.575539127998585,
+          11.493254966817185,
+          0.0,
+          312.09704675224475
+        ],
+        "slip_m_s": [
+          0.002426221091170525,
+          0.00444847814549189,
+          0.0,
+          0.015209172706101521
+        ],
+        "digits": [
+          [
+            8.43418170373543,
+            2.891281269926767,
+            7.326820943465069,
+            4.0995555992691814,
+            4.604100182537659
+          ],
+          [
+            9.22430480336285,
+            7.52761115865506,
+            6.2769192156312466,
+            4.398807113679177,
+            3.2277072777786633
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "raisedReach": {
+      "start_tick": 912,
+      "intervals": 1093,
+      "float64_le_control_sha256": "cd9e64111a9a9fd2d48e83acad0a7ce8068a0eecddf3df0873cba73b9071228a",
+      "outcome": {
+        "time_s": 21.844,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          11.803672278974759,
+          11.200237364326007,
+          0.0,
+          310.6922517481274
+        ],
+        "slip_m_s": [
+          0.002272073933633509,
+          0.004207905417398292,
+          0.0,
+          0.014026807838109303
+        ],
+        "digits": [
+          [
+            7.374953253344899,
+            3.596077964365596,
+            7.7666900259391545,
+            3.774235537930995,
+            3.6318596183961964
+          ],
+          [
+            9.601507977512522,
+            7.400070003940047,
+            6.139428752011508,
+            4.274323164371663,
+            3.306505347242129
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "soleDown0": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "622f3ca27773cc908c0da35ddf76c0b068b10f0fa279b0d83a10c3292715f0b6",
+      "outcome": {
+        "time_s": 22.228,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown1": {
+      "start_tick": 912,
+      "intervals": 1113,
+      "float64_le_control_sha256": "bf8836a2e82591bcdc5e5cc75fd3ffc1b294472a03d8db0a173bfb902f77db30",
+      "outcome": {
+        "time_s": 22.248,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown2": {
+      "start_tick": 912,
+      "intervals": 1111,
+      "float64_le_control_sha256": "f287960f11fe01eae6e9ee9dff7088e49b39e418471595f7306c2b94a0f3eda8",
+      "outcome": {
+        "time_s": 22.217,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown3": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "999151a6aff28ddf7621e5dd6d77226d5fe011aa9cef909ea3b35bf02d819042",
+      "outcome": {
+        "time_s": 22.236,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown4": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "17dc328cf33df9470d7b918b9e750fc5743d3c409b8ec3274e7b902603d2a84a",
+      "outcome": {
+        "time_s": 22.238,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown5": {
+      "start_tick": 912,
+      "intervals": 1111,
+      "float64_le_control_sha256": "5e4e4908780326fef388fab4e68db132d1ebcd47997e26ea15c41110cc439b2f",
+      "outcome": {
+        "time_s": 22.215,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown6": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "bd3306cdc7036aff13c638fa373ca56f1bc77e0e84c75f73a713e019eb047eec",
+      "outcome": {
+        "time_s": 22.224,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown7": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "562955aedb4ec10f249210bf44f9e6b2f4e18ecfa48cd10fc5b5e4533606a458",
+      "outcome": {
+        "time_s": 22.235,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown8": {
+      "start_tick": 912,
+      "intervals": 1111,
+      "float64_le_control_sha256": "ec74c38d2667ae831b17b4691988ca577b74f6d094393f40ce4da50eabf6f291",
+      "outcome": {
+        "time_s": 22.217,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "soleDown9": {
+      "start_tick": 912,
+      "intervals": 1112,
+      "float64_le_control_sha256": "1031bc7b3dbb24b8624efeb9c227d86f85a674dff857f2c729a63ab85be086ac",
+      "outcome": {
+        "time_s": 22.234,
+        "first_gate": "swing_clearance",
+        "unintended": [],
+        "first_qualified_overlap": null,
+        "landing_start": null,
+        "first_load": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          1100,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingBodyBack": {
+      "start_tick": 912,
+      "intervals": 1080,
+      "float64_le_control_sha256": "25f3046fe04cc04be172e972b9ecb24fe480205a4757a8275995e5257ec7096b",
+      "outcome": {
+        "time_s": 21.58,
+        "first_gate": "left_hand",
+        "fz_N": [
+          8.700792797447782,
+          5.240296478806362,
+          0.0,
+          331.79341428993314
+        ],
+        "slip_m_s": [
+          0.004841576958854987,
+          0.004805966074326569,
+          0.0,
+          0.011402266459623509
+        ],
+        "digits": [
+          [
+            8.416760707800842,
+            4.099426952477525,
+            8.0723619198913,
+            2.601049067876642,
+            0.0
+          ],
+          [
+            18.347763415556752,
+            7.170225020147601,
+            7.381166158337619,
+            5.843482617117649,
+            3.9175721768179605
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingBodyUp": {
+      "start_tick": 912,
+      "intervals": 1078,
+      "float64_le_control_sha256": "99b1afb5421ae5acbfe07ea9b53d2feb40e9ce694faf9236023f6bd31ff64382",
+      "outcome": {
+        "time_s": 21.541,
+        "first_gate": "left_hand",
+        "fz_N": [
+          7.306839113880763,
+          5.59125306982737,
+          0.0,
+          333.4071058875811
+        ],
+        "slip_m_s": [
+          0.0017520266224831393,
+          0.0043617051818981845,
+          0.0,
+          0.012048646826837664
+        ],
+        "digits": [
+          [
+            5.727299146670374,
+            0.0,
+            6.256820927795713,
+            3.5516917013368996,
+            3.7945685905392454
+          ],
+          [
+            17.78434072241948,
+            7.4107154890547795,
+            8.091887067154735,
+            6.332647067026118,
+            4.039469942626642
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingClear": {
+      "start_tick": 912,
+      "intervals": 969,
+      "float64_le_control_sha256": "4ef11319b93b9457f776b4bc0080472f3447cdb0b83e6893c72400dec5b814e5",
+      "outcome": {
+        "time_s": 19.361,
+        "first_gate": "left_hand",
+        "fz_N": [
+          11.40422597656007,
+          11.698400624871297,
+          0.0,
+          291.3474107304699
+        ],
+        "slip_m_s": [
+          0.001917102195897381,
+          0.003586989910792572,
+          0.0,
+          0.012450871231723663
+        ],
+        "digits": [
+          [
+            4.815578690760965,
+            0.0,
+            5.88801364279505,
+            5.626025199110815,
+            6.916632635270794
+          ],
+          [
+            13.2921767533324,
+            7.667063703021029,
+            7.815711353040112,
+            6.02338667189944,
+            4.0265649327054165
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingCorridor": {
+      "start_tick": 912,
+      "intervals": 1096,
+      "float64_le_control_sha256": "bcb2d2e8750148c797e063d4b7ce3d2b85a9663243abd4ba5bd34c612616e81f",
+      "outcome": {
+        "time_s": 21.91,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          9.591077562996128,
+          6.221273759255646,
+          0.0,
+          320.00790554804234
+        ],
+        "slip_m_s": [
+          0.004048160590023484,
+          0.003844167369039641,
+          0.0,
+          0.008610529573918103
+        ],
+        "digits": [
+          [
+            8.425227826868603,
+            2.928688291433688,
+            5.778953320089483,
+            3.4221104419448163,
+            4.123675299640901
+          ],
+          [
+            16.893360470426373,
+            5.773040814326352,
+            6.255277810175009,
+            6.072370823162673,
+            5.760274395002692
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_054_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingCorridorLate": {
+      "start_tick": 912,
+      "intervals": 1095,
+      "float64_le_control_sha256": "ab9af06421de79ae9ea0136fcaa8768798ac6940fe1f77c2343e6fc7e770cab5",
+      "outcome": {
+        "time_s": 21.895,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          9.790071162240324,
+          5.425154914236587,
+          0.0,
+          322.6529592303037
+        ],
+        "slip_m_s": [
+          0.0018325882752405253,
+          0.004772390257751356,
+          0.0,
+          0.010179650512982157
+        ],
+        "digits": [
+          [
+            6.902994708988279,
+            2.74965107138001,
+            5.689629951866795,
+            2.8277000256708407,
+            5.60424014072057
+          ],
+          [
+            18.5437402251167,
+            5.440905413219977,
+            6.322536487232118,
+            6.9597045998428175,
+            7.1187606954865466
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_054_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingFace": {
+      "start_tick": 912,
+      "intervals": 1109,
+      "float64_le_control_sha256": "2d546aba3be2764bd771ecd68ffb502e3d54d08e5f7fbacc8c99dfe62ffc23bd",
+      "outcome": {
+        "time_s": 22.16,
+        "first_gate": "left_hand",
+        "fz_N": [
+          6.794015965249841,
+          5.457749532800534,
+          0.0,
+          319.8811725667153
+        ],
+        "slip_m_s": [
+          0.0023558551445344994,
+          0.00606942183881753,
+          0.0,
+          0.016224668143660467
+        ],
+        "digits": [
+          [
+            8.81341610672483,
+            0.0,
+            3.878442487559272,
+            3.502266155225617,
+            5.933853646139894
+          ],
+          [
+            16.46023788678889,
+            6.731327583847391,
+            7.425441421480685,
+            6.7339643578985156,
+            5.575507418897131
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingFaceAhead": {
+      "start_tick": 912,
+      "intervals": 1079,
+      "float64_le_control_sha256": "964f46f99edd68c2522cc5d26159644d11ac01dcdb52360bfcd48d0d908b36a6",
+      "outcome": {
+        "time_s": 21.56,
+        "first_gate": "left_hand",
+        "fz_N": [
+          9.143822485561444,
+          7.345674569806627,
+          0.0,
+          322.02799831524266
+        ],
+        "slip_m_s": [
+          0.0018480443408341385,
+          0.004328110872928044,
+          0.0,
+          0.010302759420784131
+        ],
+        "digits": [
+          [
+            5.456746788758798,
+            0.0,
+            5.211800611995348,
+            3.741588441910135,
+            6.698310778089364
+          ],
+          [
+            15.228637039193469,
+            6.149065806971531,
+            6.4588578398675605,
+            5.8370332806115455,
+            4.842743398181872
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingFaceSeat": {
+      "start_tick": 912,
+      "intervals": 1086,
+      "float64_le_control_sha256": "568a1853c4f9b14fc6574c1a785300fa9aae81acd65fb7fe64cebd04adb696cb",
+      "outcome": {
+        "time_s": 21.7,
+        "first_gate": "left_hand",
+        "fz_N": [
+          7.870267195883315,
+          6.426098056153702,
+          0.0,
+          330.21691394974994
+        ],
+        "slip_m_s": [
+          0.0016152101850977322,
+          0.0027852473345997006,
+          0.0,
+          0.009896978098677282
+        ],
+        "digits": [
+          [
+            6.1781359561349785,
+            0.0,
+            6.212189379150217,
+            3.1526540190175303,
+            4.673263563478173
+          ],
+          [
+            16.84432252439001,
+            7.310624533374229,
+            7.551371389897277,
+            5.840625782723896,
+            4.058338329872722
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingOver": {
+      "start_tick": 912,
+      "intervals": 1114,
+      "float64_le_control_sha256": "c48fef9b75c49c2ec3dec7cd288b4496e63752494400eea809fcfbee4d545c5c",
+      "outcome": {
+        "time_s": 22.278,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          8.547810789574388,
+          4.853220082562075,
+          0.0,
+          327.6897655311767
+        ],
+        "slip_m_s": [
+          0.00292402504014182,
+          0.00425870275136893,
+          0.0,
+          0.01334483781559153
+        ],
+        "digits": [
+          [
+            9.472511328835935,
+            2.2025816738478476,
+            6.170792025202364,
+            5.331599018275903,
+            1.8843424776713331
+          ],
+          [
+            17.506472704139295,
+            6.739831894556245,
+            7.222846039767375,
+            6.104224493468812,
+            4.735688281630296
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingOverSlow": {
+      "start_tick": 912,
+      "intervals": 1116,
+      "float64_le_control_sha256": "8a5cde2612a7dfeec57b9d767f1c10285fa9e68bfd9d590124b8552f73ccc78b",
+      "outcome": {
+        "time_s": 22.319,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          10.179185327252068,
+          4.836926440727085,
+          0.0,
+          322.5329117873415
+        ],
+        "slip_m_s": [
+          0.004490074319134072,
+          0.004735247004417598,
+          0.0,
+          0.009632777767111583
+        ],
+        "digits": [
+          [
+            8.135550331657733,
+            3.3778905801575436,
+            5.880347895596635,
+            2.8425364831164157,
+            4.759571035639688
+          ],
+          [
+            17.51201807289909,
+            7.094028652914238,
+            7.462411244378185,
+            6.109080043814478,
+            4.528902279136556
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingPlane": {
+      "start_tick": 912,
+      "intervals": 980,
+      "float64_le_control_sha256": "800ea3576d06bfa88b377b3110d95ec35439a2a0f23959afc6af5fa3c1069e92",
+      "outcome": {
+        "time_s": 19.58,
+        "first_gate": "left_hand",
+        "fz_N": [
+          9.627923221000335,
+          11.617804041285499,
+          0.0,
+          313.57690532860784
+        ],
+        "slip_m_s": [
+          0.002321548772376515,
+          0.0045792967942707334,
+          0.0,
+          0.012013293013301089
+        ],
+        "digits": [
+          [
+            6.6509760458986396,
+            0.0,
+            3.1785339113346374,
+            1.9687947307942584,
+            12.27980278221567
+          ],
+          [
+            11.409592904114307,
+            7.018088741723753,
+            6.523365804669712,
+            5.273794695060617,
+            3.962310082284119
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingReduce": {
+      "start_tick": 912,
+      "intervals": 1092,
+      "float64_le_control_sha256": "0fa50ecbfb6872558f58bb99b8a7dda798fd91cb71f346c47400f2f1a6e4d067",
+      "outcome": {
+        "time_s": 21.825,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          10.420302579633073,
+          5.626841320232414,
+          0.0,
+          322.11166605368976
+        ],
+        "slip_m_s": [
+          0.0017726423123438624,
+          0.0027522833402086277,
+          0.0,
+          0.00970757893306039
+        ],
+        "digits": [
+          [
+            6.198897186694325,
+            2.7803635180028414,
+            5.549185628290875,
+            3.1420412546603904,
+            5.9808345555879034
+          ],
+          [
+            17.782477818743295,
+            5.017763672244779,
+            5.700390887319867,
+            6.1875279247873225,
+            6.340395511219655
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_054_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingRelief": {
+      "start_tick": 912,
+      "intervals": 1075,
+      "float64_le_control_sha256": "554452942a393de0c395f79dc35509c2c33dde9eb67e74fcec1dd574379579c2",
+      "outcome": {
+        "time_s": 21.486,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          10.711650862957583,
+          11.389840703017128,
+          0.0,
+          314.4497634083986
+        ],
+        "slip_m_s": [
+          0.003140351213808717,
+          0.0038554151185657875,
+          0.0,
+          0.011533501585648002
+        ],
+        "digits": [
+          [
+            6.841631147209139,
+            2.682662945378154,
+            6.321378570439083,
+            4.23518107379775,
+            4.200315997634592
+          ],
+          [
+            13.989612937456666,
+            4.62451137040573,
+            6.2030883807407005,
+            7.788444409512318,
+            8.36596359239983
+          ]
+        ],
+        "unintended": [
+          [
+            "right_o6_rh_hand_base_link_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingReserve": {
+      "start_tick": 912,
+      "intervals": 1114,
+      "float64_le_control_sha256": "8205237a5c29de2c86307c364b33b315055942cf9b0b463b9d5962f1c96022d7",
+      "outcome": {
+        "time_s": 22.266,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          9.386007649833571,
+          4.1192882697007684,
+          0.0,
+          310.10579169379264
+        ],
+        "slip_m_s": [
+          0.0019667299927144492,
+          0.00247501522664578,
+          0.0,
+          0.00851799754447191
+        ],
+        "digits": [
+          [
+            7.852321353513542,
+            3.2677012932747527,
+            3.804270197391376,
+            2.964149568237392,
+            6.539902942339804
+          ],
+          [
+            19.481201590897086,
+            6.402136089820085,
+            7.176858866625342,
+            6.493516097010973,
+            5.384958840703503
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_054_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingReserveHigh": {
+      "start_tick": 912,
+      "intervals": 1122,
+      "float64_le_control_sha256": "554229cec273aa60ebf57b73c73a0ae772c8424f57533b8bc7e7f6f3fbc9b426",
+      "outcome": {
+        "time_s": 22.421,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          6.186904647449538,
+          5.436503122976242,
+          0.0,
+          331.2056672318651
+        ],
+        "slip_m_s": [
+          0.003507301188968918,
+          0.0066712832138246456,
+          0.0,
+          0.015526164010549064
+        ],
+        "digits": [
+          [
+            12.099594342706338,
+            2.575046398272179,
+            5.480780525064103,
+            2.4622015507657165,
+            3.297095594793142
+          ],
+          [
+            15.16925368506529,
+            7.589262962018515,
+            7.804722514660414,
+            6.1458413657610675,
+            4.524220149424787
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingReturn": {
+      "start_tick": 912,
+      "intervals": 1087,
+      "float64_le_control_sha256": "0f66ba1f0038c1269af72e47db933cd0a11db189193b8e5e2710a81edaed18a5",
+      "outcome": {
+        "time_s": 21.728,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          10.458708857980046,
+          7.826365274845804,
+          0.0,
+          313.4122060266083
+        ],
+        "slip_m_s": [
+          0.0019179108260056522,
+          0.0028822624470991012,
+          0.0,
+          0.01147295255783784
+        ],
+        "digits": [
+          [
+            6.137560368408979,
+            3.316286901155137,
+            6.06925099937807,
+            3.406730450676798,
+            4.605281331436963
+          ],
+          [
+            15.388628957189233,
+            4.884801798353574,
+            5.637785044480782,
+            6.2617683286443775,
+            6.477022089127317
+          ]
+        ],
+        "unintended": [
+          [
+            "right_o6_rh_hand_base_link_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingShare": {
+      "start_tick": 912,
+      "intervals": 1070,
+      "float64_le_control_sha256": "569c3fbcd152eb51a2894e341b1257d1140e92fd89c489fe74c8866c90cfcd1c",
+      "outcome": {
+        "time_s": 21.38,
+        "first_gate": "left_hand",
+        "fz_N": [
+          11.288751655356073,
+          11.092422726819418,
+          0.0,
+          315.17340115539446
+        ],
+        "slip_m_s": [
+          0.0017159317620588283,
+          0.004738810863930178,
+          0.0,
+          0.01459118497325233
+        ],
+        "digits": [
+          [
+            4.608597256738148,
+            0.0,
+            7.6468309130919225,
+            6.280854482447876,
+            4.069581128412692
+          ],
+          [
+            16.186441205806258,
+            5.52039934008389,
+            6.905477853927023,
+            8.35219198123737,
+            8.923813733083051
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingThumbPitch": {
+      "start_tick": 912,
+      "intervals": 1082,
+      "float64_le_control_sha256": "a4535361716410f503b05074b88d44de6abe0d9fa7c057f3ddcc2fd12a59005e",
+      "outcome": {
+        "time_s": 21.628,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          9.867079552827391,
+          9.436097864717444,
+          0.0,
+          313.61911524698013
+        ],
+        "slip_m_s": [
+          0.0027942838459555103,
+          0.004357017734226078,
+          0.0,
+          0.011087513935145508
+        ],
+        "digits": [
+          [
+            7.419139458972322,
+            2.9661064530180283,
+            6.86518797682238,
+            3.729506430110221,
+            3.114837281985621
+          ],
+          [
+            13.769233964994816,
+            5.397918569174892,
+            6.011395152449582,
+            6.453251001027847,
+            6.422732498813427
+          ]
+        ],
+        "unintended": [
+          [
+            "right_o6_rh_hand_base_link_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingThumbYaw": {
+      "start_tick": 912,
+      "intervals": 1082,
+      "float64_le_control_sha256": "508f9553cf16388b851eac9e76e9507dfa9c256b8e89d349b54327a80e4b9185",
+      "outcome": {
+        "time_s": 21.628,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          9.867079552827391,
+          9.436097864717444,
+          0.0,
+          313.61911524698013
+        ],
+        "slip_m_s": [
+          0.0027942838459555103,
+          0.004357017734226078,
+          0.0,
+          0.011087513935145508
+        ],
+        "digits": [
+          [
+            7.419139458972322,
+            2.9661064530180283,
+            6.86518797682238,
+            3.729506430110221,
+            3.114837281985621
+          ],
+          [
+            13.769233964994816,
+            5.397918569174892,
+            6.011395152449582,
+            6.453251001027847,
+            6.422732498813427
+          ]
+        ],
+        "unintended": [
+          [
+            "right_o6_rh_hand_base_link_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "swingWitness": {
+      "start_tick": 912,
+      "intervals": 1107,
+      "float64_le_control_sha256": "5b957936efa234a703ac1090baf44a25662a0e8a6eac1e5b708c9e15f57f14de",
+      "outcome": {
+        "time_s": 22.127,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          8.661116059658944,
+          3.903746029587107,
+          0.0,
+          303.54194801901434
+        ],
+        "slip_m_s": [
+          0.001967739419404363,
+          0.003160478073352671,
+          0.0,
+          0.011315736120284567
+        ],
+        "digits": [
+          [
+            8.146043864779436,
+            2.37033466948942,
+            4.4706662109295285,
+            3.013187561385319,
+            6.153544333395336
+          ],
+          [
+            19.214733878090325,
+            6.701880239440185,
+            7.811669849230895,
+            7.207194620969977,
+            6.035118451217516
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ]
+      ]
+    },
+    "swingWitnessReach": {
+      "start_tick": 912,
+      "intervals": 1098,
+      "float64_le_control_sha256": "8debf269bba219ee52f24502e09d2b48941c83137101ae6c8b83f4f2eb07ee74",
+      "outcome": {
+        "time_s": 21.95,
+        "first_gate": "left_hand",
+        "fz_N": [
+          8.924480337143596,
+          6.692602893103255,
+          0.0,
+          318.94919413874914
+        ],
+        "slip_m_s": [
+          0.0020061916449475906,
+          0.0025246866646656727,
+          0.0,
+          0.01277053173972972
+        ],
+        "digits": [
+          [
+            6.619784723634898,
+            0.0,
+            5.0611356248435815,
+            4.789550564628066,
+            5.6080308029109585
+          ],
+          [
+            14.637262880045906,
+            5.259659482789574,
+            5.696646489109625,
+            5.874920868162929,
+            5.735481984672672
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions",
+      "stage_changes": [
+        [
+          912,
+          "left_foot_traverse"
+        ],
+        [
+          1097,
+          "left_foot_land"
+        ]
+      ]
+    },
+    "thigh": {
+      "start_tick": 301,
+      "intervals": 978,
+      "float64_le_control_sha256": "7d38e94a00b232ee4f65057d0be4378ad63d50c04ec00a7834e1260a092d7a34",
+      "outcome": {
+        "time_s": 19.552,
+        "guard": "anchored support lost or slipped: left_hand",
+        "digit_N": [
+          [
+            13.093887841347856,
+            11.002689151044763,
+            8.083494567766058,
+            0.0,
+            6.0048401372294835
+          ],
+          [
+            35.038461102019674,
+            14.195867127295301,
+            17.051262229677285,
+            13.913049859147304,
+            10.472128190031317
+          ]
+        ],
+        "slip": [
+          0.006685238082156139,
+          0.009441970293009458,
+          0.0,
+          0.015459453428851043
+        ],
+        "wrong": [],
+        "fz_N": [
+          8.010174963117667,
+          1.9582436497119744,
+          0.0,
+          353.3874663733685
+        ]
+      }
+    },
+    "toeApproach": {
+      "start_tick": 912,
+      "intervals": 1124,
+      "float64_le_control_sha256": "e4d6df0f6dcf29746ef5926c1d8ae97e8e74f27583c593cc99e8baca2cc42859",
+      "outcome": {
+        "time_s": 22.472,
+        "first_gate": "unintended_contact",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "fz_N": [
+          7.365910372557463,
+          6.108323643634595,
+          0.0,
+          322.32118871200856
+        ],
+        "load0": null,
+        "land_start": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "toeStance": {
+      "start_tick": 912,
+      "intervals": 1117,
+      "float64_le_control_sha256": "0f1807df243a44e27de804518e03b93a0a45605318575015a16b254f3da3240d",
+      "outcome": {
+        "time_s": 22.339,
+        "first_gate": "right_hand",
+        "unintended": [],
+        "fz_N": [
+          7.29952371355912,
+          8.463131972747986,
+          0.0,
+          318.6845522783676
+        ],
+        "load0": null,
+        "land_start": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "toeWhole": {
+      "start_tick": 912,
+      "intervals": 1118,
+      "float64_le_control_sha256": "ad2d0a3d877131d5c7773751c75315cba107b828a79c2de4640ed74eb0a9da53",
+      "outcome": {
+        "time_s": 22.341,
+        "first_gate": "left_hand",
+        "unintended": [],
+        "fz_N": [
+          6.096134606348899,
+          6.051891847925784,
+          0.0,
+          330.0812095679061
+        ],
+        "load0": null,
+        "land_start": null
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "tuck": {
+      "start_tick": 301,
+      "intervals": 977,
+      "float64_le_control_sha256": "c0f4d19c76a715a1deadd9dbf08a1c6e5e4c8855943f0f41ad546c703b1afdf8",
+      "outcome": {
+        "time_s": 19.531,
+        "guard": "unintended loaded contact",
+        "digit_N": [
+          [
+            13.437885386218797,
+            7.380831413300416,
+            10.059805977085203,
+            3.5291035858419066,
+            5.74537822614925
+          ],
+          [
+            33.0067096238112,
+            12.545304536644771,
+            15.837650100750803,
+            14.226155966956208,
+            11.892426495582692
+          ]
+        ],
+        "slip": [
+          0.005794131563160675,
+          0.009101246204198344,
+          0.0,
+          0.01529894519422211
+        ],
+        "wrong": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_048_collision"
+          ]
+        ],
+        "fz_N": [
+          11.540867535571376,
+          2.854396769232606,
+          0.0,
+          351.8856795168173
+        ]
+      }
+    },
+    "tuck_late": {
+      "start_tick": 301,
+      "intervals": 977,
+      "float64_le_control_sha256": "d556c72d9ab3914d09c2d0f7ccb28e2cab8400cf5e93adb87a82e65ca397ea02",
+      "outcome": {
+        "time_s": 19.527,
+        "guard": "unintended loaded contact",
+        "digit_N": [
+          [
+            14.611872622385565,
+            9.244420674030986,
+            9.205034956339622,
+            3.4436577410899902,
+            4.616597951594764
+          ],
+          [
+            32.000828078829976,
+            11.536572131054914,
+            14.904889866776399,
+            14.06622917816531,
+            12.197619876562662
+          ]
+        ],
+        "slip": [
+          0.005668611342773795,
+          0.008504443142830522,
+          0.0,
+          0.01534924876386056
+        ],
+        "wrong": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_048_collision"
+          ]
+        ],
+        "fz_N": [
+          10.22633072532572,
+          3.5891770239391416,
+          0.0,
+          353.9894238500389
+        ]
+      }
+    },
+    "turnBeforeLift": {
+      "start_tick": 912,
+      "intervals": 1061,
+      "float64_le_control_sha256": "3f753b313682038f51b77e442d1e29ad995bddc20c0c62a27431221bc7e71440",
+      "outcome": {
+        "time_s": 21.208,
+        "first_gate": "swing_clearance",
+        "fz_N": [
+          11.663144078793213,
+          10.373088633783004,
+          0.0,
+          311.9025354865514
+        ],
+        "slip_m_s": [
+          0.001873518895941289,
+          0.003643604600309987,
+          0.0,
+          0.012698917996679339
+        ],
+        "digits": [
+          [
+            6.544615338096019,
+            3.8440673203082,
+            6.009976053055311,
+            3.8171947051775357,
+            5.067019316779196
+          ],
+          [
+            12.04111294936517,
+            4.863817342517758,
+            4.984994964183987,
+            5.424803046381466,
+            5.798288004793754
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "turnLiftFirst": {
+      "start_tick": 912,
+      "intervals": 1075,
+      "float64_le_control_sha256": "12e7dac71cada8d0031cc927f31b00f4c7231591bb37ac3e1ddde5f338073b02",
+      "outcome": {
+        "time_s": 21.48,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          11.029316414456039,
+          9.95125676525955,
+          0.0,
+          320.299348690069
+        ],
+        "slip_m_s": [
+          0.0034904277638598013,
+          0.003831695733619137,
+          0.0,
+          0.012411386952647077
+        ],
+        "digits": [
+          [
+            6.504511577508732,
+            2.90394277012875,
+            7.502419160340549,
+            4.288985415307149,
+            2.9530103191662302
+          ],
+          [
+            12.493107132429214,
+            4.52124664671445,
+            4.945239888857183,
+            5.950162158240781,
+            6.459230377837426
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "turnLiftOut": {
+      "start_tick": 912,
+      "intervals": 1012,
+      "float64_le_control_sha256": "ad48c4eff3e4fbd4ec9cc9c8b94b2d909675d31ed6d0a581047e0565c6746f8f",
+      "outcome": {
+        "time_s": 20.228,
+        "first_gate": "left_hand",
+        "fz_N": [
+          10.609103440794154,
+          10.158425043163799,
+          0.0,
+          303.70415868881383
+        ],
+        "slip_m_s": [
+          0.0019997227953706064,
+          0.004641519530264431,
+          0.0,
+          0.00929078140820608
+        ],
+        "digits": [
+          [
+            7.871244116869648,
+            0.0,
+            4.796014610045088,
+            6.181460884665204,
+            7.8787108751493085
+          ],
+          [
+            14.101543933921633,
+            6.965586086623528,
+            6.704345347066837,
+            5.031469155749508,
+            3.6663899502233104
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "turnTuck": {
+      "start_tick": 912,
+      "intervals": 1082,
+      "float64_le_control_sha256": "2ec20286ff5621e10d0edb77d570053781a0ef062565d75ee0eeb1a2049a58bd",
+      "outcome": {
+        "time_s": 21.628,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          9.867079552827391,
+          9.436097864717444,
+          0.0,
+          313.61911524698013
+        ],
+        "slip_m_s": [
+          0.0027942838459555103,
+          0.004357017734226078,
+          0.0,
+          0.011087513935145508
+        ],
+        "digits": [
+          [
+            7.419139458972322,
+            2.9661064530180283,
+            6.86518797682238,
+            3.729506430110221,
+            3.114837281985621
+          ],
+          [
+            13.769233964994816,
+            5.397918569174892,
+            6.011395152449582,
+            6.453251001027847,
+            6.422732498813427
+          ]
+        ],
+        "unintended": [
+          [
+            "right_o6_rh_hand_base_link_collision",
+            "right_o6_rh_thumb_metacarpals_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "turnWall": {
+      "start_tick": 912,
+      "intervals": 1058,
+      "float64_le_control_sha256": "2c63960ab7c181cb97d35006b178258a3dd9125851fefdcd1bd807aa1b19b6df",
+      "outcome": {
+        "time_s": 21.141,
+        "first_gate": "left_hand",
+        "fz_N": [
+          11.475756929043076,
+          9.41713829387749,
+          0.0,
+          316.2447955274926
+        ],
+        "slip_m_s": [
+          0.002197307033055916,
+          0.0048534828359859785,
+          0.0,
+          0.0102135208355063
+        ],
+        "digits": [
+          [
+            4.947710026454125,
+            0.0,
+            7.802074657530425,
+            7.850065961800506,
+            2.170877788925999
+          ],
+          [
+            15.046026723333574,
+            7.504314458290801,
+            8.026016640992934,
+            7.118255268003246,
+            6.0879063523165495
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "weightBoth": {
+      "start_tick": 912,
+      "intervals": 1002,
+      "float64_le_control_sha256": "93b3a799510ef40fb2af3069d1a78a8501ef4916d2c7c3383422f5e66f3157c7",
+      "outcome": {
+        "time_s": 20.028,
+        "first_gate": "right_foot",
+        "fz_N": [
+          7.160753544790213,
+          9.151401899708196,
+          0.0,
+          316.9461287096223
+        ],
+        "slip_m_s": [
+          0.00420198246081937,
+          0.004897242059207429,
+          0.0,
+          0.020153483415847634
+        ],
+        "digits": [
+          [
+            9.562101385217955,
+            3.184364281266355,
+            5.524527065865525,
+            1.538967461402297,
+            3.446173210777405
+          ],
+          [
+            12.833485622740683,
+            7.655204636698746,
+            6.4305004611952805,
+            4.701332820461395,
+            3.3423501796639745
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "weightForward": {
+      "start_tick": 912,
+      "intervals": 1011,
+      "float64_le_control_sha256": "38d83332cbd3b0bfb156938b8fc117c676faf6a4788395ff428a420ebed45fcc",
+      "outcome": {
+        "time_s": 20.211,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          10.967364798995966,
+          11.335800345860168,
+          0.0,
+          311.3714201931815
+        ],
+        "slip_m_s": [
+          0.002892140848798532,
+          0.003743607891028448,
+          0.0,
+          0.012886331371939012
+        ],
+        "digits": [
+          [
+            9.952363105162906,
+            2.220525629480335,
+            4.015345671557874,
+            2.999727565832015,
+            12.173907163993503
+          ],
+          [
+            10.58033501632987,
+            5.620897380646278,
+            5.3041278339548725,
+            5.328712469520103,
+            5.279134557442448
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_058_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "weightR": {
+      "start_tick": 912,
+      "intervals": 1008,
+      "float64_le_control_sha256": "5571d798df79d0a22d0f0e4a8687977592e2b2535ab13be79ba258477f72f2fd",
+      "outcome": {
+        "time_s": 20.159,
+        "first_gate": "right_foot",
+        "fz_N": [
+          10.701427919291428,
+          10.429802813065928,
+          0.0,
+          313.08321657655
+        ],
+        "slip_m_s": [
+          0.004014455838456526,
+          0.00484509843022007,
+          0.0,
+          0.021988602324242643
+        ],
+        "digits": [
+          [
+            10.704081941724693,
+            3.036557106086724,
+            5.421115277329279,
+            1.0422743300761257,
+            9.835299128139054
+          ],
+          [
+            10.452905818355394,
+            6.990195812646133,
+            6.580088586629274,
+            5.68790891160747,
+            4.373304712204377
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "yawFold": {
+      "start_tick": 912,
+      "intervals": 1002,
+      "float64_le_control_sha256": "d3e9bc39fa6ceada48c39b52aa370dded75ac27c5624a8793a0672ba427b74f4",
+      "outcome": {
+        "time_s": 20.02,
+        "first_gate": "left_hand",
+        "fz_N": [
+          8.856342047679341,
+          11.459258543502342,
+          0.0,
+          316.061145241012
+        ],
+        "slip_m_s": [
+          0.0023348026623077637,
+          0.003941560360863469,
+          0.0,
+          0.009209847357277442
+        ],
+        "digits": [
+          [
+            7.697408956967401,
+            0.0,
+            3.38036464884573,
+            4.1756737571394495,
+            8.259527187754923
+          ],
+          [
+            10.96450822144812,
+            6.142470770666432,
+            5.91984580768189,
+            5.660396531183973,
+            5.1396173154068965
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "yawRear": {
+      "start_tick": 912,
+      "intervals": 1020,
+      "float64_le_control_sha256": "65a88a1de93e69b282bb504710a931bf1084c65c20b3552689d3be4f6b53994f",
+      "outcome": {
+        "time_s": 20.385,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          8.713992992391237,
+          10.487929836357017,
+          0.0,
+          312.82737674361243
+        ],
+        "slip_m_s": [
+          0.003497379691772242,
+          0.003792840160199391,
+          0.0,
+          0.00877950819511461
+        ],
+        "digits": [
+          [
+            12.324429029122813,
+            2.5595130404441346,
+            3.2849717292483342,
+            2.601146783983966,
+            10.149355530601188
+          ],
+          [
+            12.25986222311717,
+            6.587018434659237,
+            6.626308355722855,
+            5.76706698342511,
+            4.838083194229543
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_058_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "yawRise": {
+      "start_tick": 912,
+      "intervals": 1017,
+      "float64_le_control_sha256": "0ed1e226f6a708d70375c4d08f16ed4053c17770ccbe3a2d1fa294c57984bb8d",
+      "outcome": {
+        "time_s": 20.325,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          10.17938932181962,
+          11.821782549822096,
+          0.0,
+          312.3908259530774
+        ],
+        "slip_m_s": [
+          0.0026611074811400365,
+          0.0035951300116490166,
+          0.0,
+          0.009156836783098312
+        ],
+        "digits": [
+          [
+            10.115209368497966,
+            2.2874686390071743,
+            4.1670758010970275,
+            3.7477871016219706,
+            8.540675641516634
+          ],
+          [
+            9.933819819429047,
+            5.213213374662624,
+            5.407725899943809,
+            5.546974321533683,
+            5.665394699114121
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ],
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_058_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "yawSlow": {
+      "start_tick": 912,
+      "intervals": 996,
+      "float64_le_control_sha256": "1c8fa9ebc6099b47039d48679b7d79916e7d631a623a328a0223a3bca48cc97d",
+      "outcome": {
+        "time_s": 19.909,
+        "first_gate": "left_hand",
+        "fz_N": [
+          11.674285380671098,
+          9.763559964126685,
+          0.0,
+          294.59568710783225
+        ],
+        "slip_m_s": [
+          0.0024328187982324196,
+          0.005381540702192129,
+          0.0,
+          0.012904521932693529
+        ],
+        "digits": [
+          [
+            6.005204334635471,
+            0.0,
+            4.531643445725253,
+            5.551119724946728,
+            7.72310912998101
+          ],
+          [
+            14.176370123741494,
+            8.041736905780812,
+            6.883710703743202,
+            4.068213869015259,
+            3.1685639043306
+          ]
+        ],
+        "unintended": []
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    },
+    "yawTuck": {
+      "start_tick": 912,
+      "intervals": 1019,
+      "float64_le_control_sha256": "1e64e83d741eb7b2b6425c2cdbe3bba41e2e40d9f06ff187e5a8b39a88107081",
+      "outcome": {
+        "time_s": 20.362,
+        "first_gate": "unintended_contact",
+        "fz_N": [
+          8.970546006795916,
+          11.569101320994253,
+          0.0,
+          315.3878577454431
+        ],
+        "slip_m_s": [
+          0.0025102665220506637,
+          0.0031095871379275396,
+          0.0,
+          0.008919805965891862
+        ],
+        "digits": [
+          [
+            11.386257626399248,
+            2.3207141420335597,
+            4.706270464057682,
+            2.7796904733436048,
+            8.202301939470503
+          ],
+          [
+            10.471995891885268,
+            5.54809668140183,
+            6.500849676574713,
+            6.138294951154748,
+            6.096501459195323
+          ]
+        ],
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_057_collision"
+          ],
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_058_collision"
+          ]
+        ]
+      },
+      "sampled_columns": "time, overlap x/y, lowest/toe/heel z over top, sole site xyz, COM xyz, COM velocity xyz, swing velocity xyz, four signed upward reactions"
+    }
+  }
+}

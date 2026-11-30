@@ -1,0 +1,406 @@
+{
+  "parent": "../hold/commands.npz",
+  "parent_sha256": "fd0e2b7064bcb25ac7f700a5c3b6f1e150ee53f076aab6d7c11b6f1aa8ef8c15",
+  "prefix_rows": 1250,
+  "reconstruction": "For every native archive field, concatenate the first 1250 rows from the parent and the matching case__field suffix from hand_load_controls.npz, including its final boundary row.",
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "description": "upper trials use three-support gravity torque and increase left-foot pressure before right-hand opening. rec trials retain their measured parent through the first right-hand source gap, then track the captured left wrist orientation and angular velocity. Markers in rec entries refer only to the feedback interval. Time is seconds from the lower launch. poly trials share a 115 N left-foot target, increased transverse hand-force tracking and a 2.4 s preparation. Only the world-x COM target differs.",
+  "cases": {
+    "upper70": {
+      "failure": {
+        "time_s": 27.222,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          19.3708453575111,
+          0.0,
+          68.91243896476428,
+          248.216535374447
+        ],
+        "slip_mm_s": [
+          4.499538723066429,
+          0.0,
+          4.558818033261691,
+          2.806743676321254
+        ],
+        "digits": [
+          [
+            0.0,
+            2.303322989160751,
+            1.8809991193286588,
+            2.5473841052718456,
+            12.63913914375764
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 27.004
+      },
+      "goal": 70.0,
+      "ff": 0.15,
+      "prep": 1.3,
+      "float64_le_control_sha256": "1923258bcfbdeff2c2fb2f8a59760c494d849b0dc9d6269004b6b950ce9aaa58"
+    },
+    "rec70": {
+      "failure": {
+        "time_s": 27.286,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          20.68494649475365,
+          0.0,
+          74.40737118999681,
+          238.26563891836975
+        ],
+        "slip_mm_s": [
+          4.708204761831893,
+          0.0,
+          4.024833805959876,
+          1.9023300001926438
+        ],
+        "digits": [
+          [
+            0.0,
+            2.5746918325364825,
+            2.5085640750713387,
+            2.783523670533561,
+            12.81816691661067
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 27.041
+      },
+      "goal": 68.45248923102511,
+      "ff": 0.1,
+      "prep": 1.3,
+      "float64_le_control_sha256": "26602dab7ab27207f2e9fbbfa7f51b4846245d561eecceba15f79635e6068711"
+    },
+    "upper90": {
+      "failure": {
+        "time_s": 27.58,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          18.624031216318677,
+          0.0,
+          87.36093246761938,
+          225.58388793054277
+        ],
+        "slip_mm_s": [
+          3.6865891739412002,
+          0.0,
+          5.146278282881643,
+          1.43302853485726
+        ],
+        "digits": [
+          [
+            0.0,
+            2.5263374663148443,
+            2.05332152736242,
+            2.4705889081948276,
+            11.57378331445081
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 27.402
+      },
+      "goal": 90.0,
+      "ff": 0.26,
+      "prep": 1.65,
+      "float64_le_control_sha256": "f09c54926e991550ea49aad43e6259c2706b4a5f57d719a2ebf6cdd1c64aa023"
+    },
+    "rec90": {
+      "failure": {
+        "time_s": 27.6,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          18.11576233337945,
+          34.91142541474739,
+          91.45290181633615,
+          228.50899992899303
+        ],
+        "slip_mm_s": [
+          4.871987015589612,
+          453.65044582446933,
+          5.1158390102190445,
+          1.3170444903547536
+        ],
+        "digits": [
+          [
+            0.0,
+            2.9291918288419416,
+            1.2468166569905514,
+            1.8127132940822415,
+            12.127040553481239
+          ],
+          [
+            0.0,
+            34.91142541472862,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 27.421
+      },
+      "goal": 88.82276742083445,
+      "ff": 0.1,
+      "prep": 1.65,
+      "float64_le_control_sha256": "81c44237e90d25f2de0a3795cfcfb82ec8ac0e816de892dab8b4b3ffad033707"
+    },
+    "upper145": {
+      "failure": {
+        "time_s": 28.722,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          9.89122802991829,
+          27.552745065951598,
+          143.09672101002363,
+          177.47144065982516
+        ],
+        "slip_mm_s": [
+          4.006951092618538,
+          361.79641084956614,
+          6.736639565572488,
+          1.247181277610371
+        ],
+        "digits": [
+          [
+            8.836597536294846,
+            6.7222108439521255,
+            0.0,
+            6.252954664967618,
+            12.068650287744147
+          ],
+          [
+            0.0,
+            27.552745066004793,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 28.531
+      },
+      "goal": 145.0,
+      "ff": 0.4,
+      "prep": 2.8,
+      "float64_le_control_sha256": "f8e2409bea10bd104d6ae7373e2e61f5492a63b15e241936cf1b679c6de20245"
+    },
+    "rec145": {
+      "failure": {
+        "time_s": 28.76,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          12.889508133902485,
+          0.0,
+          139.89609516203146,
+          180.0955302554441
+        ],
+        "slip_mm_s": [
+          3.5330757312894314,
+          0.0,
+          6.196993057657059,
+          0.9443055567541992
+        ],
+        "digits": [
+          [
+            6.774227758499787,
+            4.4337974636921915,
+            0.0,
+            5.2131201690260385,
+            15.894062142530277
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 28.56
+      },
+      "goal": 140.40517528721276,
+      "ff": 0.12,
+      "prep": 2.8,
+      "float64_le_control_sha256": "35530997568459e6b4129b44a4e0a27c345785d715a727efa073a74d976a09f3"
+    },
+    "polyEdge": {
+      "failure": {
+        "time_s": 28.303,
+        "reason": "left_hand",
+        "phase": "right_hand_release",
+        "unintended": [],
+        "fz": [
+          5.897417228374906,
+          0.0,
+          116.8919842479499,
+          209.2952929614544
+        ],
+        "slip_mm_s": [
+          4.112756349924703,
+          0.0,
+          4.253658270523588,
+          1.5383098769879149
+        ],
+        "digits": [
+          [
+            14.999264411397682,
+            7.155585780025111,
+            2.5685524996239986,
+            0.0,
+            15.091171172841571
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ]
+        ]
+      },
+      "markers": {
+        "right_lost_source": 28.101
+      },
+      "goal": 115.0,
+      "ff": 0.35,
+      "prep": 2.4,
+      "requested_forward_COM_mm": 12,
+      "float64_le_control_sha256": "e78f0c85912c9d7b9d025662590d0a543b07d34f4c0961f7ef80def2ddd18cbc"
+    },
+    "polyCenter": {
+      "failure": {
+        "time_s": 26.077,
+        "reason": "unintended_contact",
+        "phase": "four_support_hold",
+        "unintended": [
+          [
+            "left_ladder_rung_04",
+            "left_hip_yaw_omni_050_collision"
+          ]
+        ],
+        "fz": [
+          3.3178564191194457,
+          6.5172462092528685,
+          63.6473986759631,
+          261.5720630024859
+        ],
+        "slip_mm_s": [
+          2.7940948471197253,
+          3.724188989497253,
+          2.375691798416375,
+          6.164577844594578
+        ],
+        "digits": [
+          [
+            18.85050917697127,
+            6.839262402295303,
+            6.692433388408303,
+            3.0240573929074914,
+            1.9685730271355295
+          ],
+          [
+            14.531058634206687,
+            5.951014793788211,
+            5.678243184993379,
+            4.913654455805143,
+            4.314373464738835
+          ]
+        ]
+      },
+      "markers": {},
+      "goal": 115.0,
+      "ff": 0.35,
+      "prep": 2.4,
+      "requested_forward_COM_mm": 21,
+      "float64_le_control_sha256": "49d598f4904c506d3ed9b4d594cf95595cf4780cdf21a5a02da3c8cf3e892876"
+    },
+    "polyPressure": {
+      "failure": {
+        "time_s": 26.68,
+        "reason": "right_hand_while_closed",
+        "phase": "four_support_hold",
+        "unintended": [],
+        "fz": [
+          8.206145331772671,
+          4.774449135446044,
+          92.51326314511307,
+          227.97576510307485
+        ],
+        "slip_mm_s": [
+          1.7901808687576264,
+          3.015318841576109,
+          5.116726944059086,
+          3.29792276965814
+        ],
+        "digits": [
+          [
+            15.683135654977312,
+            7.465448063854763,
+            8.02316610729927,
+            5.155864643843992,
+            2.7768381410727803
+          ],
+          [
+            12.472413934668138,
+            0.0,
+            4.649904850534027,
+            5.957893505051516,
+            7.445290710519585
+          ]
+        ]
+      },
+      "markers": {},
+      "goal": 115.0,
+      "ff": 0.35,
+      "prep": 2.4,
+      "requested_forward_COM_mm": 0,
+      "float64_le_control_sha256": "0e82a997f124b54485b34f071576190376576518570da9f0b036373b0aaf380d"
+    }
+  }
+}
