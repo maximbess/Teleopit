@@ -1,0 +1,408 @@
+[
+  {
+    "variant": "center0_0.36_0",
+    "first_failure_s": 24.164,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      48.1513,
+      -11.3679,
+      51.8147
+    ],
+    "delta_com_xyz_mm": [
+      27.2168,
+      -13.059,
+      38.7779
+    ],
+    "last_valid_vertical_loads_N": [
+      2.8738,
+      -0.5828,
+      19.3494,
+      318.3891
+    ]
+  },
+  {
+    "variant": "center0_0.4_0",
+    "first_failure_s": 24.069,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      49.0158,
+      -11.7811,
+      53.0596
+    ],
+    "delta_com_xyz_mm": [
+      27.8225,
+      -13.3689,
+      39.5883
+    ],
+    "last_valid_vertical_loads_N": [
+      2.0045,
+      -0.6862,
+      18.0307,
+      316.385
+    ]
+  },
+  {
+    "variant": "center2.4_0.38_0",
+    "first_failure_s": 24.342,
+    "gate": "left_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      62.4048,
+      -15.9089,
+      72.1063
+    ],
+    "delta_com_xyz_mm": [
+      37.8462,
+      -19.1232,
+      53.5772
+    ],
+    "last_valid_vertical_loads_N": [
+      1.6233,
+      -2.9369,
+      13.2312,
+      336.4664
+    ]
+  },
+  {
+    "variant": "center2.4_0.4_0",
+    "first_failure_s": 24.4,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      71.6893,
+      -12.8312,
+      83.9984
+    ],
+    "delta_com_xyz_mm": [
+      44.2912,
+      -18.2049,
+      62.8204
+    ],
+    "last_valid_vertical_loads_N": [
+      -1.3793,
+      -3.7394,
+      6.0552,
+      320.3531
+    ]
+  },
+  {
+    "variant": "forwardF_0.46_0",
+    "first_failure_s": 24.38,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      93.2826,
+      50.4844,
+      101.0038
+    ],
+    "delta_com_xyz_mm": [
+      59.952,
+      29.5853,
+      72.6019
+    ],
+    "last_valid_vertical_loads_N": [
+      -2.6184,
+      -5.7533,
+      19.5025,
+      305.3433
+    ]
+  },
+  {
+    "variant": "forwardG_0.4_0",
+    "first_failure_s": 24.38,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      77.3131,
+      39.7044,
+      82.9218
+    ],
+    "delta_com_xyz_mm": [
+      48.0066,
+      24.0735,
+      59.5315
+    ],
+    "last_valid_vertical_loads_N": [
+      -0.6311,
+      -3.7324,
+      23.8692,
+      302.5188
+    ]
+  },
+  {
+    "variant": "forwardL_0.4_0",
+    "first_failure_s": 24.456,
+    "gate": "unintended_contact",
+    "unintended": [
+      [
+        "right_o6_rh_hand_base_link_collision",
+        "right_o6_rh_thumb_metacarpals_collision"
+      ]
+    ],
+    "delta_pelvis_xyz_mm": [
+      86.6874,
+      46.9029,
+      90.1672
+    ],
+    "delta_com_xyz_mm": [
+      53.933,
+      29.239,
+      65.0836
+    ],
+    "last_valid_vertical_loads_N": [
+      -1.6031,
+      -5.851,
+      26.2606,
+      305.1032
+    ]
+  },
+  {
+    "variant": "forwardM_0.34_0",
+    "first_failure_s": 25.056,
+    "gate": "unintended_contact",
+    "unintended": [
+      [
+        "torso_omni_178_collision",
+        "right_shoulder_yaw_omni_165_collision"
+      ]
+    ],
+    "delta_pelvis_xyz_mm": [
+      110.5798,
+      65.3106,
+      115.0073
+    ],
+    "delta_com_xyz_mm": [
+      72.3437,
+      39.1988,
+      83.2005
+    ],
+    "last_valid_vertical_loads_N": [
+      -4.5723,
+      -7.7038,
+      24.9577,
+      311.0818
+    ]
+  },
+  {
+    "variant": "goal_0.4_0",
+    "first_failure_s": 24.268,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      68.3048,
+      31.7853,
+      72.5217
+    ],
+    "delta_com_xyz_mm": [
+      41.4911,
+      19.4421,
+      52.1647
+    ],
+    "last_valid_vertical_loads_N": [
+      0.899,
+      -2.1006,
+      27.5401,
+      310.938
+    ]
+  },
+  {
+    "variant": "goal_0.6_1",
+    "first_failure_s": 23.46,
+    "gate": "left_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      9.1501,
+      3.7108,
+      8.0467
+    ],
+    "delta_com_xyz_mm": [
+      5.4062,
+      -0.2937,
+      5.2711
+    ],
+    "last_valid_vertical_loads_N": [
+      7.9177,
+      9.3071,
+      34.5744,
+      277.8627
+    ]
+  },
+  {
+    "variant": "goal_1.0_0",
+    "first_failure_s": 23.123,
+    "gate": "left_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      0.0361,
+      0.3795,
+      1.3965
+    ],
+    "delta_com_xyz_mm": [
+      0.3025,
+      -0.144,
+      0.7264
+    ],
+    "last_valid_vertical_loads_N": [
+      10.1598,
+      8.4566,
+      39.8441,
+      297.3805
+    ]
+  },
+  {
+    "variant": "goal_1.2_1",
+    "first_failure_s": 23.243,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      4.2622,
+      2.6007,
+      9.5479
+    ],
+    "delta_com_xyz_mm": [
+      2.7276,
+      -0.0017,
+      6.1695
+    ],
+    "last_valid_vertical_loads_N": [
+      8.3751,
+      8.3418,
+      47.4057,
+      312.8526
+    ]
+  },
+  {
+    "variant": "goal_2.0_0",
+    "first_failure_s": 23.075,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      -0.2816,
+      0.4388,
+      0.879
+    ],
+    "delta_com_xyz_mm": [
+      0.0787,
+      -0.0589,
+      0.3903
+    ],
+    "last_valid_vertical_loads_N": [
+      9.8577,
+      9.1429,
+      41.6814,
+      297.7476
+    ]
+  },
+  {
+    "variant": "mixedG_0.4_0",
+    "first_failure_s": 24.56,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      63.0391,
+      50.0213,
+      101.0787
+    ],
+    "delta_com_xyz_mm": [
+      38.6411,
+      31.2075,
+      74.5173
+    ],
+    "last_valid_vertical_loads_N": [
+      -5.4729,
+      -4.9377,
+      20.0902,
+      308.3885
+    ]
+  },
+  {
+    "variant": "rise_0.4_0",
+    "first_failure_s": 24.547,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      7.2516,
+      33.9229,
+      92.566
+    ],
+    "delta_com_xyz_mm": [
+      0.6493,
+      20.0228,
+      73.8834
+    ],
+    "last_valid_vertical_loads_N": [
+      6.034,
+      -2.9071,
+      41.0826,
+      288.7317
+    ]
+  },
+  {
+    "variant": "rise_1.0_0",
+    "first_failure_s": 23.113,
+    "gate": "left_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      -0.5774,
+      0.3205,
+      1.168
+    ],
+    "delta_com_xyz_mm": [
+      -0.0404,
+      -0.0916,
+      0.6127
+    ],
+    "last_valid_vertical_loads_N": [
+      9.3195,
+      8.081,
+      37.826,
+      293.0681
+    ]
+  },
+  {
+    "variant": "rise_2.0_0",
+    "first_failure_s": 23.069,
+    "gate": "left_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      -0.5539,
+      0.3793,
+      0.7218
+    ],
+    "delta_com_xyz_mm": [
+      -0.07,
+      -0.0285,
+      0.3269
+    ],
+    "last_valid_vertical_loads_N": [
+      9.7961,
+      8.9139,
+      44.2725,
+      304.5256
+    ]
+  },
+  {
+    "variant": "riseG_0.4_0",
+    "first_failure_s": 25.66,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      31.8528,
+      38.8263,
+      111.6991
+    ],
+    "delta_com_xyz_mm": [
+      11.808,
+      15.3077,
+      94.5109
+    ],
+    "last_valid_vertical_loads_N": [
+      5.9725,
+      -7.099,
+      41.8915,
+      293.4481
+    ]
+  }
+]
