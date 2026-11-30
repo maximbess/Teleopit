@@ -296,6 +296,28 @@
     ]
   },
   {
+    "variant": "mixedF_0.46_0",
+    "first_failure_s": 24.2,
+    "gate": "right_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      41.873,
+      30.9847,
+      83.8333
+    ],
+    "delta_com_xyz_mm": [
+      23.1118,
+      18.9985,
+      62.8287
+    ],
+    "last_valid_vertical_loads_N": [
+      1.1138,
+      -3.2335,
+      16.9354,
+      303.4505
+    ]
+  },
+  {
     "variant": "mixedG_0.4_0",
     "first_failure_s": 24.56,
     "gate": "right_hand",
@@ -315,6 +337,28 @@
       -4.9377,
       20.0902,
       308.3885
+    ]
+  },
+  {
+    "variant": "mixedS_0.32_0",
+    "first_failure_s": 25.721,
+    "gate": "left_hand",
+    "unintended": [],
+    "delta_pelvis_xyz_mm": [
+      83.2012,
+      58.4122,
+      130.0824
+    ],
+    "delta_com_xyz_mm": [
+      51.0692,
+      34.6802,
+      100.5402
+    ],
+    "last_valid_vertical_loads_N": [
+      -9.9596,
+      -4.0409,
+      37.165,
+      313.2338
     ]
   },
   {
