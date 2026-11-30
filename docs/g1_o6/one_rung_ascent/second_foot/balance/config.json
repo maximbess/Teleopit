@@ -1,0 +1,57 @@
+{
+  "parent_command_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "actuators": [
+    "right_hip_roll_joint",
+    "right_ankle_roll_joint",
+    "waist_roll_joint"
+  ],
+  "variants": {
+    "control": {
+      "start_s": 19.56,
+      "rise_s": 0.02,
+      "offset_rad": [
+        0,
+        0,
+        0
+      ]
+    },
+    "correction": {
+      "start_s": 18.56,
+      "rise_s": 0.4,
+      "offset_rad": [
+        0.010559292712551087,
+        -0.012499999999999999,
+        0.005992337446827301
+      ],
+      "delta_file": "delta.npz"
+    },
+    "late": {
+      "start_s": 19.32,
+      "rise_s": 0.24,
+      "offset_rad": [
+        0.012,
+        -0.006,
+        -0.006
+      ],
+      "delta_file": "late_delta.npz"
+    },
+    "early_shift": {
+      "start_s": 12.6,
+      "rise_s": 2.0,
+      "offset_rad": [
+        0.012,
+        -0.006,
+        -0.006
+      ]
+    },
+    "strong": {
+      "start_s": 19.32,
+      "rise_s": 0.24,
+      "offset_rad": [
+        0.072,
+        -0.036,
+        -0.036
+      ]
+    }
+  }
+}
