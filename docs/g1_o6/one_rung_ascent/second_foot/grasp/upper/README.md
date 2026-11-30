@@ -27,6 +27,19 @@ Three left-wrist adjustments rotated the thumb around the centroid of the opposi
 
 A separate lower-launch trajectory had raised its pelvis 104.773 mm since 23.000 s when it reached the 24.900 s branch. Both feet held and the right hand still had ordered opposition, with a −5.035 N signed upward reaction. Replacing only the six right-hand motor commands with a measured 1.65 s opening ended right-hand opposition at 25.070 s. The first sample without right-hand contact occurred at 25.465 s. Left-middle opposition failed at 25.529 s. The four loads were 4.402, 0.000, 38.515 and 298.301 N. The matched closed trial held at that instant with 5.571, −8.052, 40.852 and 294.191 N, then lost the right index at 25.660 s. Right-hand opening and destination opposition remained unconfirmed. [Raised release](raised_release_commands.npz) · [Matched closed controls](raised_hold_commands.npz) · [Events and loads](raised_comparison.json)
 
+## Forward pelvis comparison
+
+The forward-shift diagnostic branched at 24.100 s. The center of mass had advanced 24.0 mm since 23.000 s and reached 72.3 mm of advance on the closed trajectory. Right-hand opening began during the shift, before the 2 s post-landing hold ended. The unchanged motion first made loaded contact between the right shoulder and torso at 25.056 s. [Closed forward trajectory](../../routes/body/slow_advance/commands.npz)
+
+| Release control | First absence of right-hand contact on rung 7 | First gate | Closest right-hand geometry to rung 8 | LH / RH / LF / RF at the gate (N) |
+| --- | ---: | --- | ---: | --- |
+| Shoulder-clearance feedback | 24.536 s | Distal thumbs collided at 24.685 s | 186.78 mm | 2.579 / 0.000 / 27.749 / 307.967 |
+| Added wrist-center tracking and thumb rotation | 24.534 s | Left ring lost opposition at 24.623 s | 190.85 mm | 1.759 / 0.000 / 31.528 / 311.139 |
+
+Both branches used the same 1.15 s right-hand digit opening and the same 1,205 pre-branch motor targets. The second branch tracked the captured wrist center and used the measured gap and closing speed between the distal thumbs to request up to 0.14 rad of wrist rotation. The wrist still moved 33.9 mm laterally by the first gate. The thumbs remained at least 84.5 mm apart through that gate. The closed comparison held all four supports at 24.623 s, carrying 0.998, −4.515, 32.216 and 314.060 N. Neither release verified encoder opening, entered retreat or loaded rung 8. [Native events and geometry](forward_comparison.json) · [Exact branch samples](forward_branches.npz)
+
+The archive contains both post-capture streams and their applied targets. `forward_stream.py release OUTPUT.npz` and `forward_stream.py wrist OUTPUT.npz` prepend the shared lower-launch prefix. Both reconstructed archives matched every recorded field exactly. [Stream reconstruction](forward_stream.py)
+
 ## Replay
 
 Run from the repository root with the documented MuJoCo environment. The recorder continues through the end of the last 20 ms command interval. The verifier retains the first failing native sample.

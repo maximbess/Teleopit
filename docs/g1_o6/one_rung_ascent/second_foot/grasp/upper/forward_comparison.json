@@ -1,0 +1,229 @@
+{
+  "hold": {
+    "capture_time_s": 24.1,
+    "capture_loads_N": [
+      2.1646912671555922,
+      1.329159079882869,
+      26.531026914474054,
+      299.3258094895325
+    ],
+    "source_events": {},
+    "first_failure": {
+      "time_s": 25.056,
+      "reason": "unintended loaded contact",
+      "fz_N": [
+        -4.655075940964611,
+        -8.249744061152455,
+        24.72631267320359,
+        310.05784043684275
+      ],
+      "slip_mm_s": [
+        2.913014791862944,
+        5.477290858604407,
+        4.845544698068538,
+        2.9010845197119135
+      ],
+      "wrong": [
+        [
+          "torso_omni_178_collision",
+          "right_shoulder_yaw_omni_165_collision"
+        ]
+      ],
+      "ordered": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "right_encoders": [
+        -0.02030821796934199,
+        1.1981065703384264,
+        0.8138405195778039,
+        0.9398724796772668,
+        0.9528282524893511,
+        0.9296277899695511
+      ]
+    },
+    "nearest_right_hand_rung8_m": 0.19519460346439543,
+    "nearest_time_s": 24.375,
+    "nearest_hand_geom": "right_o6_rh_ring_proximal_collision",
+    "clearance_method": "separating_plane_lower_bound",
+    "right_wrist_displacement_m": [
+      -0.005748218545195971,
+      0.012249173248909895,
+      0.002865462078017078
+    ],
+    "minimum_distal_thumb_pair_gap_m": null,
+    "destination_opposition_samples": 0,
+    "verified_open_samples": 0,
+    "closed_loads_at_matched_gate_N": [
+      -4.655075940964611,
+      -8.249744061152455,
+      24.72631267320359,
+      310.05784043684275
+    ]
+  },
+  "release": {
+    "capture_time_s": 24.1,
+    "capture_loads_N": [
+      2.1646912671555922,
+      1.329159079882869,
+      26.531026914474054,
+      299.3258094895325
+    ],
+    "source_events": {
+      "right_signed_load_below_1_N": 24.129,
+      "right_source_opposition_or_stability_ended": 24.321,
+      "right_source_no_loaded_patch": 24.536,
+      "right_source_no_contact": 24.536
+    },
+    "first_failure": {
+      "time_s": 24.685,
+      "reason": "unintended loaded contact",
+      "fz_N": [
+        2.578580763218728,
+        0.0,
+        27.74851732350228,
+        307.96685970453484
+      ],
+      "slip_mm_s": [
+        19.656634179957067,
+        0.0,
+        3.4399355367409,
+        2.5140977854978575
+      ],
+      "wrong": [
+        [
+          "left_o6_lh_thumb_distal_collision",
+          "right_o6_rh_thumb_distal_collision"
+        ]
+      ],
+      "ordered": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "right_encoders": [
+        0.11728349569770428,
+        0.6809501233041366,
+        0.7088079826351575,
+        0.8342620922169139,
+        0.8269163351899489,
+        0.803688751714704
+      ]
+    },
+    "nearest_right_hand_rung8_m": 0.1867781104196854,
+    "nearest_time_s": 24.685,
+    "nearest_hand_geom": "right_o6_rh_pinky_proximal_collision",
+    "clearance_method": "native",
+    "right_wrist_displacement_m": [
+      0.006063256044801624,
+      0.10224278381596413,
+      0.02076533655033641
+    ],
+    "minimum_distal_thumb_pair_gap_m": null,
+    "destination_opposition_samples": 0,
+    "verified_open_samples": 0,
+    "closed_loads_at_matched_gate_N": [
+      -2.5994888891428523,
+      -4.43432767370277,
+      30.73792069523272,
+      313.24204496164094
+    ]
+  },
+  "wrist": {
+    "capture_time_s": 24.1,
+    "capture_loads_N": [
+      2.1646912671555922,
+      1.329159079882869,
+      26.531026914474054,
+      299.3258094895325
+    ],
+    "source_events": {
+      "right_signed_load_below_1_N": 24.129,
+      "right_source_opposition_or_stability_ended": 24.321,
+      "right_source_no_loaded_patch": 24.534,
+      "right_source_no_contact": 24.534
+    },
+    "first_failure": {
+      "time_s": 24.623,
+      "reason": "anchored support lost or slipped: left_hand",
+      "fz_N": [
+        1.7591645199607875,
+        0.0,
+        31.527892702655656,
+        311.13904152136337
+      ],
+      "slip_mm_s": [
+        3.9903578450222232,
+        0.0,
+        3.542717511102463,
+        2.797661125128461
+      ],
+      "wrong": [],
+      "ordered": [
+        [
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        [
+          false,
+          false,
+          false,
+          false,
+          false
+        ]
+      ],
+      "right_encoders": [
+        0.13904387933172518,
+        0.7463031834601296,
+        0.7583095731117048,
+        0.8962628964384154,
+        0.8910938262342455,
+        0.8679087453310441
+      ]
+    },
+    "nearest_right_hand_rung8_m": 0.1908495659865459,
+    "nearest_time_s": 24.623,
+    "nearest_hand_geom": "right_o6_rh_pinky_proximal_collision",
+    "clearance_method": "native",
+    "right_wrist_displacement_m": [
+      0.002006043633793586,
+      0.03386626744167086,
+      0.009044983238199356
+    ],
+    "minimum_distal_thumb_pair_gap_m": 0.08452236676373111,
+    "destination_opposition_samples": 0,
+    "verified_open_samples": 0,
+    "closed_loads_at_matched_gate_N": [
+      0.9982721063652416,
+      -4.5148452016595515,
+      32.215793065085734,
+      314.05980271922135
+    ]
+  }
+}
