@@ -15,3 +15,9 @@ To repeat the recorded-command comparison, run the following from the repository
 ~~~sh
 python -m docs.g1_o6.one_rung_ascent.second_foot.routes.hover.verify
 ~~~
+
+To regenerate the incremental controls, run the following command. It reconstructs the balance and grasp controller history from 18.240 s and checks the archived hover state before applying the segment.
+
+~~~sh
+python -m docs.g1_o6.one_rung_ascent.second_foot.routes.hover.controller docs/g1_o6/one_rung_ascent/second_foot/routes/hover/segment.npz outputs/g1_o6/second_foot_a/hover/regenerated
+~~~
