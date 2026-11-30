@@ -44,8 +44,9 @@ def native_inputs(run, receipt):
 
 
 class Cameras:
-    def __init__(self, m):
+    def __init__(self, m, foot_detail=False):
         self.groups = camera_groups(m)
+        self.foot_detail = foot_detail
         self.cameras = [
             camera(2.7, 55, -6),
             camera(0.36, 38, -5),
@@ -53,6 +54,9 @@ class Cameras:
         ]
         self.options = mujoco.MjvOption()
         self.options.geomgroup[[3, 5]] = 0
+        if foot_detail:
+            self.groups[2] = self.groups[0]
+            self.cameras[2] = camera(0.83, -67, -9)
         self.options.sitegroup[:] = 0
         self.digits = [
             [
@@ -66,6 +70,11 @@ class Cameras:
         self.cameras[0].lookat[:] = d.body("pelvis").xpos + [0.12, 0.0, 0.08]
         for cam, hand in zip(self.cameras[1:], self.digits):
             cam.lookat[:] = np.mean(d.xpos[hand], axis=0)
+        if self.foot_detail:
+            foot = d.site("left_foot").xpos
+            tread = d.geom("left_ladder_rung_03").xpos
+            self.cameras[2].lookat[:] = (foot + tread) * 0.5
+            self.cameras[2].lookat[1] = foot[1]
         pictures = []
         for cam, groups in zip(self.cameras, self.groups):
             m.geom_group[:] = groups
@@ -74,12 +83,16 @@ class Cameras:
         return np.concatenate(pictures, axis=1)
 
 
-def panel(pixels, trace, i, receipt):
+def panel(pixels, trace, i, receipt, foot_detail=False):
     image = Image.new("RGB", (3 * SIZE, 480), "#16242b")
     image.paste(Image.fromarray(pixels), (0, 24))
     d = ImageDraw.Draw(image)
     for k, title in enumerate(
-        ("Native physics", "Left O6 and ladder", "Right O6 and ladder")
+        (
+            "Native physics",
+            "Left O6 and ladder",
+            "Left foot and tread 3" if foot_detail else "Right O6 and ladder",
+        )
     ):
         d.text((k * SIZE + 9, 5), title, fill="white")
     t = trace["time"][i]
@@ -172,7 +185,7 @@ def frame_scenery(model, data, trace, i, sole):
         trace["gap"][i] = distances[0]
 
 
-def render(run, verification, out, fps=15, wide_clearance=False):
+def render(run, verification, out, fps=15, wide_clearance=False, *, foot_detail=False):
     run, verification, out = map(Path, (run, verification, out))
     if fps <= 0:
         raise ValueError("Frame rate must be positive")
@@ -181,7 +194,7 @@ def render(run, verification, out, fps=15, wide_clearance=False):
     model = load_launch_model()
     data = mujoco.MjData(model)
     sole = SoleGeometry(model) if wide_clearance else None
-    cams = Cameras(model)
+    cams = Cameras(model, foot_detail)
     # Select native presolver states on the 1 ms clock. The exact final observation
     # is always shown, including failures between video frame times.
     times = np.r_[np.arange(clock[0], clock[-1] - 1e-10, 1 / fps), clock[-1]]
@@ -192,7 +205,9 @@ def render(run, verification, out, fps=15, wide_clearance=False):
     ):
         for i in frames:
             frame_scenery(model, data, a, i, sole)
-            writer.append_data(panel(cams.render(model, data, renderer), a, i, r))
+            writer.append_data(
+                panel(cams.render(model, data, renderer), a, i, r, foot_detail)
+            )
     meta = {
         "recording_sha256": r["recording_sha256"],
         "video_sha256": file_hash(out),
@@ -200,6 +215,11 @@ def render(run, verification, out, fps=15, wide_clearance=False):
         "mode": r["mode"],
         "failure": r["first_failure"],
         "fps": fps,
+        "views": [
+            "whole_body",
+            "left_hand",
+            "left_foot_and_tread_3" if foot_detail else "right_hand",
+        ],
         "frames": len(frames),
         "native_frames": frames.tolist(),
         "final_native_sample": int(frames[-1]),
@@ -219,15 +239,25 @@ def main():
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--fps", type=float, default=15)
     p.add_argument(
+        "--foot-detail",
+        action="store_true",
+        help="Show the moving left sole and tread 3 in the third synchronized camera.",
+    )
+    p.add_argument(
         "--wide-clearance",
         action="store_true",
         help="Measure displayed left-sole clearances with a 500 mm query bound.",
     )
     args = p.parse_args()
     print(
-        render(args.run, args.verification, args.out, args.fps, args.wide_clearance)[
-            "video_sha256"
-        ]
+        render(
+            args.run,
+            args.verification,
+            args.out,
+            args.fps,
+            args.wide_clearance,
+            foot_detail=args.foot_detail,
+        )["video_sha256"]
     )
 
 
