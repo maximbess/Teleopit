@@ -1,0 +1,317 @@
+[
+  {
+    "first_failure_s": 20.987,
+    "guard": "right_foot",
+    "last_valid_slip_mm_s": [
+      1.1853860401514928,
+      4.289650078503477,
+      13.016311896068876
+    ],
+    "first_failed_slip_mm_s": [
+      1.187927777225007,
+      4.2910147533921315,
+      20.01091346073577
+    ],
+    "first_failed_digit_N": [
+      [
+        7.646066615549628,
+        6.566145790780666,
+        8.238911608815076,
+        1.0376655015666882,
+        4.854050717209076
+      ],
+      [
+        7.619499895476419,
+        5.496559837627142,
+        6.092741548831821,
+        6.202501716987617,
+        6.077515112553064
+      ]
+    ],
+    "intervention": "Measured right sole tilt controls right ankle roll"
+  },
+  {
+    "first_failure_s": 21.812,
+    "guard": "right_foot",
+    "last_valid_slip_mm_s": [
+      3.7505383595206894,
+      4.395724744328178,
+      16.628305217847597
+    ],
+    "first_failed_slip_mm_s": [
+      3.7806874924045593,
+      4.418939157491716,
+      22.94166165261959
+    ],
+    "first_failed_digit_N": [
+      [
+        12.137118513143763,
+        3.00679329639017,
+        8.55959540266302,
+        2.5291126738500025,
+        4.358052349494177
+      ],
+      [
+        17.49538779641875,
+        8.69404689466898,
+        9.340894209005391,
+        7.524133089369084,
+        5.216949034423149
+      ]
+    ],
+    "intervention": "FullStance with local re-reference at 20.740 s"
+  },
+  {
+    "first_failure_s": 19.58,
+    "guard": "left_hand",
+    "last_valid_slip_mm_s": [
+      2.4007605585937606,
+      5.008541370567232,
+      11.83827553177067
+    ],
+    "first_failed_slip_mm_s": [
+      2.4524517169123907,
+      5.014668244490028,
+      12.141182128187413
+    ],
+    "first_failed_digit_N": [
+      [
+        7.217033516720083,
+        7.679790722631342,
+        4.262980059094767,
+        0.0,
+        10.423060564481556
+      ],
+      [
+        14.022248782790172,
+        7.5129941010656935,
+        7.9527197309160735,
+        6.79665390647303,
+        5.781859044513947
+      ]
+    ],
+    "intervention": "Lower-body yaw and increased COM regulation"
+  },
+  {
+    "first_failure_s": 22.04,
+    "guard": "left_hand",
+    "last_valid_slip_mm_s": [
+      5.599397012714147,
+      4.490810418933085,
+      14.383732525295875
+    ],
+    "first_failed_slip_mm_s": [
+      2.063278464997052,
+      4.46175017205057,
+      18.957358283991617
+    ],
+    "first_failed_digit_N": [
+      [
+        6.614369666912843,
+        0.0,
+        3.860742571485832,
+        2.208722290259662,
+        9.075502731979755
+      ],
+      [
+        17.933868483592526,
+        9.104149068318893,
+        9.686271069718385,
+        7.163487283347339,
+        4.0970720716314055
+      ]
+    ],
+    "intervention": "FullStance with an extra native grip preview after 21.300 s"
+  },
+  {
+    "first_failure_s": 19.44,
+    "guard": "right_hand",
+    "last_valid_slip_mm_s": [
+      3.991937838268625,
+      3.9468670439009745,
+      9.630446325411278
+    ],
+    "first_failed_slip_mm_s": [
+      3.882969063173415,
+      4.552860365464271,
+      9.561220468116929
+    ],
+    "first_failed_digit_N": [
+      [
+        10.588505018811157,
+        2.6518244300097784,
+        6.490224288872265,
+        3.7450897615243943,
+        4.030125667080993
+      ],
+      [
+        0.0,
+        5.882346570842912,
+        5.0416072425951155,
+        5.479223450250352,
+        6.255909195602852
+      ]
+    ],
+    "intervention": "Lower-body yaw, increased COM regulation and 2.5 N grasp reserve"
+  },
+  {
+    "first_failure_s": 22.0,
+    "guard": "left_hand",
+    "last_valid_slip_mm_s": [
+      3.247706016249282,
+      4.7307906657034575,
+      14.295475637494887
+    ],
+    "first_failed_slip_mm_s": [
+      2.570822839305742,
+      4.724926500309136,
+      14.332010374586277
+    ],
+    "first_failed_digit_N": [
+      [
+        9.007978339515518,
+        5.471591066988616,
+        6.237539028073378,
+        0.0,
+        2.5866532853625155
+      ],
+      [
+        14.693925542920109,
+        8.559681290906521,
+        9.467297764690043,
+        7.5701326752054925,
+        4.832638767256909
+      ]
+    ],
+    "intervention": "FullStance, all 41 actuators share yaw and digit regulation"
+  },
+  {
+    "first_failure_s": 21.896,
+    "guard": "right_foot",
+    "last_valid_slip_mm_s": [
+      3.8787296092955463,
+      6.434727453570019,
+      14.146567175875369
+    ],
+    "first_failed_slip_mm_s": [
+      3.90781225797725,
+      6.44576406098512,
+      20.399617096225295
+    ],
+    "first_failed_digit_N": [
+      [
+        17.1153748772284,
+        3.051696359794583,
+        6.932498618541598,
+        1.9629167269664072,
+        5.6462207714686095
+      ],
+      [
+        20.52744111001378,
+        9.338469425880445,
+        10.985674729518193,
+        9.517816165856404,
+        6.555094426164509
+      ]
+    ],
+    "intervention": "Independent bounds on each motor increment, all 41 actuators"
+  },
+  {
+    "first_failure_s": 22.177,
+    "guard": "right_foot",
+    "last_valid_slip_mm_s": [
+      2.840924267757429,
+      3.6472555166368585,
+      5.8477154289271365
+    ],
+    "first_failed_slip_mm_s": [
+      2.8543351050602963,
+      3.6682247591277912,
+      25.873186619016643
+    ],
+    "first_failed_digit_N": [
+      [
+        13.651598789018156,
+        2.5203289021296893,
+        5.959295461010035,
+        3.7363200158464593,
+        3.4043371066302286
+      ],
+      [
+        9.935124871389846,
+        7.027559336792937,
+        7.70974325675785,
+        7.442960934934014,
+        7.0063483305826315
+      ]
+    ],
+    "intervention": "LevelSoleStance, all 41 actuators share yaw, sole inclination and digit regulation"
+  },
+  {
+    "first_failure_s": 20.64,
+    "guard": "right_hand",
+    "last_valid_slip_mm_s": [
+      3.9539053967232562,
+      4.725536167770167,
+      12.20436215481615
+    ],
+    "first_failed_slip_mm_s": [
+      4.06657448616399,
+      4.829583554029885,
+      12.197612654063757
+    ],
+    "first_failed_digit_N": [
+      [
+        4.9555163374321864,
+        3.6770143409462563,
+        11.28934642523408,
+        4.620854262667597,
+        1.8994493677318867
+      ],
+      [
+        0.0,
+        6.261281583457789,
+        5.1389299436027285,
+        5.0485780883611,
+        5.033156661901395
+      ]
+    ],
+    "intervention": "Lower-body yaw and yaw-rate feedback"
+  },
+  {
+    "first_failure_s": 19.244,
+    "guard": "right_hand",
+    "first_failed_foot_slip_mm_s": 10.6807613535442,
+    "intervention": "Fixed signed hip-yaw, ankle-pitch and waist-yaw vector at 0.025 rad"
+  },
+  {
+    "first_failure_s": 19.108999999999998,
+    "guard": "right_hand",
+    "first_failed_foot_slip_mm_s": 10.41128122327446,
+    "intervention": "Fixed signed hip-yaw, ankle-pitch and waist-yaw vector at 0.05 rad"
+  },
+  {
+    "first_failure_s": 19.028,
+    "guard": "right_hand",
+    "first_failed_foot_slip_mm_s": 10.22141833465707,
+    "intervention": "Fixed signed hip-yaw, ankle-pitch and waist-yaw vector at 0.085 rad"
+  },
+  {
+    "first_failure_s": 18.985999999999997,
+    "guard": "right_hand",
+    "first_failed_foot_slip_mm_s": 10.075340142605755,
+    "intervention": "Fixed signed hip-yaw, ankle-pitch and waist-yaw vector at 0.12 rad"
+  },
+  {
+    "first_failure_s": 19.719,
+    "guard": "unintended_contact",
+    "first_failed_foot_slip_mm_s": 16.25940287880981,
+    "intervention": "Lower-body yaw control referencing capture-time preload"
+  },
+  {
+    "first_failure_s": 18.82,
+    "guard": "right_hand",
+    "first_failed_foot_slip_mm_s": 10.217997906689321,
+    "intervention": "Lower-body yaw control referencing a new static torque solution"
+  }
+]
