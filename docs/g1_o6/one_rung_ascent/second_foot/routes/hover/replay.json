@@ -1,0 +1,21 @@
+{
+  "from_prepared_lower_launch": true,
+  "baseline_intervals": 912,
+  "applied_braking_and_route_intervals": 114,
+  "failure": {
+    "time_s": 20.517,
+    "first_gate": "right_foot",
+    "unintended": [],
+    "missing_left_digits": [],
+    "missing_right_digits": []
+  },
+  "right_foot_slip_failed_sample_m_s": 0.020727572764238082,
+  "trace_max_abs_error": {
+    "time_s": 0.0,
+    "sole_xyz_m": 0.0,
+    "slip_m_s": 0.0,
+    "vertical_force_N": 0.0,
+    "digit_force_N": 0.0,
+    "fore_aft_overlap_m": 0.0
+  }
+}
