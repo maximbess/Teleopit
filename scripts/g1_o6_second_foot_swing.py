@@ -139,7 +139,7 @@ class SwingReference:
 
 
 class TurnThenLift:
-    def __init__(self, stage, data, *, tuck=False):
+    def __init__(self, stage, data, *, tuck=False, advance=False):
         self.stage = stage
         self.stance = FullStance(stage, data)
         self.hold_command = self.stance.held.copy()
@@ -147,7 +147,8 @@ class TurnThenLift:
         self.mean_fz = np.array([5.0, 8.0])
         self.integral = np.zeros(2)
         self.swing = None
-        self.tuck = tuck
+        self.tuck = tuck or advance
+        self.advance = advance
 
     def command(self, data, k):
         t = k * DT
@@ -169,12 +170,15 @@ class TurnThenLift:
         now = BRAKE_TIME + t
         if self.tuck and now >= 21.02:
             amount = ramp((now - 21.02) / 0.70)
+            if self.advance:
+                amount *= 1.0 - ramp((now - 21.54) / 0.80)
             self.stance.held[:6] += amount * np.array(
                 [0.17, -0.02, -0.08, 0.29, -0.64 * (0.17 + 0.29), 0.01]
             )
             self.stance.first[6:9] += amount * np.array([-0.018, 0, 0.043])
         if elapsed >= 0.15:
-            error = np.clip(np.array([10.0, 8.0]) - self.mean_fz, -21.0, 8.0)
+            right_fz = 8.0 - 6.0 * ramp((now - 21.16) / 0.30) if self.advance else 8.0
+            error = np.clip(np.array([10.0, right_fz]) - self.mean_fz, -21.0, 8.0)
             self.integral = np.clip(self.integral + 0.02 * error, -12.0, 7.0)
             changes = ramp((elapsed - 0.15) / 0.42) * np.clip(
                 0.68 * error + 1.5 * self.integral, -24.0, 10.0
@@ -188,12 +192,12 @@ class TurnThenLift:
         )
 
 
-def generate(*, tuck=False, check=None):
+def generate(*, tuck=False, advance=False, check=None):
     """Integrate the published launch and stop at the first native guard violation."""
     parent = dict(np.load(PARENT))
     stage = NativeBranch(parent, BRAKE_TICK)
     data = stage.checkpoint
-    controller = TurnThenLift(stage, data, tuck=tuck)
+    controller = TurnThenLift(stage, data, tuck=tuck, advance=advance)
     commands = list(parent["ctrl"][:BRAKE_TICK])
     if check is not None:
         np.testing.assert_array_equal(commands, check[:BRAKE_TICK])
@@ -244,12 +248,18 @@ def main():
         type=Path,
         help="Compare each issued target to the recorded ctrl array",
     )
-    parser.add_argument(
+    variant = parser.add_mutually_exclusive_group()
+    variant.add_argument(
         "--tuck", action="store_true", help="Apply the late knee/hip tuck at 21.020 s"
+    )
+    variant.add_argument(
+        "--advance",
+        action="store_true",
+        help="Tuck, reduce the right-hand force target and advance the elevated sole",
     )
     args = parser.parse_args()
     check = issued_targets(args.check) if args.check else None
-    ctrl, failure = generate(tuck=args.tuck, check=check)
+    ctrl, failure = generate(tuck=args.tuck, advance=args.advance, check=check)
     if check is not None:
         np.testing.assert_array_equal(ctrl, check)
     args.out.mkdir(parents=True, exist_ok=True)

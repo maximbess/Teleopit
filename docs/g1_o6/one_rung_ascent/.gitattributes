@@ -1,2 +1,10 @@
 manifest.json text eol=lf
 left_foot_liftoff/whole_body/*.json text eol=lf
+second_foot/matrix/*.json text eol=lf
+second_foot/native/*.json -text
+second_foot/placement/*.json -text
+second_foot/turn/*.json -text
+second_foot/rear/*.json -text
+second_foot/turn_first/*.json -text
+second_foot/high_advance/*.json -text
+second_foot/approach/*.json -text

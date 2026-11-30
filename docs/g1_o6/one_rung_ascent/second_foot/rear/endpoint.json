@@ -1,0 +1,129 @@
+{
+  "source": "yawRear",
+  "body_weight_N": 334.33561062,
+  "first_failure": {
+    "check": "unintended_loaded_contact",
+    "time_s": 20.385,
+    "frame": 20385,
+    "limb": "robot",
+    "geoms": [
+      "left_ladder_rung_04",
+      "left_hip_yaw_omni_058_collision"
+    ]
+  },
+  "last_valid_time_s": 20.384,
+  "support_order": [
+    "left_hand",
+    "right_hand",
+    "left_foot",
+    "right_foot"
+  ],
+  "signed_vertical_forces_N": [
+    8.979756225651071,
+    10.269163372534475,
+    0.0,
+    314.40910698690385
+  ],
+  "percent_body_weight": [
+    2.6858509654412206,
+    3.0715134871487635,
+    0.0,
+    94.0399697190066
+  ],
+  "mean_preceding_500ms_vertical_forces_N": [
+    9.8258373030481,
+    11.193652110256165,
+    0.0,
+    314.88074735873636
+  ],
+  "slip_mm_s": [
+    3.4850774386082963,
+    3.7880750730815724,
+    0.0,
+    8.783262647556155
+  ],
+  "digit_normal_force_N": [
+    [
+      12.046195001848677,
+      2.5327685062290697,
+      3.3132203459012386,
+      2.6728783148908155,
+      10.253628756749796
+    ],
+    [
+      12.531440877968713,
+      6.60736471651323,
+      6.581655149507075,
+      5.647603118131526,
+      4.670368814008314
+    ]
+  ],
+  "fore_aft_overlap_mm": -40.40700379697885,
+  "lateral_overlap_mm": 79.71371247436359,
+  "whole_sole_height_above_tread_mm": -57.117279065570834,
+  "toe_height_above_tread_mm": -54.70630682375731,
+  "heel_height_above_tread_mm": -57.117279065570834,
+  "sole_site_xyz_m": [
+    -0.7496911899313012,
+    0.1505244228917957,
+    0.7615699108643085
+  ],
+  "pelvis_displacement_mm": [
+    -18.269419296388143,
+    45.605449446778806,
+    86.6262777094291
+  ],
+  "com_displacement_mm": [
+    -3.7074225554798446,
+    25.23273917491426,
+    101.5697762629102
+  ],
+  "first_projected_overlap_after_18s": 18.001,
+  "reached_traverse_5mm_above_destination_top": false,
+  "destination_loaded_samples": 0,
+  "transfers": [
+    {
+      "limb": "right_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": true,
+      "started_s": 0.0,
+      "initial_source_fz_N": 164.31453195438246,
+      "minimum_traverse_clearance_m": 0.010458813806647808,
+      "destination_fz_at_confirmation_N": 11.341871310961672,
+      "events_s": {
+        "unloaded": 1.84,
+        "source_contact_lost": 2.032,
+        "cleared": 3.819,
+        "first_destination_load": 9.607,
+        "destination_confirmed": 10.125
+      },
+      "final_continuous_destination_s": 2.0020000000000002,
+      "all_three_anchors_persisted": true
+    },
+    {
+      "limb": "left_foot",
+      "source_rung": 2,
+      "destination_rung": 3,
+      "complete": false,
+      "started_s": 12.6,
+      "initial_source_fz_N": 288.7138606452143,
+      "minimum_traverse_clearance_m": 0.012476069419892809,
+      "destination_fz_at_confirmation_N": null,
+      "events_s": {
+        "unloaded": 17.12,
+        "source_contact_lost": 17.731,
+        "cleared": 17.827,
+        "first_destination_load": null,
+        "destination_confirmed": null
+      },
+      "final_continuous_destination_s": 0.0,
+      "all_three_anchors_persisted": true
+    }
+  ],
+  "max_replay_disagreement": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "parent_commit": "e65749bc941c23b1d69f6154e821f20d4a12ff18",
+  "command_sha256": "c13065f22fcd3d512849f967b8fe375b814485ae2940f6fbf8d5365099056c09",
+  "repeated_identical_hashes": {
+    "recording_sha256": "c32f37161679511d5fa7b0a38f9423b53197b71defb8a9ff3ef1e6b97616585d",
+    "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
+    "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
+    "assistance_sha256": "68d9b1248532bf3d48d356828f34d426c5fd7c5ad090a618dbd7145912c17b49",
+    "measurements_sha256": "ddaf0d91d4365a9fdcd73b86259ea2e7041f9d44dc1dad0036ef600607d3c943"
+  },
+  "samples": 19560,
+  "replay_errors": {
+    "qpos_absmax": 0.0,
+    "qvel_absmax": 0.0,
+    "fz_absmax_N": 0.0
+  },
+  "prefix_verdict": "FAIL",
+  "prefix_first_failure": {
+    "check": "missing_two_second_terminal_window",
+    "time_s": 19.560000000000002,
+    "frame": 19560,
+    "limb": "robot"
+  },
+  "subsequent_command_first_failure": {
+    "time_s": 19.566,
+    "first_gate": "left_hand",
+    "unintended": [],
+    "missing_left_digits": [
+      "ring"
+    ],
+    "missing_right_digits": []
+  }
+}

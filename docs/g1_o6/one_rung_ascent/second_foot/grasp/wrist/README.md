@@ -21,7 +21,7 @@ From the repository root, the bounded series and selected native run can be repe
 
 ```powershell
 $wrist = "docs/g1_o6/one_rung_ascent/second_foot/grasp/wrist"
-python "$wrist/replay.py" outputs/g1_o6/second_foot_lead/matrix.npz
+python "$wrist/replay.py" docs/g1_o6/one_rung_ascent/second_foot/matrix/commands.npz
 python -m scripts.g1_o6_ascent_native_record "$wrist/wrist_commands.npz" --out outputs/g1_o6/second_foot_c/wrist/native
 python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/second_foot_c/wrist/native --out outputs/g1_o6/second_foot_c/wrist/native
 ```

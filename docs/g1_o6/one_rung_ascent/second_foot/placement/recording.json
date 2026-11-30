@@ -1,0 +1,13 @@
+{
+  "mode": "diagnostic_continuation",
+  "command_sha256": "a33ca02ee4dcfdf2d4fb0602172940a95805cd37559ba4ab1f9173f17c0620af",
+  "recording_sha256": "73653d13ca2bc16c437b186299b61c9c348ea2538466d0af370cc02208aecbea",
+  "launch_errors": 0.0,
+  "samples": 19540,
+  "first_runner_failure": {
+    "time_s": 19.534,
+    "phase": "left_foot_traverse",
+    "reason": "unintended loaded contact"
+  },
+  "failed_runner_samples": 6
+}
