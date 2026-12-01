@@ -1,0 +1,55 @@
+{
+  "name": "arms_one_side_cross_right_hand_own_side_rung8_left_hand_right_side_rung9_both_feet_rung4",
+  "latched": [
+    true,
+    true
+  ],
+  "rungs": {
+    "left_hand": 9,
+    "right_hand": 8,
+    "left_foot": 4,
+    "right_foot": 4
+  },
+  "root_pos": [
+    -0.746186,
+    -0.0,
+    1.7626826666666666
+  ],
+  "root_rot": [
+    0.9991501356541236,
+    -0.0,
+    0.04121900559628416,
+    -0.0
+  ],
+  "joint_pos": {
+    "left_hip_pitch_joint": -0.135494,
+    "left_hip_roll_joint": 0.003396,
+    "left_hip_yaw_joint": -0.0,
+    "left_knee_joint": 0.063312,
+    "left_ankle_pitch_joint": -0.014484,
+    "left_ankle_roll_joint": -0.0,
+    "right_hip_pitch_joint": -0.135494,
+    "right_hip_roll_joint": -0.003396,
+    "right_hip_yaw_joint": -0.0,
+    "right_knee_joint": 0.063312,
+    "right_ankle_pitch_joint": -0.014484,
+    "right_ankle_roll_joint": -0.0,
+    "waist_yaw_joint": 0.0,
+    "waist_roll_joint": 0.0,
+    "waist_pitch_joint": 0.060937,
+    "left_shoulder_pitch_joint": -1.4800410989729393,
+    "left_shoulder_roll_joint": 0.28284960000091286,
+    "left_shoulder_yaw_joint": -1.8422640011608398,
+    "left_elbow_joint": 0.26340152142519696,
+    "left_wrist_roll_joint": 0.0004419394596773415,
+    "left_wrist_pitch_joint": -0.1943541488455475,
+    "left_wrist_yaw_joint": 0.15628649315293655,
+    "right_shoulder_pitch_joint": -0.00869492046128071,
+    "right_shoulder_roll_joint": -0.576409485203177,
+    "right_shoulder_yaw_joint": 0.41266810057665887,
+    "right_elbow_joint": 0.6079596108138988,
+    "right_wrist_roll_joint": -0.12408977568236078,
+    "right_wrist_pitch_joint": -0.21613847294251565,
+    "right_wrist_yaw_joint": 0.5214978335579792
+  }
+}

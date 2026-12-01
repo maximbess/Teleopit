@@ -310,6 +310,201 @@ def test_a_second_of_release_opens_only_the_pose_latch() -> None:
     )
 
 
+def test_viser_target_gizmos_update_targets_and_sync_on_reset() -> None:
+    from types import SimpleNamespace
+    import numpy as np
+    from train_mimic.tasks.tracking.mdp.body_targets import BodyPointTargetCommandCfg
+
+    class _Gizmo:
+        def __init__(self, position, visible=True):
+            self.position = tuple(position)
+            self.visible = visible
+            self._callbacks = []
+
+        def on_update(self, fn):
+            self._callbacks.append(fn)
+            return fn
+
+        def drag_to(self, position):
+            self.position = tuple(position)
+            for fn in self._callbacks:
+                fn(SimpleNamespace(target=self))
+
+    class _Scene:
+        def __init__(self):
+            self.gizmos = {}
+
+        def add_transform_controls(self, name, **kwargs):
+            handle = _Gizmo(kwargs["position"], kwargs.get("visible", True))
+            self.gizmos[name] = handle
+            return handle
+
+    scene = _Scene()
+    visualizer = SimpleNamespace(server=SimpleNamespace(scene=scene))
+    selected_env = [0]
+    changed = [0]
+
+    command = object.__new__(BodyPointTargetCommand)
+    command.cfg = BodyPointTargetCommandCfg()
+    command._gui_env = lambda: selected_env[0]
+    command._gui_on_change = lambda: changed.__setitem__(0, changed[0] + 1)
+    command._target_caption = None
+    command._gizmos_enabled_checkbox = None
+    command._target_gizmo_handles = []
+    command._gizmo_last_world_pos = []
+    command._gizmo_last_env_idx = None
+    command._gizmo_last_offset = None
+    command._viser_scene_offset = np.zeros(3, dtype=np.float64)
+    command.targets_w = torch.zeros(2, 5, 3, dtype=torch.float32)
+    command.targets_w[0, 0] = torch.tensor([0.1, 0.2, 1.0])
+    command.targets_w[1, 0] = torch.tensor([0.5, -0.3, 1.4])
+    command._point_valid = torch.ones(2, 5, dtype=torch.bool)
+    command._reward_cache_step = 42
+
+    offset = np.array([1.0, 2.0, 0.5], dtype=np.float64)
+    command._sync_viser_target_gizmos(
+        visualizer, command.targets_w.numpy(), offset, [0, 1]
+    )
+    assert len(scene.gizmos) == 5
+    left_gizmo = scene.gizmos["/debug/body_target_gizmos/left_hand"]
+    assert left_gizmo.position == pytest_approx((1.1, 2.2, 1.5), abs=1e-5)
+
+    # Dragging the gizmo in Viser updates targets_w in world coordinates.
+    left_gizmo.drag_to((1.35, 2.15, 1.75))
+    torch.testing.assert_close(
+        command.targets_w[0, 0], torch.tensor([0.35, 0.15, 1.25])
+    )
+    assert not bool(command._point_valid[0, 0].item())
+    assert command._reward_cache_step == -1
+    assert changed[0] == 1
+
+    # Re-painting without a target change does not overwrite the gizmo.
+    command._sync_viser_target_gizmos(
+        visualizer, command.targets_w.numpy(), offset, [0, 1]
+    )
+    assert left_gizmo.position == pytest_approx((1.35, 2.15, 1.75), abs=1e-5)
+
+    # Resampling targets on reset moves the gizmo back to the new target.
+    command.targets_w[0, 0] = torch.tensor([-0.2, 0.4, 0.9])
+    command._sync_viser_target_gizmos(
+        visualizer, command.targets_w.numpy(), offset, [0, 1]
+    )
+    assert left_gizmo.position == pytest_approx((0.8, 2.4, 1.4), abs=1e-5)
+    assert changed[0] == 1
+
+    # Switching selected env jumps the gizmo to that env's target.
+    selected_env[0] = 1
+    command._sync_viser_target_gizmos(
+        visualizer, command.targets_w.numpy(), offset, [0, 1]
+    )
+    assert left_gizmo.position == pytest_approx((1.5, 1.7, 1.9), abs=1e-5)
+
+
+def test_viser_weight_sliders_update_weights_and_sync_on_reset() -> None:
+    from types import SimpleNamespace
+    from train_mimic.tasks.tracking.mdp.body_targets import BodyPointTargetCommandCfg
+
+    class _Folder:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_args) -> bool:
+            return False
+
+    class _Control:
+        def __init__(self, value):
+            self.value = value
+            self._callbacks = []
+
+        def on_update(self, fn):
+            self._callbacks.append(fn)
+            return fn
+
+        def set_from_user(self, value):
+            self.value = value
+            for fn in self._callbacks:
+                fn(SimpleNamespace(target=self))
+
+    class _Gui:
+        def __init__(self):
+            self.sliders = {}
+            self.checkboxes = {}
+
+        def add_folder(self, name: str) -> _Folder:
+            return _Folder()
+
+        def add_markdown(self, text: str):
+            return SimpleNamespace(content=text)
+
+        def add_progress_bar(self, value: float):
+            return SimpleNamespace(value=value, color=None)
+
+        def add_checkbox(self, label: str, initial_value: bool = True):
+            ctrl = _Control(initial_value)
+            self.checkboxes[label] = ctrl
+            return ctrl
+
+        def add_slider(self, label: str, **kwargs):
+            ctrl = _Control(kwargs["initial_value"])
+            self.sliders[label] = ctrl
+            return ctrl
+
+    gui = _Gui()
+    selected_env = [0]
+    changed = [0]
+
+    command = object.__new__(BodyPointTargetCommand)
+    command.cfg = BodyPointTargetCommandCfg()
+    command.point_weights = torch.tensor(
+        [
+            [0.9, 0.8, 0.7, 0.6, 0.2],
+            [0.4, 0.5, 1.0, 0.9, 0.0],
+        ],
+        dtype=torch.float32,
+    )
+    command.swing_index = torch.tensor([0, 2], dtype=torch.long)
+    command.metrics = {"distance": torch.tensor([0.1, 0.2])}
+    command.grip_progress = torch.zeros(2, 2)
+    command.attached = torch.zeros(2, 2, dtype=torch.bool)
+    command._env = None
+    command._reward_cache_step = 7
+    command._target_gizmo_handles = [SimpleNamespace(visible=True)]
+
+    command.create_gui(
+        "ladder",
+        SimpleNamespace(gui=gui),
+        lambda: selected_env[0],
+        on_change=lambda: changed.__setitem__(0, changed[0] + 1),
+    )
+    assert len(gui.sliders) == 5
+    assert gui.sliders["Left hand weight"].value == pytest_approx(0.9)
+    assert gui.sliders["Head weight"].value == pytest_approx(0.2)
+
+    # Moving a slider updates point_weights and invalidates reward cache.
+    gui.sliders["Head weight"].set_from_user(0.0)
+    assert command.point_weights[0, 4].item() == pytest_approx(0.0)
+    assert command._reward_cache_step == -1
+    assert changed[0] == 1
+
+    # Resampling weights on reset syncs sliders back without triggering on_change.
+    command.point_weights[0, 4] = 0.75
+    command._update_target_caption()
+    assert gui.sliders["Head weight"].value == pytest_approx(0.75)
+    assert changed[0] == 1
+
+    # Switching env syncs sliders to the new env.
+    selected_env[0] = 1
+    command._update_target_caption()
+    assert gui.sliders["Left hand weight"].value == pytest_approx(0.4)
+    assert gui.sliders["Head weight"].value == pytest_approx(0.0)
+
+    # Toggling the Drag targets checkbox hides and shows gizmos.
+    gui.checkboxes["Drag targets"].set_from_user(False)
+    assert command._target_gizmo_handles[0].visible is False
+    gui.checkboxes["Drag targets"].set_from_user(True)
+    assert command._target_gizmo_handles[0].visible is True
+
+
 def pytest_approx(value: float, abs: float | None = None):
     import pytest
 

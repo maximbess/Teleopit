@@ -24,15 +24,19 @@ The sentences still to add are at the bottom. The full wish list is `train_mimic
 | 13 | `arms_uncrossed_right_hand_rung9_left_hand_free_reaching_toward_rung10_both_feet_rung4.json` | Arms uncrossed. Right hand latched on rung 9, left hand free and reaching toward rung 10, both feet planted on rung 4. |
 | 14 | `left_foot_lifted_right_hand_back.json` | Arms uncrossed. Left hand latched on rung 8, right hand free and pulled back off the ladder, left foot lifted, right foot planted on rung 4. |
 | 15 | `staggered_left_high.json` | Arms uncrossed. Left hand latched on rung 9, right hand latched on rung 8, left foot planted on rung 5, right foot planted on rung 4. |
+| 16 | `arms_uncrossed_both_hands_rung8_both_feet_rung4_torso_upright.json` | Arms uncrossed. Both hands latched on rung 8, both feet planted on rung 4, torso upright. |
+| 17 | `arms_uncrossed_right_hand_rung9_left_hand_rung8_right_foot_rung5_left_foot_rung4.json` | Arms uncrossed. Right hand latched on rung 9, left hand latched on rung 8, right foot planted on rung 5, left foot planted on rung 4. |
+| 18 | `arms_crossed_both_hands_rung7_left_foot_rung3_right_foot_lifted_toward_rung4.json` | Arms crossed. Both hands latched on rung 7, left foot planted on rung 3, right foot lifted toward rung 4. |
+| 19 | `arms_uncrossed_both_hands_rung8_right_foot_rung4_left_knee_lifted_clearing_rung5.json` | Arms uncrossed. Both hands latched on rung 8, right foot planted on rung 4, left knee lifted high so the foot clears rung 5. |
+| 20 | `arms_uncrossed_right_hand_rung10_left_hand_rung9_both_feet_rung5_hips_toward_right_rail.json` | Arms uncrossed. Right hand latched on rung 10, left hand latched on rung 9, both feet planted on rung 5, hips shifted toward the right rail. |
+| 21 | `arms_one_side_cross_right_hand_own_side_rung8_left_hand_right_side_rung9_both_feet_rung4.json` | Arms crossed on one side. Right hand latched on its own side of rung 8, left hand crossed over and latched on the right side of rung 9, both feet planted on rung 4. |
+| 22 | `arms_uncrossed_both_hands_rung9_left_foot_rung5_right_foot_hanging_below_rung5.json` | Arms uncrossed. Both hands latched on rung 9, left foot planted on rung 5, right foot hanging below rung 5 and not yet placed. |
+| 23 | `arms_uncrossed_both_hands_free_between_rungs_7_and_8_left_foot_rung3_right_foot_lifted_toward_rung4_torso_leaned_in.json` | Arms uncrossed. Both hands free between rungs 7 and 8, left foot planted on rung 3, right foot lifted toward rung 4, torso leaned into the ladder. |
 
 ## Not sampled yet
 
 These sentences are in `mid_climb_poses.md` and have no file here:
 
-1. Arms uncrossed. Both hands latched on rung 8, both feet planted on rung 4, torso upright.
-11. Arms uncrossed. Right hand latched on rung 9, left hand latched on rung 8, right foot planted on rung 5, left foot planted on rung 4.
-14. Arms crossed. Both hands latched on rung 7, left foot planted on rung 3, right foot lifted toward rung 4.
-17. Arms uncrossed. Both hands latched on rung 9, left foot planted on rung 5, right foot hanging below rung 5 and not yet placed.
 19. Arms uncrossed. Both hands latched on rung 8, both feet planted on rung 4, chest turned toward the left rail.
 
 When a pose is added or removed, update this list in the same change.

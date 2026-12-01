@@ -9,6 +9,7 @@ action or by the weld force, pays a penalty until the next reset.
 from __future__ import annotations
 
 import re
+import threading
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Mapping, Sequence
 
@@ -447,6 +448,19 @@ class BodyPointTargetCommand(CommandTerm):
         )
         self._target_caption = None
         self._gui_env = None
+        self._gui_on_change = None
+        self._gui_lock = threading.RLock()
+        self._weight_gui_sliders: list = []
+        self._gizmos_enabled_checkbox = None
+        self._syncing_weight_gui = False
+        self._slider_last_env_idx: int | None = None
+        self._slider_last_weights: list[float | None] = []
+        self._target_gizmo_handles: list = []
+        self._syncing_target_gizmos = False
+        self._gizmo_last_env_idx: int | None = None
+        self._gizmo_last_offset: np.ndarray | None = None
+        self._gizmo_last_world_pos: list[np.ndarray | None] = []
+        self._viser_scene_offset = np.zeros(3, dtype=np.float64)
         self._latch_gui_bars: list = []
         self._latch_gui_captions: list = []
         self._latch_bar_handles: dict[tuple[int, int], tuple] = {}
@@ -790,12 +804,14 @@ class BodyPointTargetCommand(CommandTerm):
         if not enabled:
             self._set_marker_visible(self._current_marker_handle, False)
             self._set_marker_visible(self._target_marker_handle, False)
+            self._set_target_gizmos_visible(False)
             self._set_latch_bars_visible(False)
             return
         env_indices = list(visualizer.get_env_indices(body_xpos.shape[0]))
         if not env_indices:
             self._set_marker_visible(self._current_marker_handle, False)
             self._set_marker_visible(self._target_marker_handle, False)
+            self._set_target_gizmos_visible(False)
             self._set_latch_bars_visible(False)
             return
         offset = np.asarray(scene_offset, dtype=np.float64)
@@ -833,6 +849,7 @@ class BodyPointTargetCommand(CommandTerm):
             opacities=np.asarray(target_opacities, dtype=np.float32),
         )
         self._target_marker_count = len(target_positions)
+        self._sync_viser_target_gizmos(visualizer, targets, offset, env_indices)
         self._paint_latch_bars(visualizer, offset, env_indices)
 
     @staticmethod
@@ -991,13 +1008,220 @@ class BodyPointTargetCommand(CommandTerm):
             for handle in handles:
                 handle.visible = visible
 
-    def create_gui(self, name, server, get_env_idx, on_change=None, request_action=None) -> None:
-        """Show the swing limb, the five weights, and each hand's latch."""
+    def _set_target_gizmos_visible(self, visible: bool) -> None:
+        for handle in getattr(self, "_target_gizmo_handles", ()):
+            handle.visible = visible
 
-        del name, on_change, request_action
+    def _get_gui_lock(self) -> threading.RLock:
+        lock = getattr(self, "_gui_lock", None)
+        if lock is None:
+            lock = threading.RLock()
+            self._gui_lock = lock
+        return lock
+
+    def _current_gui_env_idx(self) -> int:
+        env_idx = 0 if self._gui_env is None else int(self._gui_env())
+        if hasattr(self, "targets_w"):
+            num_envs = int(self.targets_w.shape[0])
+        elif hasattr(self, "point_weights"):
+            num_envs = int(self.point_weights.shape[0])
+        else:
+            num_envs = int(self.num_envs)
+        return min(max(env_idx, 0), max(num_envs - 1, 0))
+
+    def _sync_viser_target_gizmos(
+        self,
+        visualizer,
+        targets: np.ndarray,
+        offset: np.ndarray,
+        env_indices: list[int],
+    ) -> None:
+        scene = getattr(getattr(visualizer, "server", None), "scene", None)
+        if scene is None or not hasattr(scene, "add_transform_controls"):
+            return
+        checkbox = getattr(self, "_gizmos_enabled_checkbox", None)
+        gizmos_on = True if checkbox is None else bool(checkbox.value)
+        env_idx = self._current_gui_env_idx()
+        if not gizmos_on or env_idx not in env_indices:
+            self._set_target_gizmos_visible(False)
+            return
+
+        with self._get_gui_lock():
+            self._viser_scene_offset = offset.copy()
+            handles = getattr(self, "_target_gizmo_handles", None)
+            if not handles:
+                self._target_gizmo_handles = []
+                self._gizmo_last_world_pos = []
+                for point_id, point_name in enumerate(self.cfg.point_names):
+                    world_pos = np.asarray(targets[env_idx, point_id], dtype=np.float64)
+                    display_pos = self._offset_point(world_pos, offset)
+                    gizmo = scene.add_transform_controls(
+                        f"/debug/body_target_gizmos/{point_name}",
+                        scale=0.12,
+                        disable_axes=False,
+                        disable_sliders=False,
+                        disable_rotations=True,
+                        depth_test=False,
+                        position=tuple(float(channel) for channel in display_pos),
+                        visible=True,
+                    )
+                    gizmo.on_update(self._make_target_gizmo_callback(point_id, gizmo))
+                    self._target_gizmo_handles.append(gizmo)
+                    self._gizmo_last_world_pos.append(world_pos.copy())
+                self._gizmo_last_env_idx = env_idx
+                self._gizmo_last_offset = offset.copy()
+                return
+
+            env_changed = self._gizmo_last_env_idx != env_idx
+            offset_changed = (
+                self._gizmo_last_offset is None
+                or not np.allclose(self._gizmo_last_offset, offset, atol=1.0e-6)
+            )
+            for point_id, gizmo in enumerate(handles):
+                gizmo.visible = True
+                world_pos = np.asarray(targets[env_idx, point_id], dtype=np.float64)
+                last_world = (
+                    self._gizmo_last_world_pos[point_id]
+                    if point_id < len(self._gizmo_last_world_pos)
+                    else None
+                )
+                target_changed = (
+                    last_world is None
+                    or not np.allclose(world_pos, last_world, atol=1.0e-5)
+                )
+                if env_changed or offset_changed or target_changed:
+                    display_pos = self._offset_point(world_pos, offset)
+                    self._syncing_target_gizmos = True
+                    try:
+                        gizmo.position = tuple(float(channel) for channel in display_pos)
+                    finally:
+                        self._syncing_target_gizmos = False
+                    if point_id < len(self._gizmo_last_world_pos):
+                        self._gizmo_last_world_pos[point_id] = world_pos.copy()
+            self._gizmo_last_env_idx = env_idx
+            self._gizmo_last_offset = offset.copy()
+
+    def _make_target_gizmo_callback(self, point_id: int, gizmo):
+        def _on_gizmo_update(event=None) -> None:
+            if getattr(self, "_syncing_target_gizmos", False):
+                return
+            source = getattr(event, "target", None) or gizmo
+            position = np.asarray(source.position, dtype=np.float64)
+            if position.shape != (3,) or not np.all(np.isfinite(position)):
+                return
+            with self._get_gui_lock():
+                env_idx = self._current_gui_env_idx()
+                world_pos = position - self._viser_scene_offset
+                if point_id < len(self._gizmo_last_world_pos):
+                    self._gizmo_last_world_pos[point_id] = world_pos.copy()
+                self._gizmo_last_env_idx = env_idx
+                self.targets_w[env_idx, point_id] = torch.as_tensor(
+                    world_pos,
+                    device=self.targets_w.device,
+                    dtype=self.targets_w.dtype,
+                )
+                if hasattr(self, "_point_valid"):
+                    self._point_valid[env_idx, point_id] = False
+                self._reward_cache_step = -1
+            self._notify_gui_change()
+
+        return _on_gizmo_update
+
+    def _make_weight_slider_callback(self, point_id: int, slider):
+        def _on_weight_update(event=None) -> None:
+            if getattr(self, "_syncing_weight_gui", False):
+                return
+            source = getattr(event, "target", None) or slider
+            value = float(np.clip(float(source.value), 0.0, 1.0))
+            with self._get_gui_lock():
+                env_idx = self._current_gui_env_idx()
+                self.point_weights[env_idx, point_id] = value
+                if point_id < len(self._slider_last_weights):
+                    self._slider_last_weights[point_id] = value
+                self._slider_last_env_idx = env_idx
+                self._reward_cache_step = -1
+            self._notify_gui_change()
+
+        return _on_weight_update
+
+    def _notify_gui_change(self) -> None:
+        if self._target_caption is not None and hasattr(self, "metrics"):
+            if (
+                hasattr(self, "_env")
+                and self._env is not None
+                and hasattr(self, "_site_ids")
+            ):
+                self._update_metrics()
+            self._update_target_caption()
+        on_change = getattr(self, "_gui_on_change", None)
+        if on_change is not None:
+            on_change()
+
+    def _sync_weight_sliders(self, env_idx: int) -> None:
+        sliders = getattr(self, "_weight_gui_sliders", None)
+        if not sliders:
+            return
+        weights = self.point_weights[env_idx].detach().tolist()
+        with self._get_gui_lock():
+            env_changed = self._slider_last_env_idx != env_idx
+            for point_id, slider in enumerate(sliders):
+                weight = float(weights[point_id])
+                last = (
+                    self._slider_last_weights[point_id]
+                    if point_id < len(self._slider_last_weights)
+                    else None
+                )
+                if env_changed or last is None or abs(weight - last) > 1.0e-5:
+                    self._syncing_weight_gui = True
+                    try:
+                        slider.value = weight
+                    finally:
+                        self._syncing_weight_gui = False
+                    if point_id < len(self._slider_last_weights):
+                        self._slider_last_weights[point_id] = weight
+            self._slider_last_env_idx = env_idx
+
+    def create_gui(self, name, server, get_env_idx, on_change=None, request_action=None) -> None:
+        """Show the swing limb, interactive weight/target controls, and each hand's latch."""
+
+        del name, request_action
         self._gui_env = get_env_idx
+        self._gui_on_change = on_change
+        self._weight_gui_sliders = []
+        self._slider_last_env_idx = None
+        self._slider_last_weights = []
+        self._gizmos_enabled_checkbox = None
         with server.gui.add_folder("Body targets"):
             self._target_caption = server.gui.add_markdown("**Target:** —")
+            if hasattr(server.gui, "add_checkbox"):
+                checkbox = server.gui.add_checkbox("Drag targets", initial_value=True)
+                self._gizmos_enabled_checkbox = checkbox
+
+                @checkbox.on_update
+                def _(_event=None) -> None:
+                    self._set_target_gizmos_visible(bool(checkbox.value))
+                    if self._gui_on_change is not None:
+                        self._gui_on_change()
+
+            if hasattr(server.gui, "add_slider") and hasattr(self, "cfg"):
+                env_idx = self._current_gui_env_idx() if hasattr(self, "point_weights") else 0
+                for point_id, point_name in enumerate(self.cfg.point_names):
+                    initial = (
+                        float(self.point_weights[env_idx, point_id].item())
+                        if hasattr(self, "point_weights")
+                        else 1.0
+                    )
+                    slider = server.gui.add_slider(
+                        f"{point_name.replace('_', ' ').capitalize()} weight",
+                        min=0.0,
+                        max=1.0,
+                        step=0.01,
+                        initial_value=initial,
+                    )
+                    slider.on_update(self._make_weight_slider_callback(point_id, slider))
+                    self._weight_gui_sliders.append(slider)
+                    self._slider_last_weights.append(initial)
+                self._slider_last_env_idx = env_idx
         self._latch_gui_bars = []
         self._latch_gui_captions = []
         with server.gui.add_folder("Hand latch"):
@@ -1011,8 +1235,8 @@ class BodyPointTargetCommand(CommandTerm):
         handle = self._target_caption
         if handle is None:
             return
-        env_idx = 0 if self._gui_env is None else int(self._gui_env())
-        env_idx = min(max(env_idx, 0), self.num_envs - 1)
+        env_idx = self._current_gui_env_idx()
+        self._sync_weight_sliders(env_idx)
         point = self.cfg.point_names[int(self.swing_index[env_idx].item())]
         weights = self.point_weights[env_idx].detach().tolist()
         weight_lines = "\n\n".join(

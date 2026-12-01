@@ -24,3 +24,7 @@ Every sentence says whether the arms are crossed or uncrossed, and whether each 
 18. Arms crossed on one side. Left hand latched on its own side of rung 8, right hand crossed over and latched on the left side of rung 9, both feet planted on rung 4.
 19. Arms uncrossed. Both hands latched on rung 8, both feet planted on rung 4, chest turned toward the left rail.
 20. Arms uncrossed. Right hand latched on rung 8, left hand free between rungs 7 and 8, right foot lifted toward rung 5, left foot planted on rung 4.
+21. Arms uncrossed. Both hands latched on rung 8, right foot planted on rung 4, left knee lifted high so the foot clears rung 5.
+22. Arms uncrossed. Right hand latched on rung 10, left hand latched on rung 9, both feet planted on rung 5, hips shifted toward the right rail.
+23. Arms crossed on one side. Right hand latched on its own side of rung 8, left hand crossed over and latched on the right side of rung 9, both feet planted on rung 4.
+24. Arms uncrossed. Both hands free between rungs 7 and 8, left foot planted on rung 3, right foot lifted toward rung 4, torso leaned into the ladder.
