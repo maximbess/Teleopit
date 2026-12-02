@@ -19,6 +19,18 @@ _CNN_CFG: dict = {
     "activation": "elu",
     "global_pool": "avg",
 }
+_LADDER_ACTOR_CNN_CFG: dict = {
+    "output_channels": (256, 128, 128),
+    "kernel_size": 3,
+    "activation": "elu",
+    "global_pool": "avg",
+}
+_LADDER_CRITIC_CNN_CFG: dict = {
+    "output_channels": (384, 256, 128),
+    "kernel_size": 3,
+    "activation": "elu",
+    "global_pool": "avg",
+}
 
 
 def make_general_tracking_ppo_runner_cfg(
@@ -77,11 +89,11 @@ def make_g1_ladder_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
 
     return RslRlOnPolicyRunnerCfg(
         actor=RslRlModelCfg(
-            class_name="train_mimic.tasks.tracking.rl.ladder_model:LadderTemporalCNNModel",
-            hidden_dims=(2048, 1024, 512, 256, 128),
+            class_name=_LADDER_TEMPORAL_CNN_MODEL_CLASS,
+            hidden_dims=(2048, 1536, 768, 384, 256),
             activation="elu",
             obs_normalization=True,
-            cnn_cfg=_CNN_CFG,
+            cnn_cfg=_LADDER_ACTOR_CNN_CFG,
             distribution_cfg={
                 "class_name": "GaussianDistribution",
                 "init_std": 0.25,
@@ -90,11 +102,11 @@ def make_g1_ladder_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
             },
         ),
         critic=RslRlModelCfg(
-            class_name="train_mimic.tasks.tracking.rl.ladder_model:LadderTemporalCNNModel",
-            hidden_dims=(2048, 1024, 512, 256, 128),
+            class_name=_LADDER_TEMPORAL_CNN_MODEL_CLASS,
+            hidden_dims=(3072, 1536, 768, 384, 256),
             activation="elu",
             obs_normalization=True,
-            cnn_cfg=_CNN_CFG,
+            cnn_cfg=_LADDER_CRITIC_CNN_CFG,
         ),
         algorithm=RslRlPpoAlgorithmCfg(
             value_loss_coef=1.0,
@@ -103,7 +115,7 @@ def make_g1_ladder_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
             entropy_coef=0.005,
             num_learning_epochs=5,
             num_mini_batches=4,
-            learning_rate=5.0e-4,
+            learning_rate=3.0e-4,
             schedule="adaptive",
             gamma=0.99,
             lam=0.95,

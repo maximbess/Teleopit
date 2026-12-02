@@ -28,3 +28,14 @@ Every sentence says whether the arms are crossed or uncrossed, and whether each 
 22. Arms uncrossed. Right hand latched on rung 10, left hand latched on rung 9, both feet planted on rung 5, hips shifted toward the right rail.
 23. Arms crossed on one side. Right hand latched on its own side of rung 8, left hand crossed over and latched on the right side of rung 9, both feet planted on rung 4.
 24. Arms uncrossed. Both hands free between rungs 7 and 8, left foot planted on rung 3, right foot lifted toward rung 4, torso leaned into the ladder.
+25. Arms uncrossed. Left hand latched on rung 9, right hand latched on rung 8, right foot planted on rung 5, left foot planted on rung 4.
+26. Arms uncrossed. Both hands latched on rung 10 with arms raised up, left foot planted on rung 5, right foot lifted.
+27. Arms uncrossed. Left hand latched on rung 10, right hand free and raised high overhead, left foot planted on rung 5, right foot lifted.
+28. Arms uncrossed. Both hands latched on rung 9 with arms raised up, left foot planted on rung 4, right foot lifted.
+29. Arms uncrossed. Both hands free and raised high overhead, left foot planted on rung 4, right foot lifted.
+30. Arms uncrossed. Both hands free beside the hips, torso leaned into the ladder, left foot planted on rung 5, right foot lifted.
+31. Arms uncrossed. Both hands free between rungs 8 and 9, left foot planted on rung 4, right leg lifted off rung 4.
+32. Arms uncrossed. Left hand latched on rung 9, right hand free between rungs 8 and 9, left foot planted on rung 4, right leg lifted off rung 4.
+33. Arms uncrossed. Both hands latched on rung 8 with arms raised up, left foot planted on rung 3, right foot lifted.
+34. Arms uncrossed. Both hands free and raised high overhead, both feet planted on rung 5, body extended.
+35. Arms uncrossed. Left hand latched on rung 10, right hand free and raised high reaching toward rung 10, both feet planted on rung 5.

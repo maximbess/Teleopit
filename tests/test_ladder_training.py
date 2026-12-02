@@ -2687,8 +2687,10 @@ def test_ladder_task_uses_temporal_geometry_ppo_config() -> None:
     assert rl_cfg.experiment_name == LADDER_RL_EXPERIMENT_NAME
     assert rl_cfg.actor.class_name.endswith(":LadderTemporalCNNModel")
     assert rl_cfg.critic.class_name.endswith(":LadderTemporalCNNModel")
-    assert rl_cfg.actor.hidden_dims == (2048, 1024, 512, 256, 128)
-    assert rl_cfg.critic.hidden_dims == (2048, 1024, 512, 256, 128)
+    assert rl_cfg.actor.hidden_dims == (2048, 1536, 768, 384, 256)
+    assert rl_cfg.critic.hidden_dims == (3072, 1536, 768, 384, 256)
+    assert rl_cfg.actor.cnn_cfg["output_channels"] == (256, 128, 128)
+    assert rl_cfg.critic.cnn_cfg["output_channels"] == (384, 256, 128)
     assert rl_cfg.obs_groups == {
         "actor": ("actor", "actor_history", "actor_ladder"),
         "critic": (
@@ -2701,7 +2703,7 @@ def test_ladder_task_uses_temporal_geometry_ppo_config() -> None:
     assert rl_cfg.actor.distribution_cfg["init_std"] == 0.25
     assert rl_cfg.actor.distribution_cfg["std_range"] == (0.2, 0.5)
     assert rl_cfg.algorithm.entropy_coef == 0.005
-    assert rl_cfg.algorithm.learning_rate == 5.0e-4
+    assert rl_cfg.algorithm.learning_rate == 3.0e-4
     assert rl_cfg.save_interval == 1_000
     assert rl_cfg.max_iterations == 60_000
     assert rl_cfg.upload_model is False
