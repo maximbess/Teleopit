@@ -1,0 +1,15 @@
+{
+  "command_sha256": "ebece12ba0c98778abbe204befa6f19e2be154192050d2d27c9bd048e355b7a4",
+  "samples": 58040,
+  "verified_boundaries": 2903,
+  "max_digit_normal_delta_to_native_verifier_N": 3.552713678800501e-15,
+  "max_anatomical_segment_delta_N": 0.0,
+  "max_native_mount_wrench_delta": 0.0,
+  "max_actuator_torque_delta_Nm": 0.0,
+  "left_pinky_MCP_overextension_deg": {
+    "value": 4.910422790265997,
+    "at_s": 38.396
+  },
+  "right_wrist_yaw_duty_s": 0.794,
+  "script_sha256": "bb5a9da61df1eb0e320d28dce75d2a8609e02d096cfedec2b17f0ffb30edfabf"
+}

@@ -1,5 +1,7 @@
 # G1 one-rung ascent with O6 hands
 
+The revised **59.520 s unassisted ascent** reached hands 8 and feet 3. Right wrist yaw saturation fell from 794 ms to zero. The terminal mean reactions were 4.14/0.96 N at the left/right hands and 118.46/210.78 N at the left/right feet. [Revised replay](hand_loads/ascent.mp4) · [Wrist limits and all four loads](hand_loads/README.md)
+
 **The floating G1 completed one unassisted rung ascent.** Both feet moved from 2 to 3, then both O6 hands moved from 7 to 8. The 58.040 s lower-launch replay passed every transfer and the two-second terminal hold. The left thumb maintained at least 5.18 N of normal force throughout the right-hand transfer. A second lower-launch controller also passed. [Watch the complete physics replay](second_foot/grasp/raised_reach/ascent.mp4) · [Four loads, verification and Viser command](second_foot/grasp/raised_reach/README.md)
 
 The 76.60 s whole-body **kinematic reference passes**. The right foot and left foot advance from rung 2 to rung 3, then the right hand and left hand regrasp on rung 8. The terminal four-contact stance lasts 3.00 s. An independent checker reconstructs all 76,601 poses at 1 ms resolution. A static force solution exists at every 20 ms command. [Replay with both hand close-ups](replay.mp4) · [Kinematic check](kinematic_check.json) · [Static force audit](screen.json)
@@ -8,7 +10,8 @@ The 76.60 s whole-body **kinematic reference passes**. The right foot and left f
 
 | Initialization and measured interval | Left hand (N) | Right hand (N) | Left foot (N) | Right foot (N) |
 | --- | ---: | ---: | ---: | ---: |
-| Completed unassisted ascent, final 2 s mean of the published replay | **5.53** | **−0.01** | **121.66** | **207.12** |
+| Reduced hand loads, final 2 s mean of the revised replay | **4.14** | **0.96** | **118.46** | **210.78** |
+| Original unassisted ascent, final 2 s mean of the published replay | **5.53** | **−0.01** | **121.66** | **207.12** |
 | Second completed unassisted ascent, final 2 s mean | 11.01 | 8.30 | 140.15 | 174.90 |
 | Measured launch, right foot on 3 and left still on 2, final 0.5 s mean of the unloading run | 2.25 | 10.39 | 48.92 | 272.77 |
 | Measured launch, left foot airborne after the right-foot transfer, last 1 ms sample at 18.159 s | 7.35 | 2.62 | 0.00 | 298.39 |

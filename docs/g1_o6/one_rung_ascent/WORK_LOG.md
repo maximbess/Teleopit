@@ -82,3 +82,5 @@ The right hand stayed opposed on 8 during the left release. Early left approache
 A direct forward posture adjustment struck the right elbow on tread 7. The successful controller straightened the pelvis first, then fitted a progression of four-anchor poses with arm clearance. Continuing that path too far unloaded the right pinky. Switching to a stationary reference at 55.920 s retained all four supports for another 2.120 s. Its native verifier passed. An alternative closed-chain controller independently passed in 47.640 s with higher right-hand vertical load.
 
 The posture fitter reproduced both references exactly and the feedback check reproduced the last 921 motor commands and the final position and velocity. The portable replay was decoded end to end, its final frame and load plot were inspected, and the Viser command was opened against the published bundle. The ascent, load interval and viewer regression suite passed 31 checks. [Measured loads, records, commands and full video](second_foot/grasp/raised_reach/README.md)
+
+[Hand and wrist load experiments, native limit checks and delivered replay](hand_loads/EXPERIMENT_LOG.md)
