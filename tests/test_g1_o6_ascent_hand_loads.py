@@ -1,0 +1,70 @@
+
+import mujoco
+import numpy as np
+import pytest
+
+from scripts.g1_o6_ascent_hand_loads import audit, check_boundary, summarize_hand
+from scripts.g1_o6_ascent_physics import DEFAULT_FIXTURE, prepare
+
+
+def test_exact_boundary_includes_velocity_and_reports_tick():
+    sample = {"qpos": np.zeros((2, 3)), "qvel": np.zeros((2, 2))}
+    sample["qvel"][1, 0] = 1e-7
+    with pytest.raises(ValueError, match="qvel.*boundary 1"):
+        check_boundary(np.zeros(3), np.zeros(2), sample, 1)
+    sample["qvel"][1, 0] = np.nan
+    with pytest.raises(ValueError, match="qvel.*boundary 1"):
+        check_boundary(np.zeros(3), np.zeros(2), sample, 1)
+
+
+def test_segment_forces_and_terminal_mount_metrics():
+    normal = np.zeros((3, 5, 2))
+    normal[:, 0] = [[2, 8], [5, 2], [1, 6]]
+    force = np.zeros((3, 5, 2, 3))
+    force[0, 0, :, 0] = [2, -8]
+    force[1, 0, 0] = [3, 4, 0]
+    mount = np.zeros((3, 2, 3))
+    mount[:, 0, 0] = [100, 4, -2]
+    distance = np.full_like(normal, np.inf)
+    far = np.zeros_like(normal)
+    summary = summarize_hand(normal, force, mount, distance, far, 0.002, 2)
+    assert summary["thumb"]["max_normal_N"]["value"] == 10
+    assert summary["thumb"]["distal_and_proximal_normal_N_at_peak"] == [2, 8]
+    assert summary["thumb"]["distal_peak_resultant_N"] == {"value": 5.0, "at_s": 0.002}
+    assert summary["thumb"]["proximal_peak_normal_N"]["value"] == 8
+    assert summary["thumb"]["resultant_all_segments_N"]["value"] == 6
+    assert summary["terminal"]["mean_mount_force_norm_N"] == 3
+    assert summary["terminal"]["mean_sum_digit_normals_N"] == 7
+    assert summary["terminal"]["mean_digit_contact_resultant_norm_N"] == 2.5
+
+
+def test_replays_20_native_samples_per_command_and_rejects_bad_terminal(tmp_path):
+    env, _ = prepare(None, DEFAULT_FIXTURE)
+    model, data = env.model, env.data
+    qpos, qvel, ctrl = data.qpos.copy(), data.qvel.copy(), data.ctrl.copy()
+    mujoco.mj_step(model, data, nstep=20)
+    mujoco.mj_forward(model, data)
+    archive = dict(
+        time=[0, 0.020],
+        qpos=np.stack([qpos, data.qpos]),
+        qvel=np.stack([qvel, data.qvel]),
+        ctrl=np.stack([ctrl, ctrl]),
+        phase=["baseline_hold"] * 2,
+        moving=[-1] * 2,
+        support=[[7, 7, 2, 2]] * 2,
+        grip=np.zeros((2, 2)),
+    )
+    path = tmp_path / "short.npz"
+    np.savez(path, **archive)
+    result = audit(path, tmp_path / "good", trace=True)
+    assert result["source"] == "short.npz"
+    assert result["native_samples"] == 20
+    assert result["terminal_window_s"] == pytest.approx(0.020)
+    with np.load(tmp_path / "good" / "load_trace.npz") as measurements:
+        np.testing.assert_array_equal(measurements["time"], np.arange(20) * 0.001)
+        assert measurements["normal"][:, :, :, 0].max() > 0
+    archive["qvel"][-1, 0] += 0.001
+    np.savez(path, **archive)
+    with pytest.raises(ValueError, match="qvel.*boundary 1"):
+        audit(path, tmp_path / "bad")
+    assert not (tmp_path / "bad" / "load_audit.json").exists()
