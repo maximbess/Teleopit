@@ -1,11 +1,11 @@
 {
   "verdict": "FAIL",
   "mode": "ascent",
-  "recording_sha256": "61f6b4860a3e0ed1ec06a648245806c1788c4efcba649602eec19b9bf5c6e133",
+  "recording_sha256": "e4d3b66f228e1a68a7b4f8012272936e8a4a337b9f464cb3a470605ad24bd37f",
   "launch_fixture_sha256": "c8aba967384de3501016475418f754bae7e268d8feaeeb9d9d27b88ec7da51b6",
   "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
-  "assistance_sha256": "22a084a9b67ed531397042f964aee3d9c92231702ca55d4bc721b7fc0a796bd1",
-  "measurements_sha256": "aed93003067319b69e0d3b78e267ba5c0c25e5808a47e6f957314fc435548c9c",
+  "assistance_sha256": "d9ab645353fddca48cc8958548e12aae78e7135f1b388a8eef0ccffc35d372a3",
+  "measurements_sha256": "b260af6f7581e3ade9d1267e0b3b7676e69026a79eaee32734592a2b8452d29e",
   "support_order": [
     "left_hand",
     "right_hand",
@@ -24,8 +24,8 @@
     3,
     3
   ],
-  "samples": 17280,
-  "duration_s": 17.28,
+  "samples": 19000,
+  "duration_s": 19.0,
   "preparation_steps": 7000,
   "initial_state_errors": {
     "qpos": 0.0,
@@ -64,92 +64,92 @@
     "available": false,
     "window_samples": 0,
     "postintegration_qvel": [
-      0.0014237363319730464,
-      0.001735005737214125,
-      0.00044666414236517536,
-      0.006885506546564057,
-      0.013992284513043742,
-      -0.10582132505861579,
-      0.005185294033817347,
-      0.016527603724714797,
-      0.037198599814004314,
-      -0.0008378148857294286,
-      -0.013718507621939132,
-      -0.0020131367447969754,
-      -0.054087279792374376,
-      0.06190464603699667,
-      0.026961238855229563,
-      -0.02522386157682358,
-      0.007925589958626397,
-      0.0001381752121795968,
-      0.013829250678936865,
-      -0.05908826217436947,
-      0.0006290123559454568,
-      -0.009843600997813175,
-      0.06444764377201315,
-      -0.011478567318368832,
-      -0.11157733293953034,
-      0.018665284153796126,
-      0.06799435439183052,
-      -0.008160763059802333,
-      -0.003490907383657679,
-      -0.0011127287260051866,
-      -0.0021432157670709323,
-      0.016811652953522476,
-      0.014974587165167976,
-      0.013184046243231877,
-      0.011747506988610797,
-      0.008915074643603704,
-      0.00794633751445194,
-      0.006210212972478566,
-      0.0055406339505113976,
-      -0.0018075260068011198,
-      0.0799338226117521,
-      -0.05440122684773998,
-      -0.027223709131573175,
-      0.05596835009262143,
-      0.03251017506344267,
-      0.0011714990365896865,
-      0.08953315706968643,
-      -0.10909603042231705,
-      -0.20308962790346236,
-      0.01690378632195128,
-      0.015063740967512727,
-      -0.0012083929737855227,
-      -0.0010593687134164064,
-      -0.011800302323633344,
-      -0.01048691534614818,
-      -0.0211536200492022,
-      -0.018775259589237942
+      0.0017240437353393482,
+      -0.005603659938754117,
+      -0.005568687955524509,
+      0.01362804158476666,
+      -0.023334800989495565,
+      -0.11200771981669322,
+      0.06817259561674792,
+      0.1420100046642232,
+      0.48321055740400193,
+      -0.0004603995990450486,
+      1.946758910346632e-06,
+      0.08084512949551255,
+      0.02448969965534561,
+      0.03699657770247536,
+      -0.024594324072840013,
+      0.004086714410516114,
+      -0.04603628423233447,
+      -0.21574417818767336,
+      0.24551412635226869,
+      0.0811354578544887,
+      -0.01383343864691573,
+      0.07241280376371761,
+      -0.14074197195688462,
+      0.024754141328128122,
+      0.13578544628285766,
+      0.06136282222946956,
+      -0.2749603681062172,
+      0.017033767546856447,
+      -0.009512777801359212,
+      0.08638232115469871,
+      0.16107362890018911,
+      -0.0435424438906391,
+      -0.03886583383041013,
+      -0.0587426618566895,
+      -0.05236113114264331,
+      -0.06320488197064765,
+      -0.05605476574527572,
+      -0.08770862411709901,
+      -0.07786779636303788,
+      0.09081806642445675,
+      -0.04969998492007367,
+      0.10634840213554592,
+      -0.09070217813187291,
+      0.04412500904691568,
+      -0.09432839182691723,
+      -0.12276525945645281,
+      0.18037067137730414,
+      0.12586806602782527,
+      0.2351672854245741,
+      0.038973832875860426,
+      0.03459533392474341,
+      0.013429854584301106,
+      0.011860613010775784,
+      -0.01118331174138448,
+      -0.010018963044581402,
+      -0.030213855809781236,
+      -0.026916558985843563
     ]
   },
   "last_two_seconds_observed": {
     "window_interval_s": [
-      15.28,
-      17.28
+      17.0,
+      19.0
     ],
     "mean_fz_N": [
-      1.7203141496794327,
-      16.432305895971364,
-      96.49072747919317,
-      219.6174737503906
+      7.566226179664065,
+      12.391449045766166,
+      21.989363434815928,
+      292.3156799931261
     ],
     "mean_fz_by_source_destination_N": [
       [
-        1.7203141496794327,
+        7.566226179664065,
         0.0
       ],
       [
-        16.432305895971364,
+        12.391449045766166,
         0.0
       ],
       [
-        96.49072747919317,
+        21.989363434815928,
         0.0
       ],
       [
         0.0,
-        219.6174737503906
+        292.3156799931261
       ]
     ],
     "stable_fraction_by_source_destination": [
@@ -162,7 +162,7 @@
         0.0
       ],
       [
-        1.0,
+        0.3805,
         0.0
       ],
       [
@@ -179,16 +179,16 @@
       "complete": true,
       "started_s": 0.0,
       "initial_source_fz_N": 164.31453195438246,
-      "minimum_traverse_clearance_m": 0.015918697901732736,
-      "destination_fz_at_confirmation_N": 12.098725255593191,
+      "minimum_traverse_clearance_m": 0.01562040434668235,
+      "destination_fz_at_confirmation_N": 17.033165458899383,
       "events_s": {
         "unloaded": 1.84,
         "source_contact_lost": 2.032,
         "cleared": 3.821,
-        "first_destination_load": 9.684,
-        "destination_confirmed": 11.064
+        "first_destination_load": 9.715,
+        "destination_confirmed": 11.069
       },
-      "final_continuous_destination_s": 2.035,
+      "final_continuous_destination_s": 2.0300000000000002,
       "all_three_anchors_persisted": true
     },
     {
@@ -197,13 +197,13 @@
       "destination_rung": 3,
       "complete": false,
       "started_s": 12.6,
-      "initial_source_fz_N": 283.61423411513795,
-      "minimum_traverse_clearance_m": null,
+      "initial_source_fz_N": 284.6997288083787,
+      "minimum_traverse_clearance_m": 0.010946674966854308,
       "destination_fz_at_confirmation_N": null,
       "events_s": {
-        "unloaded": 16.9,
-        "source_contact_lost": null,
-        "cleared": null,
+        "unloaded": 17.14,
+        "source_contact_lost": 17.762,
+        "cleared": 17.853,
         "first_destination_load": null,
         "destination_confirmed": null
       },
@@ -219,7 +219,7 @@
   ],
   "zero_assistance": {
     "passed": true,
-    "steps": 24280,
+    "steps": 26000,
     "first_bad_step": null,
     "gravity_m_s2": [
       0.0,
@@ -295,7 +295,7 @@
         "right_o6_rh_pinky_mcp_pitch"
       ]
     ],
-    "max_internal_joint_equality_absforce": 0.36431681912667846,
+    "max_internal_joint_equality_absforce": 0.41911870483090785,
     "method": "One reset and command-only integration, including preparation. External force arrays sampled before and after every step. Active solver equality rows checked against the canonical ten internal O6 finger pairs at each step."
   },
   "control_slew": {
@@ -318,14 +318,14 @@
     "ascent": {
       "limit_rad_s": 1.0,
       "target_interval_s": 0.02,
-      "tested_target_motor_transitions": 35424,
+      "tested_target_motor_transitions": 38950,
       "peak": {
-        "target_index": 101,
-        "time_s": 2.02,
-        "motor_index": 22,
-        "motor": "right_shoulder_pitch_joint",
-        "delta_rad": 0.020000000000000018,
-        "rate_rad_s": 1.0000000000000009
+        "target_index": 767,
+        "time_s": 15.34,
+        "motor_index": 10,
+        "motor": "right_ankle_pitch_joint",
+        "delta_rad": -0.02000000000000013,
+        "rate_rad_s": 1.0000000000000064
       },
       "over_limit_motor_transitions": 0,
       "first_violation": null,
@@ -341,15 +341,15 @@
   "matches_recorded_state": true,
   "first_failure": {
     "check": "missing_two_second_terminal_window",
-    "time_s": 17.28,
-    "frame": 17280,
+    "time_s": 19.0,
+    "frame": 19000,
     "limb": "robot"
   },
   "violations": {
     "missing_two_second_terminal_window": {
       "check": "missing_two_second_terminal_window",
-      "time_s": 17.28,
-      "frame": 17280,
+      "time_s": 19.0,
+      "frame": 19000,
       "limb": "robot"
     }
   }

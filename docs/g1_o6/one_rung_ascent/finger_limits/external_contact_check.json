@@ -1,0 +1,49 @@
+{
+  "command_sha256": "1ec35f7fb1bf7086ab3171a304df1c235b4d8b65366542a63237c01f69ccc07a",
+  "samples": 59540,
+  "verified_boundaries": 2978,
+  "left_little_finger": {
+    "external_resultant_N": {
+      "value": 24.205342912956677,
+      "at_s": 38.793
+    },
+    "all_contact_resultant_N": {
+      "value": 24.205342912956677,
+      "at_s": 38.793
+    },
+    "distal_external_resultant_N": {
+      "value": 24.205342912956677,
+      "at_s": 38.793
+    },
+    "external_contact_magnitude_sum_N": {
+      "value": 24.205342912956677,
+      "at_s": 38.793
+    },
+    "largest_single_external_contact_N": {
+      "value": 24.205342912956677,
+      "at_s": 38.793
+    },
+    "non_rung_external_resultant_N": {
+      "value": 0.0,
+      "at_s": 0.0
+    }
+  },
+  "non_rung_contact_surfaces": [],
+  "right_thumb_postintegration_extrema_deg": {
+    "right_o6_rh_thumb_cmc_pitch": {
+      "min": -1.2274649807728129,
+      "max": 13.249528381068515,
+      "maximum_excursion": 1.2274649807728129
+    },
+    "right_o6_rh_thumb_cmc_yaw": {
+      "min": -0.24155785816914574,
+      "max": 68.02276692776022,
+      "maximum_excursion": 0.24155785816914574
+    },
+    "right_o6_rh_thumb_ip": {
+      "min": -2.2827574520693257,
+      "max": 24.6438558027805,
+      "maximum_excursion": 2.2827574520693257
+    }
+  }
+}
