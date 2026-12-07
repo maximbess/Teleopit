@@ -1,10 +1,35 @@
-
 import mujoco
 import numpy as np
 import pytest
 
 from scripts.g1_o6_ascent_hand_loads import audit, check_boundary, summarize_hand
 from scripts.g1_o6_ascent_physics import DEFAULT_FIXTURE, prepare
+
+
+def test_finger_limits_use_friction_and_all_right_thumb_axes():
+    from scripts.g1_o6_ascent_hand_loads import finger_limits
+
+    left = {"pinky": {"resultant_all_segments_N": {"value": 24.9, "at_s": 1.0}}}
+    angles = {
+        f"right_o6_rh_thumb_{axis}": {
+            end: {"value": 0.0, "at_s": 0.0}
+            for end in ("undertravel_deg", "overtravel_deg")
+        }
+        for axis in ("cmc_pitch", "cmc_yaw", "ip")
+    }
+    assert finger_limits(left, angles)["passed"]
+    left["pinky"]["resultant_all_segments_N"]["value"] = 25.0
+    result = finger_limits(left, angles)
+    assert not result["passed"] and not result["left_pinky_below_25_N"]
+    left["pinky"]["resultant_all_segments_N"]["value"] = 23.0
+    angles["right_o6_rh_thumb_ip"]["undertravel_deg"] = {"value": 0.15, "at_s": 2.0}
+    result = finger_limits(left, angles)
+    assert not result["passed"] and result["left_pinky_below_25_N"]
+    assert result["right_thumb_peak_excursion_deg"]["at_s"] == 2.0
+    angles["right_o6_rh_thumb_cmc_yaw"]["overtravel_deg"] = {"value": 0.4, "at_s": 2.5}
+    assert finger_limits(left, angles)["right_thumb_peak_excursion_deg"][
+        "joint"
+    ].endswith("cmc_yaw")
 
 
 def test_exact_boundary_includes_velocity_and_reports_tick():

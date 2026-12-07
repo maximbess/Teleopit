@@ -255,6 +255,30 @@ def joint_measures(trace, stream, dt):
     return angles, drives
 
 
+def finger_limits(left_hand, angles):
+    """Check the whole little finger's rung reaction and the three right thumb axes."""
+    pinky = left_hand["pinky"]["resultant_all_segments_N"]
+    excursions = (
+        {"joint": name, "direction": end, **angles[name][end]}
+        for name in (
+            "right_o6_rh_thumb_cmc_pitch",
+            "right_o6_rh_thumb_cmc_yaw",
+            "right_o6_rh_thumb_ip",
+        )
+        for end in ("undertravel_deg", "overtravel_deg")
+    )
+    thumb = max(excursions, key=lambda event: event["value"])
+    below_force_limit = pinky["value"] < 25.0
+    in_range = thumb["value"] <= 1e-8  # Same degree tolerance as outside_time_s.
+    return {
+        "passed": below_force_limit and in_range,
+        "left_pinky_below_25_N": below_force_limit,
+        "left_pinky_peak_resultant_N": pinky,
+        "right_thumb_in_range": in_range,
+        "right_thumb_peak_excursion_deg": thumb,
+    }
+
+
 def audit(commands, out, *, trace=False):
     """Publish measurements only after every archived position and velocity matches."""
     commands, out = Path(commands), Path(out)
@@ -295,6 +319,7 @@ def audit(commands, out, *, trace=False):
         links=links,
         angles=angles,
         drives=drives,
+        finger_limits=finger_limits(hands["left"], angles),
         method="Digit loads sum rung contacts by physical collision link. Resultants include friction. Wrist sensors measure parent-on-hand wrench at the mount. The rigid contact model supplies force but no measured pressure area. Terminal means use the last two seconds or the full duration for shorter archives.",
     )
     out.mkdir(exist_ok=True, parents=True)
@@ -318,6 +343,11 @@ def main():
     parser.add_argument("commands", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument(
+        "--require-finger-limits",
+        action="store_true",
+        help="Exit unsuccessfully if the right thumb exceeds its travel or the left little finger reaches 25 N.",
+    )
+    parser.add_argument(
         "--trace",
         action="store_true",
         help="Save the native observations with link identifiers and joint names",
@@ -327,6 +357,10 @@ def main():
     print(
         f"Measured {r['native_samples']} native samples and matched {r['verified_boundaries']} boundaries."
     )
+    if args.require_finger_limits:
+        print(json.dumps(r["finger_limits"], indent=2))
+        if not r["finger_limits"]["passed"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":
