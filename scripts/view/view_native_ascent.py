@@ -83,7 +83,25 @@ class Cameras:
         return np.concatenate(pictures, axis=1)
 
 
-def panel(pixels, trace, i, receipt, foot_detail=False):
+def finger_caption(run, recording_sha256, audit):
+    """Only show full-run peaks from the commands used for this recording."""
+    recording = json.loads((run / "recording.json").read_bytes())
+    report = json.loads(audit.read_bytes())
+    if (
+        recording["recording_sha256"] != recording_sha256
+        or recording["command_sha256"] != report["command_sha256"]
+    ):
+        raise ValueError("The hand-load audit comes from a different run")
+    limits = report["finger_limits"]
+    force = limits["left_pinky_peak_resultant_N"]["value"]
+    excursion = limits["right_thumb_peak_excursion_deg"]["value"]
+    return (
+        f"Full-run peaks    Left little finger {force:.3f} N"
+        f"    Right thumb overtravel {excursion:.3f}°"
+    )
+
+
+def panel(pixels, trace, i, receipt, foot_detail=False, finger_label=""):
     image = Image.new("RGB", (3 * SIZE, 480), "#16242b")
     image.paste(Image.fromarray(pixels), (0, 24))
     d = ImageDraw.Draw(image)
@@ -116,6 +134,8 @@ def panel(pixels, trace, i, receipt, foot_detail=False):
     detail, color = verdict_label(receipt, t)
     d.text((610, 428), detail, fill=color)
     d.text((9, 466), unfinished_shift_label(trace, i, receipt), fill="#edc09d")
+    if finger_label:
+        d.text((610, 466), finger_label, fill="white")
     return np.asarray(image)
 
 
@@ -185,11 +205,25 @@ def frame_scenery(model, data, trace, i, sole):
         trace["gap"][i] = distances[0]
 
 
-def render(run, verification, out, fps=15, wide_clearance=False, *, foot_detail=False):
+def render(
+    run,
+    verification,
+    out,
+    fps=15,
+    wide_clearance=False,
+    *,
+    foot_detail=False,
+    hand_load_audit=None,
+):
     run, verification, out = map(Path, (run, verification, out))
     if fps <= 0:
         raise ValueError("Frame rate must be positive")
     r, a = native_inputs(run, verification)
+    finger_label = (
+        finger_caption(run, r["recording_sha256"], Path(hand_load_audit))
+        if hand_load_audit
+        else ""
+    )
     clock = a["time"]
     model = load_launch_model()
     data = mujoco.MjData(model)
@@ -206,7 +240,14 @@ def render(run, verification, out, fps=15, wide_clearance=False, *, foot_detail=
         for i in frames:
             frame_scenery(model, data, a, i, sole)
             writer.append_data(
-                panel(cams.render(model, data, renderer), a, i, r, foot_detail)
+                panel(
+                    cams.render(model, data, renderer),
+                    a,
+                    i,
+                    r,
+                    foot_detail,
+                    finger_label,
+                )
             )
     meta = {
         "recording_sha256": r["recording_sha256"],
@@ -228,6 +269,9 @@ def render(run, verification, out, fps=15, wide_clearance=False, *, foot_detail=
         "wide_left_sole_query_bound_m": sole.query_bound_m if sole else None,
         "method": "Original recorded native qpos; signed force from independent contact solver replay. Each view shows the same native sample.",
     }
+    if hand_load_audit:
+        meta["hand_load_audit_sha256"] = file_hash(hand_load_audit)
+        meta["finger_caption"] = finger_label
     out.with_suffix(".json").write_text(json.dumps(meta, indent=2) + "\n")
     return meta
 
@@ -238,6 +282,11 @@ def main():
     p.add_argument("--verification", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--fps", type=float, default=15)
+    p.add_argument(
+        "--hand-load-audit",
+        type=Path,
+        help="Show the measured full-run finger force and thumb excursion.",
+    )
     p.add_argument(
         "--foot-detail",
         action="store_true",
@@ -257,6 +306,7 @@ def main():
             args.fps,
             args.wide_clearance,
             foot_detail=args.foot_detail,
+            hand_load_audit=args.hand_load_audit,
         )["video_sha256"]
     )
 

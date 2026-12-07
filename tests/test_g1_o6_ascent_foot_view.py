@@ -1,7 +1,36 @@
+import json
 from pathlib import Path
 
 import imageio.v2 as imageio
 import numpy as np
+import pytest
+
+
+def test_video_finger_caption_uses_the_recorded_commands(tmp_path):
+    from scripts.view.view_native_ascent import finger_caption
+
+    audit = tmp_path / "load_audit.json"
+    recording = {"command_sha256": "abc", "recording_sha256": "def"}
+    (tmp_path / "recording.json").write_text(json.dumps(recording))
+    audit.write_text(
+        json.dumps(
+            {
+                "command_sha256": "abc",
+                "finger_limits": {
+                    "left_pinky_peak_resultant_N": {"value": 23.6942},
+                    "right_thumb_peak_excursion_deg": {"value": 2.28276},
+                },
+            }
+        )
+    )
+    caption = finger_caption(tmp_path, "def", audit)
+    assert "23.694 N" in caption and "2.283" in caption and "overtravel" in caption
+    with pytest.raises(ValueError, match="different"):
+        finger_caption(tmp_path, "unrelated", audit)
+    recording["command_sha256"] = "other"
+    (tmp_path / "recording.json").write_text(json.dumps(recording))
+    with pytest.raises(ValueError, match="different"):
+        finger_caption(tmp_path, "def", audit)
 
 
 def test_swing_camera_replays_the_same_native_sample(tmp_path):
