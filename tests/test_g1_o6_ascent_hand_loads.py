@@ -18,6 +18,9 @@ def test_finger_limits_use_friction_and_all_right_thumb_axes():
         for axis in ("cmc_pitch", "cmc_yaw", "ip")
     }
     assert finger_limits(left, angles)["passed"]
+    left["pinky"]["resultant_all_external_N"] = {"value": 25.2, "at_s": 0.8}
+    assert not finger_limits(left, angles)["left_pinky_below_25_N"]
+    del left["pinky"]["resultant_all_external_N"]
     left["pinky"]["resultant_all_segments_N"]["value"] = 25.0
     result = finger_limits(left, angles)
     assert not result["passed"] and not result["left_pinky_below_25_N"]
@@ -40,6 +43,35 @@ def test_exact_boundary_includes_velocity_and_reports_tick():
     sample["qvel"][1, 0] = np.nan
     with pytest.raises(ValueError, match="qvel.*boundary 1"):
         check_boundary(np.zeros(3), np.zeros(2), sample, 1)
+
+
+def test_left_little_force_includes_friction_on_a_ladder_rail():
+    from scripts.g1_o6_ascent_hand_loads import contact_pairs, measure_contacts
+
+    model = mujoco.MjModel.from_xml_string("""
+        <mujoco><worldbody>
+          <geom name="rail" type="plane" size="1 1 .1"/>
+          <body name="pelvis" pos="0 0 .009">
+            <freejoint/><geom name="pad" size=".01" mass=".1"/><site name="tip"/>
+          </body>
+        </worldbody></mujoco>
+    """)
+    data = mujoco.MjData(model)
+    data.qvel[0] = 0.1
+    mujoco.mj_step(model, data)
+    assert data.ncon == 1
+    wrench = np.empty(6)
+    mujoco.mj_contactForce(model, data, 0, wrench)
+    contact = data.contact[0]
+    sign = 1 if contact.geom[1] == model.geom("pad").id else -1
+    expected = sign * contact.frame.reshape(3, 3).T @ wrench[:3]
+    assert np.linalg.norm(expected) > wrench[0]
+    pairs = contact_pairs(model, {model.geom("pad").id: (0, 0)}, {0})
+    sample = (np.zeros(1), np.zeros((1, 3)), np.full(1, np.inf), np.zeros(1))
+    little = np.zeros(3)
+    measure_contacts(model, data, pairs, sample, little, wrench)
+    np.testing.assert_allclose(little, expected)
+    np.testing.assert_array_equal(sample[1], 0.0)
 
 
 def test_segment_forces_and_terminal_mount_metrics():

@@ -62,20 +62,36 @@ def finger_geometry(model):
     return links, geometry
 
 
-def measure_contacts(model, data, groups, rungs, sample, wrench):
+def contact_pairs(model, groups, little_links):
+    """Map external contact pairs to their finger link and world-frame force sign."""
+    pelvis = model.body("pelvis").id
+    surfaces = np.flatnonzero(model.body_rootid[model.geom_bodyid] != pelvis)
+    pairs = {}
+    for surface in surfaces:
+        rung = (model.geom(surface).name or "").startswith("left_ladder_rung_")
+        for geom, (link, tip) in groups.items():
+            little = link in little_links
+            if rung or little:
+                pairs[surface, geom] = link, tip, 1, rung, little
+                pairs[geom, surface] = link, tip, -1, rung, little
+    return pairs
+
+
+def measure_contacts(model, data, pairs, sample, little_force, wrench):
     normal, vector, nearest, farthest = sample
     for i, contact in enumerate(data.contact):
-        a, b = contact.geom
-        if a in rungs and b in groups:
-            hand, sign = b, 1
-        elif b in rungs and a in groups:
-            hand, sign = a, -1
-        else:
+        pair = pairs.get(tuple(contact.geom))
+        if pair is None:
             continue
-        link, tip = groups[hand]
+        link, tip, sign, rung, little = pair
         mujoco.mj_contactForce(model, data, i, wrench)
+        world_force = sign * contact.frame.reshape(3, 3).T @ wrench[:3]
+        if little:
+            little_force += world_force
+        if not rung:
+            continue
         normal[link] += wrench[0]
-        vector[link] += sign * contact.frame.reshape(3, 3).T @ wrench[:3]
+        vector[link] += world_force
         if wrench[0] >= LOADED_N:
             distance = np.linalg.norm(contact.pos - data.site_xpos[tip])
             nearest[link] = min(nearest[link], distance)
@@ -101,11 +117,10 @@ def replay(env, stream):
     ticks = len(stream["time"]) - 1
     count = ticks * steps
     links, groups = finger_geometry(model)
-    rungs = {
-        i
-        for i in range(model.ngeom)
-        if (model.geom(i).name or "").startswith("left_ladder_rung_")
+    left_little = {
+        i for i, row in enumerate(links) if row[1:3] == (0, FINGERS.index("pinky"))
     }
+    pairs = contact_pairs(model, groups, left_little)
     joints = np.flatnonzero(model.jnt_limited)
     positions, velocities = model.jnt_qposadr[joints], model.jnt_dofadr[joints]
     sensors = [
@@ -116,6 +131,7 @@ def replay(env, stream):
         time=np.arange(count) * dt,
         link_normal_N=np.zeros((count, len(links))),
         link_force_world_N=np.zeros((count, len(links), 3)),
+        left_little_external_force_N=np.zeros((count, 3)),
         tip_distance_min_m=np.full((count, len(links)), np.inf),
         tip_distance_max_m=np.zeros((count, len(links))),
         mount_wrench=np.empty((count, 2, 2, 3)),
@@ -149,9 +165,9 @@ def replay(env, stream):
             measure_contacts(
                 model,
                 data,
-                groups,
-                rungs,
+                pairs,
                 [trace[k][i] for k in contact_fields],
+                trace["left_little_external_force_N"][i],
                 wrench,
             )
         mujoco.mj_forward(model, data)
@@ -256,8 +272,9 @@ def joint_measures(trace, stream, dt):
 
 
 def finger_limits(left_hand, angles):
-    """Check the whole little finger's rung reaction and the three right thumb axes."""
-    pinky = left_hand["pinky"]["resultant_all_segments_N"]
+    """Check the whole little finger's external reaction and the three right thumb axes."""
+    digit = left_hand["pinky"]
+    pinky = digit.get("resultant_all_external_N", digit["resultant_all_segments_N"])
     excursions = (
         {"joint": name, "direction": end, **angles[name][end]}
         for name in (
@@ -299,6 +316,9 @@ def audit(commands, out, *, trace=False):
         )
         for i, side in enumerate(SIDES)
     }
+    hands["left"]["pinky"]["resultant_all_external_N"] = peak(
+        np.linalg.norm(a["left_little_external_force_N"], axis=1), dt
+    )
     links = {
         str(name): dict(
             normal_N=peak(a["link_normal_N"][:, i], dt),
@@ -320,7 +340,13 @@ def audit(commands, out, *, trace=False):
         angles=angles,
         drives=drives,
         finger_limits=finger_limits(hands["left"], angles),
-        method="Digit loads sum rung contacts by physical collision link. Resultants include friction. Wrist sensors measure parent-on-hand wrench at the mount. The rigid contact model supplies force but no measured pressure area. Terminal means use the last two seconds or the full duration for shorter archives.",
+        method=(
+            "Digit loads sum rung contacts by physical collision link. The additional "
+            "left little-finger limit includes every external contact surface. All "
+            "resultants include friction. Wrist sensors measure parent-on-hand wrench "
+            "at the mount. Terminal means use the last two seconds or the full duration "
+            "for shorter archives."
+        ),
     )
     out.mkdir(exist_ok=True, parents=True)
     (out / "load_audit.json").write_text(
