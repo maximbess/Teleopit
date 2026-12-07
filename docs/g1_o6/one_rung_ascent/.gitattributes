@@ -15,3 +15,4 @@ second_foot/grasp/upper/verification.json -text
 second_foot/grasp/upper/hand_release.json -text
 second_foot/grasp/raised_reach/*.json -text
 hand_loads/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
+finger_limits/*.json -text whitespace=trailing-space,space-before-tab,cr-at-eol
