@@ -14,7 +14,7 @@ The maximum rung reaction on the left little finger fell from 41.08244 N to **24
 
 The largest right-thumb excursion was 2.05258° at 18.911 s. The previous ascent reached 3.00677° at 18.123 s.
 
-The right thumb IP stayed outside its range for a cumulative 25.883 s, down from 39.507 s. A separate trajectory kept all three thumb joints in range from launch until both feet confirmed support on rung 3. [Both-foot transfer measurements](EXPERIMENT_LOG.md#reproduce-both-foot-transfers-with-the-right-thumb-in-range)
+The right thumb IP stayed outside its range for a cumulative 25.883 s, down from 39.507 s. A separate 27.100 s trajectory kept all three joints in range through both foot transfers and a measured right-hand release. Its left little finger peaked at 21.786 N. [Right-hand release measurements](EXPERIMENT_LOG.md#right-hand-release-with-both-finger-limits-satisfied)
 
 ![Full ascent comparison of left little-finger force and right thumb IP extension](finger_limits.png)
 

@@ -1,0 +1,67 @@
+{
+  "command_sha256": "0a402898ebda4a52a3914f524f33161151b4d6bc4ce9e03fe8cc591f39c63add",
+  "duration_s": 27.1,
+  "measurement_interval_s": 0.001,
+  "max_boundary_state_error": 0,
+  "first_native_open_and_detached_s": 27.013,
+  "first_native_open_and_at_least_5mm_with_three_anchors_s": 27.013,
+  "native_samples_open_at_least_5mm_with_three_anchors": 87,
+  "max_gap_while_open_detached_supported_mm": 27.238133348592484,
+  "last_native_open_sample": {
+    "time_s": 27.099,
+    "fully_open": true,
+    "encoders_rad": [
+      0.04660385580241869,
+      0.033264180349833444,
+      0.012279063876865087,
+      0.01348591027704919,
+      0.008034833966917326,
+      0.011907613938385804
+    ],
+    "right_hand_any_rung_contact": false,
+    "right_source_resultant_N": 0.0,
+    "right_hand_environment_gap_mm": 27.228656463815433,
+    "three_anchors_stable": true
+  },
+  "end_boundary_gap_mm": 27.22785622296287,
+  "native_minimum_gap_over_confirmed_open_samples_mm": 17.291495212750753,
+  "native_maximum_gap_over_confirmed_open_samples_mm": 27.238133348592484,
+  "native_confirmation_start_s": 27.013,
+  "native_confirmation_end_s": 27.099,
+  "native_measurements_sha256": "4ea47d62bd665ed96ac389c3701d634bc1dceb16b2774b12a4f89c249a57c92d",
+  "hold_final_targets_after_recording": {
+    "t_s": 27.102,
+    "left_hand_left_foot_right_foot_stable": [
+      false,
+      true,
+      true
+    ],
+    "left_hand_group_normal_N": [
+      0.0,
+      2.0125044546684623,
+      2.0231891129559445,
+      2.0930739873954005,
+      16.611926226779836
+    ],
+    "slip_m_per_s": [
+      0.005997609847088433,
+      0.010444620502933733,
+      0.007288516776118379
+    ],
+    "moving_hand_source_resultant_N": 0.0,
+    "moving_hand_any_rung_contact": false,
+    "pelvis_linear_velocity_m_per_s": [
+      -0.32731506688822765,
+      0.4945206395074879,
+      -0.10546751747276475
+    ],
+    "wrong_contact": [],
+    "left_hand_digit_order": [
+      "thumb",
+      "index",
+      "middle",
+      "ring",
+      "little"
+    ]
+  }
+}

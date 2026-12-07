@@ -1,0 +1,2228 @@
+{
+  "source": "commands.npz",
+  "command_sha256": "0a402898ebda4a52a3914f524f33161151b4d6bc4ce9e03fe8cc591f39c63add",
+  "native_dt_s": 0.001,
+  "native_samples": 27100,
+  "terminal_window_s": 2.0,
+  "verified_boundaries": 1356,
+  "launch_position_error": 0.0,
+  "hands": {
+    "left": {
+      "thumb": {
+        "max_normal_N": {
+          "value": 29.26584315838297,
+          "at_s": 25.28
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          0.0,
+          29.26584315838297
+        ],
+        "tip_distance_range_mm_at_peak": [
+          30.34909687816143,
+          30.34909687816143
+        ],
+        "distal_peak_normal_N": {
+          "value": 2.382499842665538,
+          "at_s": 0.719
+        },
+        "proximal_peak_normal_N": {
+          "value": 29.26584315838297,
+          "at_s": 25.28
+        },
+        "distal_peak_resultant_N": {
+          "value": 3.304075191494445,
+          "at_s": 0.719
+        },
+        "proximal_peak_resultant_N": {
+          "value": 33.11783107177232,
+          "at_s": 18.02
+        },
+        "resultant_all_segments_N": {
+          "value": 33.11783107177232,
+          "at_s": 18.02
+        }
+      },
+      "index": {
+        "max_normal_N": {
+          "value": 13.474689041306032,
+          "at_s": 26.043
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          13.474689041306032,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          9.479834280196265,
+          9.479834280196265
+        ],
+        "distal_peak_normal_N": {
+          "value": 13.474689041306032,
+          "at_s": 26.043
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 15.775743436508844,
+          "at_s": 26.043
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 15.775743436508844,
+          "at_s": 26.043
+        }
+      },
+      "middle": {
+        "max_normal_N": {
+          "value": 14.939431132354482,
+          "at_s": 26.739
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          14.939431132354482,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          8.86092265164054,
+          8.86092265164054
+        ],
+        "distal_peak_normal_N": {
+          "value": 14.939431132354482,
+          "at_s": 26.739
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 14.941278838942473,
+          "at_s": 26.739
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 14.941278838942473,
+          "at_s": 26.739
+        }
+      },
+      "ring": {
+        "max_normal_N": {
+          "value": 21.13565207571562,
+          "at_s": 24.808
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          21.13565207571562,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          8.808527719432647,
+          8.865070077117851
+        ],
+        "distal_peak_normal_N": {
+          "value": 21.13565207571562,
+          "at_s": 24.808
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 21.187295927904408,
+          "at_s": 24.808
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 21.187295927904408,
+          "at_s": 24.808
+        }
+      },
+      "pinky": {
+        "max_normal_N": {
+          "value": 21.530718447043945,
+          "at_s": 18.516000000000002
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          21.530718447043945,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          8.84834844356269,
+          8.84834844356269
+        ],
+        "distal_peak_normal_N": {
+          "value": 21.530718447043945,
+          "at_s": 18.516000000000002
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 21.786206443628352,
+          "at_s": 18.516000000000002
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 21.786206443628352,
+          "at_s": 18.516000000000002
+        },
+        "resultant_all_external_N": {
+          "value": 21.786206443628352,
+          "at_s": 18.516000000000002
+        }
+      },
+      "mount_force_N": {
+        "value": 21.884560547936243,
+        "at_s": 26.739,
+        "vector_mount_axes": [
+          -2.068770285240726,
+          1.6702646966651251,
+          -21.722439911903695
+        ]
+      },
+      "mount_moment_Nm": {
+        "value": 2.3526941404848305,
+        "at_s": 12.48,
+        "vector_mount_axes": [
+          1.567714690580917,
+          -0.08722758113885876,
+          -1.7520935239584383
+        ]
+      },
+      "sum_digit_normals_N": {
+        "value": 61.80384433059365,
+        "at_s": 24.808
+      },
+      "digit_contact_resultant_norm_N": {
+        "value": 24.70774125506587,
+        "at_s": 26.739
+      },
+      "terminal": {
+        "mean_mount_force_norm_N": 11.831654505769553,
+        "mean_mount_moment_norm_Nm": 0.8960571526102666,
+        "mean_sum_digit_normals_N": 40.86992103811364,
+        "mean_digit_contact_resultant_norm_N": 14.453085627171623
+      }
+    },
+    "right": {
+      "thumb": {
+        "max_normal_N": {
+          "value": 32.156332539960275,
+          "at_s": 9.504
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          0.0,
+          32.156332539960275
+        ],
+        "tip_distance_range_mm_at_peak": [
+          65.33461201876408,
+          65.33461201876408
+        ],
+        "distal_peak_normal_N": {
+          "value": 14.251261347779781,
+          "at_s": 26.121000000000002
+        },
+        "proximal_peak_normal_N": {
+          "value": 32.156332539960275,
+          "at_s": 9.504
+        },
+        "distal_peak_resultant_N": {
+          "value": 28.620422190833743,
+          "at_s": 26.121000000000002
+        },
+        "proximal_peak_resultant_N": {
+          "value": 36.49898928362597,
+          "at_s": 25.795
+        },
+        "resultant_all_segments_N": {
+          "value": 36.49898928362597,
+          "at_s": 25.795
+        }
+      },
+      "index": {
+        "max_normal_N": {
+          "value": 51.37948984531221,
+          "at_s": 26.112000000000002
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          51.37948984531221,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          11.569266310837842,
+          11.569266310837842
+        ],
+        "distal_peak_normal_N": {
+          "value": 51.37948984531221,
+          "at_s": 26.112000000000002
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 105.59881185386877,
+          "at_s": 26.112000000000002
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 105.59881185386877,
+          "at_s": 26.112000000000002
+        }
+      },
+      "middle": {
+        "max_normal_N": {
+          "value": 11.318274771019219,
+          "at_s": 25.828
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          11.318274771019219,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          9.506754274961196,
+          9.506754274961196
+        ],
+        "distal_peak_normal_N": {
+          "value": 11.318274771019219,
+          "at_s": 25.828
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 18.805432530653796,
+          "at_s": 25.847
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 18.805432530653796,
+          "at_s": 25.847
+        }
+      },
+      "ring": {
+        "max_normal_N": {
+          "value": 10.994279509213172,
+          "at_s": 11.416
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          10.994279509213172,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          9.482797177935224,
+          9.482797177935224
+        ],
+        "distal_peak_normal_N": {
+          "value": 10.994279509213172,
+          "at_s": 11.416
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 13.094753625167526,
+          "at_s": 18.2
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 13.094753625167526,
+          "at_s": 18.2
+        }
+      },
+      "pinky": {
+        "max_normal_N": {
+          "value": 16.160678669628407,
+          "at_s": 18.231
+        },
+        "distal_and_proximal_normal_N_at_peak": [
+          16.160678669628407,
+          0.0
+        ],
+        "tip_distance_range_mm_at_peak": [
+          9.476543895227904,
+          10.099511650643654
+        ],
+        "distal_peak_normal_N": {
+          "value": 16.160678669628407,
+          "at_s": 18.231
+        },
+        "proximal_peak_normal_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "distal_peak_resultant_N": {
+          "value": 23.62938972891756,
+          "at_s": 18.231
+        },
+        "proximal_peak_resultant_N": {
+          "value": 0.0,
+          "at_s": 0.0
+        },
+        "resultant_all_segments_N": {
+          "value": 23.62938972891756,
+          "at_s": 18.231
+        }
+      },
+      "mount_force_N": {
+        "value": 46.41011933318185,
+        "at_s": 26.112000000000002,
+        "vector_mount_axes": [
+          -22.9142870264116,
+          39.648883197919545,
+          -7.53662309984634
+        ]
+      },
+      "mount_moment_Nm": {
+        "value": 8.642997008135268,
+        "at_s": 26.112000000000002,
+        "vector_mount_axes": [
+          -6.204848570272568,
+          -1.7233335608031002,
+          5.7646659001915594
+        ]
+      },
+      "sum_digit_normals_N": {
+        "value": 64.56049707518915,
+        "at_s": 9.31
+      },
+      "digit_contact_resultant_norm_N": {
+        "value": 105.59881185386877,
+        "at_s": 26.112000000000002
+      },
+      "terminal": {
+        "mean_mount_force_norm_N": 13.602505623452426,
+        "mean_mount_moment_norm_Nm": 1.2147005179655952,
+        "mean_sum_digit_normals_N": 13.429898830508494,
+        "mean_digit_contact_resultant_norm_N": 12.550131443690049
+      }
+    }
+  },
+  "links": {
+    "left_o6_lh_thumb_metacarpals_base2": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "left_o6_lh_thumb_metacarpals": {
+      "normal_N": {
+        "value": 29.26584315838297,
+        "at_s": 25.28
+      },
+      "resultant_N": {
+        "value": 33.11783107177232,
+        "at_s": 18.02
+      }
+    },
+    "left_o6_lh_thumb_distal": {
+      "normal_N": {
+        "value": 2.382499842665538,
+        "at_s": 0.719
+      },
+      "resultant_N": {
+        "value": 3.304075191494445,
+        "at_s": 0.719
+      }
+    },
+    "left_o6_lh_index_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "left_o6_lh_index_distal": {
+      "normal_N": {
+        "value": 13.474689041306032,
+        "at_s": 26.043
+      },
+      "resultant_N": {
+        "value": 15.775743436508844,
+        "at_s": 26.043
+      }
+    },
+    "left_o6_lh_middle_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "left_o6_lh_middle_distal": {
+      "normal_N": {
+        "value": 14.939431132354482,
+        "at_s": 26.739
+      },
+      "resultant_N": {
+        "value": 14.941278838942473,
+        "at_s": 26.739
+      }
+    },
+    "left_o6_lh_ring_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "left_o6_lh_ring_distal": {
+      "normal_N": {
+        "value": 21.13565207571562,
+        "at_s": 24.808
+      },
+      "resultant_N": {
+        "value": 21.187295927904408,
+        "at_s": 24.808
+      }
+    },
+    "left_o6_lh_pinky_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "left_o6_lh_pinky_distal": {
+      "normal_N": {
+        "value": 21.530718447043945,
+        "at_s": 18.516000000000002
+      },
+      "resultant_N": {
+        "value": 21.786206443628352,
+        "at_s": 18.516000000000002
+      }
+    },
+    "right_o6_rh_thumb_metacarpals_base2": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "right_o6_rh_thumb_metacarpals": {
+      "normal_N": {
+        "value": 32.156332539960275,
+        "at_s": 9.504
+      },
+      "resultant_N": {
+        "value": 36.49898928362597,
+        "at_s": 25.795
+      }
+    },
+    "right_o6_rh_thumb_distal": {
+      "normal_N": {
+        "value": 14.251261347779781,
+        "at_s": 26.121000000000002
+      },
+      "resultant_N": {
+        "value": 28.620422190833743,
+        "at_s": 26.121000000000002
+      }
+    },
+    "right_o6_rh_index_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "right_o6_rh_index_distal": {
+      "normal_N": {
+        "value": 51.37948984531221,
+        "at_s": 26.112000000000002
+      },
+      "resultant_N": {
+        "value": 105.59881185386877,
+        "at_s": 26.112000000000002
+      }
+    },
+    "right_o6_rh_middle_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "right_o6_rh_middle_distal": {
+      "normal_N": {
+        "value": 11.318274771019219,
+        "at_s": 25.828
+      },
+      "resultant_N": {
+        "value": 18.805432530653796,
+        "at_s": 25.847
+      }
+    },
+    "right_o6_rh_ring_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "right_o6_rh_ring_distal": {
+      "normal_N": {
+        "value": 10.994279509213172,
+        "at_s": 11.416
+      },
+      "resultant_N": {
+        "value": 13.094753625167526,
+        "at_s": 18.2
+      }
+    },
+    "right_o6_rh_pinky_proximal": {
+      "normal_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "resultant_N": {
+        "value": 0.0,
+        "at_s": 0.0
+      }
+    },
+    "right_o6_rh_pinky_distal": {
+      "normal_N": {
+        "value": 16.160678669628407,
+        "at_s": 18.231
+      },
+      "resultant_N": {
+        "value": 23.62938972891756,
+        "at_s": 18.231
+      }
+    }
+  },
+  "angles": {
+    "left_hip_pitch_joint": {
+      "min_deg": -17.983576671958758,
+      "max_deg": 14.818251673349929,
+      "bounds_deg": [
+        -144.99842921375742,
+        165.00038584177446
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.8690329441580623,
+        "at_s": 27.088
+      }
+    },
+    "left_hip_roll_joint": {
+      "min_deg": -7.875219169562543,
+      "max_deg": 53.978550260609666,
+      "bounds_deg": [
+        -30.0000701530499,
+        170.00230739326656
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.7716071841007975,
+        "at_s": 21.93
+      }
+    },
+    "left_hip_yaw_joint": {
+      "min_deg": 0.023171969505791885,
+      "max_deg": 97.74039432686567,
+      "bounds_deg": [
+        -157.9988415852758,
+        157.9988415852758
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.0430282247165217,
+        "at_s": 19.627
+      }
+    },
+    "left_knee_joint": {
+      "min_deg": 0.12207222329626574,
+      "max_deg": 90.65756750825238,
+      "bounds_deg": [
+        -5.000030790768155,
+        165.00038584177446
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.0582599227539773,
+        "at_s": 17.749
+      }
+    },
+    "left_ankle_pitch_joint": {
+      "min_deg": -48.50551231632635,
+      "max_deg": 3.750668419855933,
+      "bounds_deg": [
+        -50.000307907681545,
+        30.0000701530499
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.1745484327756248,
+        "at_s": 17.749
+      }
+    },
+    "left_ankle_roll_joint": {
+      "min_deg": -15.001925894361731,
+      "max_deg": 9.543398841568285,
+      "bounds_deg": [
+        -15.00003507652495,
+        15.00003507652495
+      ],
+      "undertravel_deg": {
+        "value": 0.0018908178367809114,
+        "at_s": 21.96
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.028,
+      "peak_actual_speed_rad_s": {
+        "value": 0.8532656441452575,
+        "at_s": 21.386
+      }
+    },
+    "right_hip_pitch_joint": {
+      "min_deg": -44.86884309679564,
+      "max_deg": -1.141459986097965,
+      "bounds_deg": [
+        -144.99842921375742,
+        165.00038584177446
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.2142308511130335,
+        "at_s": 26.929000000000002
+      }
+    },
+    "right_hip_roll_joint": {
+      "min_deg": -74.95802616959513,
+      "max_deg": -0.2249733156081719,
+      "bounds_deg": [
+        -170.00230739326656,
+        30.0000701530499
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.9509052623888103,
+        "at_s": 17.87
+      }
+    },
+    "right_hip_yaw_joint": {
+      "min_deg": -93.58065302344559,
+      "max_deg": 3.528901286384294,
+      "bounds_deg": [
+        -157.9988415852758,
+        157.9988415852758
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.823067302228813,
+        "at_s": 26.971
+      }
+    },
+    "right_knee_joint": {
+      "min_deg": 0.202481987332263,
+      "max_deg": 118.57838769381013,
+      "bounds_deg": [
+        -5.000030790768155,
+        165.00038584177446
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.1113745234784584,
+        "at_s": 27.089000000000002
+      }
+    },
+    "right_ankle_pitch_joint": {
+      "min_deg": -50.22552223272071,
+      "max_deg": 4.055482589147079,
+      "bounds_deg": [
+        -50.000307907681545,
+        30.0000701530499
+      ],
+      "undertravel_deg": {
+        "value": 0.22521432503916117,
+        "at_s": 24.843
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.23600000000000002,
+      "peak_actual_speed_rad_s": {
+        "value": 1.1147952488235042,
+        "at_s": 26.975
+      }
+    },
+    "right_ankle_roll_joint": {
+      "min_deg": -15.538384365543585,
+      "max_deg": 9.49670283968482,
+      "bounds_deg": [
+        -15.00003507652495,
+        15.00003507652495
+      ],
+      "undertravel_deg": {
+        "value": 0.538349289018635,
+        "at_s": 27.097
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 3.314,
+      "peak_actual_speed_rad_s": {
+        "value": 0.8944087288643658,
+        "at_s": 26.887
+      }
+    },
+    "waist_yaw_joint": {
+      "min_deg": -0.09241349568132369,
+      "max_deg": 28.007118491211603,
+      "bounds_deg": [
+        -150.00035076524952,
+        150.00035076524952
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.9017155133222325,
+        "at_s": 27.09
+      }
+    },
+    "waist_roll_joint": {
+      "min_deg": -29.486697115380828,
+      "max_deg": 5.682842954871894,
+      "bounds_deg": [
+        -29.79380534680281,
+        29.79380534680281
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.7729767431692056,
+        "at_s": 17.95
+      }
+    },
+    "waist_pitch_joint": {
+      "min_deg": 16.53507627811837,
+      "max_deg": 29.995125095123147,
+      "bounds_deg": [
+        -29.79380534680281,
+        29.79380534680281
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.20131974832033706,
+        "at_s": 17.786
+      },
+      "outside_time_s": 2.734,
+      "peak_actual_speed_rad_s": {
+        "value": 0.6386805739348406,
+        "at_s": 26.732
+      }
+    },
+    "left_shoulder_pitch_joint": {
+      "min_deg": -135.26897815838203,
+      "max_deg": -90.90801199754264,
+      "bounds_deg": [
+        -176.9981220718139,
+        153.00264961173502
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.7132460339283322,
+        "at_s": 17.75
+      }
+    },
+    "left_shoulder_roll_joint": {
+      "min_deg": 23.9212238768911,
+      "max_deg": 45.24794124846216,
+      "bounds_deg": [
+        -90.99715702267734,
+        129.00144757370487
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 2.2223103067302175,
+        "at_s": 27.093
+      }
+    },
+    "left_shoulder_yaw_joint": {
+      "min_deg": -7.508556099010598,
+      "max_deg": 9.33217211669851,
+      "bounds_deg": [
+        -150.00035076524952,
+        150.00035076524952
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.7456182208472621,
+        "at_s": 18.089
+      }
+    },
+    "left_elbow_joint": {
+      "min_deg": 14.13907688992574,
+      "max_deg": 47.54943005034783,
+      "bounds_deg": [
+        -60.0001403060998,
+        120.0002806121996
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.9945098482050032,
+        "at_s": 27.099
+      }
+    },
+    "left_wrist_roll_joint": {
+      "min_deg": -37.41201979030417,
+      "max_deg": -10.967721253414526,
+      "bounds_deg": [
+        -112.99988227129123,
+        112.99988227129123
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.8811313636875332,
+        "at_s": 27.025000000000002
+      }
+    },
+    "left_wrist_pitch_joint": {
+      "min_deg": -15.362103055560146,
+      "max_deg": 6.769986283894907,
+      "bounds_deg": [
+        -92.5000253193055,
+        92.5000253193055
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.6057433869407276,
+        "at_s": 17.847
+      }
+    },
+    "left_wrist_yaw_joint": {
+      "min_deg": -43.04477270030709,
+      "max_deg": -11.452237816528319,
+      "bounds_deg": [
+        -92.5000253193055,
+        92.5000253193055
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.5067597797976271,
+        "at_s": 26.8
+      }
+    },
+    "left_o6_lh_thumb_cmc_yaw": {
+      "min_deg": 28.137193914226163,
+      "max_deg": 49.35181875649091,
+      "bounds_deg": [
+        0.0,
+        77.92226013779197
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.18793166449065477,
+        "at_s": 9.169
+      }
+    },
+    "left_o6_lh_thumb_cmc_pitch": {
+      "min_deg": -1.2819725890354967,
+      "max_deg": 8.972192159639294,
+      "bounds_deg": [
+        0.0,
+        33.231552117587746
+      ],
+      "undertravel_deg": {
+        "value": 1.2819725890354967,
+        "at_s": 25.124
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 17.531,
+      "peak_actual_speed_rad_s": {
+        "value": 0.15235112166496229,
+        "at_s": 27.099
+      }
+    },
+    "left_o6_lh_thumb_ip": {
+      "min_deg": -2.3841669663558593,
+      "max_deg": 16.68829805784017,
+      "bounds_deg": [
+        0.0,
+        61.879441874128915
+      ],
+      "undertravel_deg": {
+        "value": 2.3841669663558593,
+        "at_s": 25.124
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 17.531,
+      "peak_actual_speed_rad_s": {
+        "value": 0.283133311516444,
+        "at_s": 27.099
+      }
+    },
+    "left_o6_lh_index_mcp_pitch": {
+      "min_deg": 48.060602745616045,
+      "max_deg": 60.02406616737073,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.09719142139053992,
+        "at_s": 27.099
+      }
+    },
+    "left_o6_lh_index_dip": {
+      "min_deg": 42.773869128318694,
+      "max_deg": 53.4214006622999,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.08640400213119152,
+        "at_s": 27.099
+      }
+    },
+    "left_o6_lh_middle_mcp_pitch": {
+      "min_deg": 56.90244579077813,
+      "max_deg": 74.65658077185714,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.10904154005128203,
+        "at_s": 17.853
+      }
+    },
+    "left_o6_lh_middle_dip": {
+      "min_deg": 50.643138897515925,
+      "max_deg": 66.44413346025085,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.09716839443961314,
+        "at_s": 17.853
+      }
+    },
+    "left_o6_lh_ring_mcp_pitch": {
+      "min_deg": 59.384816519517415,
+      "max_deg": 78.54356758517476,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.18386215114508545,
+        "at_s": 17.868000000000002
+      }
+    },
+    "left_o6_lh_ring_dip": {
+      "min_deg": 52.852435890490156,
+      "max_deg": 69.90348943160787,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.16362143096427761,
+        "at_s": 17.868000000000002
+      }
+    },
+    "left_o6_lh_pinky_mcp_pitch": {
+      "min_deg": 59.615869543225465,
+      "max_deg": 75.61604475540122,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.2396902119023546,
+        "at_s": 17.87
+      }
+    },
+    "left_o6_lh_pinky_dip": {
+      "min_deg": 53.058060726211984,
+      "max_deg": 67.2981729256075,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.21331087396917647,
+        "at_s": 17.87
+      }
+    },
+    "right_shoulder_pitch_joint": {
+      "min_deg": -153.4564246424649,
+      "max_deg": -88.88594821267748,
+      "bounds_deg": [
+        -176.9981220718139,
+        153.00264961173502
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.6176196039285593,
+        "at_s": 26.26
+      }
+    },
+    "right_shoulder_roll_joint": {
+      "min_deg": -58.48357272595546,
+      "max_deg": 15.389712973939172,
+      "bounds_deg": [
+        -129.00144757370487,
+        90.99715702267734
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.8339019056395047,
+        "at_s": 26.28
+      }
+    },
+    "right_shoulder_yaw_joint": {
+      "min_deg": -23.954375984279118,
+      "max_deg": 18.47393299511992,
+      "bounds_deg": [
+        -150.00035076524952,
+        150.00035076524952
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 2.1434076499160266,
+        "at_s": 26.16
+      }
+    },
+    "right_elbow_joint": {
+      "min_deg": 45.12615411489001,
+      "max_deg": 76.81824567598237,
+      "bounds_deg": [
+        -60.0001403060998,
+        120.0002806121996
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.0896984189966479,
+        "at_s": 27.097
+      }
+    },
+    "right_wrist_roll_joint": {
+      "min_deg": 18.747475218084748,
+      "max_deg": 48.80965213554427,
+      "bounds_deg": [
+        -112.99988227129123,
+        112.99988227129123
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.3956540223519884,
+        "at_s": 26.156
+      }
+    },
+    "right_wrist_pitch_joint": {
+      "min_deg": -72.08519237850241,
+      "max_deg": -14.078815962059402,
+      "bounds_deg": [
+        -92.5000253193055,
+        92.5000253193055
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 0.944351023330126,
+        "at_s": 18.068
+      }
+    },
+    "right_wrist_yaw_joint": {
+      "min_deg": 27.905349287446246,
+      "max_deg": 66.38738767675741,
+      "bounds_deg": [
+        -92.5000253193055,
+        92.5000253193055
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.1306294077591514,
+        "at_s": 26.112000000000002
+      }
+    },
+    "right_o6_rh_thumb_cmc_yaw": {
+      "min_deg": 1.7790668652176198,
+      "max_deg": 65.76257023598205,
+      "bounds_deg": [
+        0.0,
+        77.92226013779197
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 3.499093874795128,
+        "at_s": 26.097
+      }
+    },
+    "right_o6_rh_thumb_cmc_pitch": {
+      "min_deg": 0.02288094798250373,
+      "max_deg": 8.6829408900893,
+      "bounds_deg": [
+        0.0,
+        33.231552117587746
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.295203526604672,
+        "at_s": 26.1
+      }
+    },
+    "right_o6_rh_thumb_ip": {
+      "min_deg": 0.0431753870834725,
+      "max_deg": 16.150252078212844,
+      "bounds_deg": [
+        0.0,
+        61.879441874128915
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 2.415204177284956,
+        "at_s": 26.1
+      }
+    },
+    "right_o6_rh_index_mcp_pitch": {
+      "min_deg": 0.34510777508585333,
+      "max_deg": 54.703534341594455,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.1861734457803566,
+        "at_s": 26.169
+      }
+    },
+    "right_o6_rh_index_dip": {
+      "min_deg": 0.31011910998527004,
+      "max_deg": 48.686758938889284,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.0550306983799866,
+        "at_s": 26.169
+      }
+    },
+    "right_o6_rh_middle_mcp_pitch": {
+      "min_deg": 0.7726857417670213,
+      "max_deg": 63.148744468057586,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.501806588196056,
+        "at_s": 26.05
+      }
+    },
+    "right_o6_rh_middle_dip": {
+      "min_deg": 0.6894506248615733,
+      "max_deg": 56.20367665154258,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.3328001568428305,
+        "at_s": 26.05
+      }
+    },
+    "right_o6_rh_ring_mcp_pitch": {
+      "min_deg": 0.46036207539271967,
+      "max_deg": 65.59791608766035,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.7795342212560135,
+        "at_s": 25.97
+      }
+    },
+    "right_o6_rh_ring_dip": {
+      "min_deg": 0.4121616827063527,
+      "max_deg": 58.38163704071339,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.5760557417188292,
+        "at_s": 25.97
+      }
+    },
+    "right_o6_rh_pinky_mcp_pitch": {
+      "min_deg": 0.26821665459539007,
+      "max_deg": 66.90530925236743,
+      "bounds_deg": [
+        0.0,
+        91.67324722093173
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.4138232654821636,
+        "at_s": 25.95
+      }
+    },
+    "right_o6_rh_pinky_dip": {
+      "min_deg": 0.2425432135817114,
+      "max_deg": 59.54567126603816,
+      "bounds_deg": [
+        0.0,
+        81.93296470370773
+      ],
+      "undertravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "overtravel_deg": {
+        "value": 0.0,
+        "at_s": 0.0
+      },
+      "outside_time_s": 0.0,
+      "peak_actual_speed_rad_s": {
+        "value": 1.2537747485043582,
+        "at_s": 25.95
+      }
+    }
+  },
+  "drives": {
+    "left_hip_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 35.15180873643914,
+        "at_s": 10.120000000000001
+      },
+      "limits_Nm": [
+        -88.0,
+        88.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_hip_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 44.21337841901631,
+        "at_s": 9.28
+      },
+      "limits_Nm": [
+        -139.0,
+        139.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_hip_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 16.699636063359048,
+        "at_s": 9.98
+      },
+      "limits_Nm": [
+        -88.0,
+        88.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_knee_joint": {
+      "peak_abs_Nm": {
+        "value": 23.400333173404306,
+        "at_s": 25.82
+      },
+      "limits_Nm": [
+        -139.0,
+        139.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_ankle_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 23.57393329894933,
+        "at_s": 3.54
+      },
+      "limits_Nm": [
+        -50.0,
+        50.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_ankle_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 11.189723886129988,
+        "at_s": 10.42
+      },
+      "limits_Nm": [
+        -50.0,
+        50.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000002
+    },
+    "right_hip_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 43.642245241073034,
+        "at_s": 17.78
+      },
+      "limits_Nm": [
+        -88.0,
+        88.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_hip_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 52.44284394792058,
+        "at_s": 22.38
+      },
+      "limits_Nm": [
+        -139.0,
+        139.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_hip_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 28.08589341065261,
+        "at_s": 17.899
+      },
+      "limits_Nm": [
+        -88.0,
+        88.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_knee_joint": {
+      "peak_abs_Nm": {
+        "value": 82.43584254355542,
+        "at_s": 18.02
+      },
+      "limits_Nm": [
+        -139.0,
+        139.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_ankle_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 15.779168133755789,
+        "at_s": 26.328
+      },
+      "limits_Nm": [
+        -50.0,
+        50.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000064
+    },
+    "right_ankle_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 7.306835835114324,
+        "at_s": 26.381
+      },
+      "limits_Nm": [
+        -50.0,
+        50.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "waist_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 18.666184328132402,
+        "at_s": 18.98
+      },
+      "limits_Nm": [
+        -88.0,
+        88.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "waist_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 18.522594775290546,
+        "at_s": 18.001
+      },
+      "limits_Nm": [
+        -50.0,
+        50.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "waist_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 30.356300664623493,
+        "at_s": 25.84
+      },
+      "limits_Nm": [
+        -50.0,
+        50.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000002
+    },
+    "left_shoulder_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 10.362076326856421,
+        "at_s": 10.64
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_shoulder_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 4.114202738620893,
+        "at_s": 26.739
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_shoulder_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 2.2152649135349525,
+        "at_s": 26.68
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000002
+    },
+    "left_elbow_joint": {
+      "peak_abs_Nm": {
+        "value": 4.589416213782692,
+        "at_s": 12.3
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_wrist_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 1.2969334817286438,
+        "at_s": 12.569
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_wrist_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 1.1280281439935047,
+        "at_s": 11.28
+      },
+      "limits_Nm": [
+        -5.0,
+        5.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_wrist_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 2.183478407763902,
+        "at_s": 12.48
+      },
+      "limits_Nm": [
+        -5.0,
+        5.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_shoulder_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 12.036322133422203,
+        "at_s": 22.099
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_shoulder_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 12.023240676866646,
+        "at_s": 18.008
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_shoulder_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 9.288562940850017,
+        "at_s": 21.32
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000002
+    },
+    "right_elbow_joint": {
+      "peak_abs_Nm": {
+        "value": 4.571277281794039,
+        "at_s": 18.2
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_wrist_roll_joint": {
+      "peak_abs_Nm": {
+        "value": 4.387405135821806,
+        "at_s": 22.1
+      },
+      "limits_Nm": [
+        -25.0,
+        25.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_wrist_pitch_joint": {
+      "peak_abs_Nm": {
+        "value": 3.694443941992402,
+        "at_s": 9.92
+      },
+      "limits_Nm": [
+        -5.0,
+        5.0
+      ],
+      "time_at_limit_s": 0.0,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_wrist_yaw_joint": {
+      "peak_abs_Nm": {
+        "value": 5.0,
+        "at_s": 18.16
+      },
+      "limits_Nm": [
+        -5.0,
+        5.0
+      ],
+      "time_at_limit_s": 0.786,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_o6_lh_thumb_cmc_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.02
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 25.080000000000002,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_o6_lh_thumb_cmc_yaw_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.14
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 8.052,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_o6_lh_index_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.04
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 23.55,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_o6_lh_middle_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.06
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 19.232,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_o6_lh_ring_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.06
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 9.741,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "left_o6_lh_pinky_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.08
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 8.416,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_o6_rh_thumb_cmc_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 1.231
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 20.913,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_o6_rh_thumb_cmc_yaw_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.08
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 2.77,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_o6_rh_index_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 0.36
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 21.751,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_o6_rh_middle_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 0.38
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 18.48,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_o6_rh_ring_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.02
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 17.031,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    },
+    "right_o6_rh_pinky_mcp_pitch_servo": {
+      "peak_abs_Nm": {
+        "value": 0.35,
+        "at_s": 2.04
+      },
+      "limits_Nm": [
+        -0.35,
+        0.35
+      ],
+      "time_at_limit_s": 12.964,
+      "peak_target_speed_rad_s": 1.0000000000000009
+    }
+  },
+  "finger_limits": {
+    "passed": true,
+    "left_pinky_below_25_N": true,
+    "left_pinky_peak_resultant_N": {
+      "value": 21.786206443628352,
+      "at_s": 18.516000000000002
+    },
+    "right_thumb_in_range": true,
+    "right_thumb_peak_excursion_deg": {
+      "joint": "right_o6_rh_thumb_cmc_pitch",
+      "direction": "undertravel_deg",
+      "value": 0.0,
+      "at_s": 0.0
+    }
+  },
+  "method": "Digit loads sum rung contacts by physical collision link. The additional left little-finger limit includes every external contact surface. All resultants include friction. Wrist sensors measure parent-on-hand wrench at the mount. Terminal means use the last two seconds or the full duration for shorter archives."
+}

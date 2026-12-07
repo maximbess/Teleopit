@@ -26,3 +26,21 @@ python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/finger_l
 python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/finger_limits_first_foot --out outputs/g1_o6/finger_limits_first_foot
 python -m scripts.g1_o6_ascent_hand_loads docs/g1_o6/one_rung_ascent/finger_limits/lower_foot_commands.npz outputs/g1_o6/finger_limits_first_foot --require-finger-limits
 ```
+
+## Right-hand release with both finger limits satisfied
+
+This separate trajectory uses the same floating launch. Both feet moved from rung 2 to rung 3, then the right hand unloaded and opened on rung 7. A change to the right little-finger opening target and anticipatory leg and arm targets kept the supporting left hand in opposition as the moving fingers cleared the ladder. The partial recording ends at 27.100 s. [Commands](right_release_commands.npz) · [Recording](right_release_recording.json) · [Independent physics verification](right_release_verification.json)
+
+The right thumb remained within all three compiled ranges throughout. The left little finger peaked at 21.78621 N including friction. The independent replay matched position, velocity and all four vertical reactions exactly at the native sampling times. It measured zero external or floating-root assistance through the seven-second preparation and the motion. [Native finger and wrist audit](right_release_audit.json)
+
+At 27.013 s, the right hand first met all three conditions together. All six encoders indicated opening, source contact was zero and every ladder surface was at least 5 mm away. From that sample through 27.099 s, the left hand and both feet remained planted for 87 consecutive 1 ms samples. Clearance ranged from 17.291 to 27.238 mm. It measured 27.228 mm at the final command boundary. [Contact and encoder measurements](right_release_geometry.json)
+
+During the 80 ms of commanded retreat, the right wrist moved -34.98, +4.15, +11.55 mm in world X, Y, Z. The right hand had yet to reach rung 8 when this recording ended. Continued retreat repeatedly broke left-thumb opposition. The whole-ascent verifier flags the missing terminal stance.
+
+Holding the final servo targets caused the left thumb's normal force to reach 0 N at 27.102 s. The four other left digits still carried load and both feet remained planted. The right hand remained clear with zero force on rung 7. [Continuation measurements](right_release_geometry.json)
+
+```sh
+python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/finger_limits/right_release_commands.npz --out outputs/g1_o6/right_release
+python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/right_release --out outputs/g1_o6/right_release
+python -m scripts.g1_o6_ascent_hand_loads docs/g1_o6/one_rung_ascent/finger_limits/right_release_commands.npz outputs/g1_o6/right_release --require-finger-limits
+```
