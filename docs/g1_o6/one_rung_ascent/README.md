@@ -1,5 +1,7 @@
 # G1 one-rung ascent with O6 hands
 
+The finger-limit experiment measures right-thumb travel and the full contact force on the left little finger throughout a floating ascent. The little finger stayed below 25 N in the published run. The report gives the remaining thumb overextension, the four final support loads and the command for Viser. [Replay](finger_limits/ascent.mp4) · [Force and joint measurements](finger_limits/README.md)
+
 The revised **59.520 s unassisted ascent** reached hands 8 and feet 3. Right wrist yaw saturation fell from 794 ms to zero. The terminal mean reactions were 4.14/0.96 N at the left/right hands and 118.46/210.78 N at the left/right feet. [Revised replay](hand_loads/ascent.mp4) · [Wrist limits and all four loads](hand_loads/README.md)
 
 **The floating G1 completed one unassisted rung ascent.** Both feet moved from 2 to 3, then both O6 hands moved from 7 to 8. The 58.040 s lower-launch replay passed every transfer and the two-second terminal hold. The left thumb maintained at least 5.18 N of normal force throughout the right-hand transfer. A second lower-launch controller also passed. [Watch the complete physics replay](second_foot/grasp/raised_reach/ascent.mp4) · [Four loads, verification and Viser command](second_foot/grasp/raised_reach/README.md)

@@ -1,7 +1,7 @@
 {
-  "recording_sha256": "d7150e17cf5fff9ef92ad5d8a4dd91406b5ed6dbc8909898e4f1783f60bbb6ab",
-  "video_sha256": "5012947c6eef5a98eeb0705c6c72f22d07177263457d0e8e68894f08c8d91c44",
-  "verification_sha256": "68fdf0ff132da20623fd638d67619848b21131f4acc7e3d7fdcbb990695f8730",
+  "recording_sha256": "24ded839a3a50da6c6ed590c975afc86a88b8bac8adf7045b033cfbcaf5d5d65",
+  "video_sha256": "320f6e0ee806218f799666c5bbe873bf8e024f2df25c3abd3c292ba38e678931",
+  "verification_sha256": "aab71aaddd836365e64b157ba8e2ecc29e29594e504aab96167b6950734b5b07",
   "mode": "ascent",
   "failure": null,
   "fps": 15,
@@ -10,7 +10,7 @@
     "left_hand",
     "right_hand"
   ],
-  "frames": 895,
+  "frames": 894,
   "native_frames": [
     0,
     66,
@@ -905,21 +905,20 @@
     59333,
     59400,
     59466,
-    59533,
-    59539
+    59519
   ],
-  "final_native_sample": 59539,
-  "final_native_time_s": 59.539,
+  "final_native_sample": 59519,
+  "final_native_time_s": 59.519,
   "final_fz_N": [
-    4.757651233369895,
-    2.7977708364671128,
-    119.53757729771284,
-    207.24302476182538
+    4.855123997421832,
+    2.674744188957278,
+    121.02049287949617,
+    205.78510670932607
   ],
   "wide_left_sole_query_bound_m": 0.5,
   "method": "Original recorded native qpos; signed force from independent contact solver replay. Each view shows the same native sample.",
-  "hand_load_audit_sha256": "5a5ac935cce7b395cee0a4539c9bd360e3c772286843e0cf5b1af3221dfd5732",
-  "finger_caption": "Full-run peaks    Left little finger 24.205 N    Right thumb overtravel 2.283\u00b0",
-  "original_render_sha256": "8ae3dd8950664ff7419d373c41fade350d1c7bf9ff334fd340fe95812fbda165",
+  "hand_load_audit_sha256": "8917fae48ea7e6da894cc4a91ef4c0fa47cb2c668fc78c5050cbbe2e8c356be9",
+  "finger_caption": "Full-run peaks    Left little finger 24.536 N    Right thumb overtravel 2.053\u00b0",
+  "original_render_sha256": "b43c1f55e43d8ac8cc072601ffff61b7a02868c53b294d543d915fb2806eaaf8",
   "encoding": "H.264, 15 fps, original 1200 by 480 native replay panels, optimized for streaming"
 }
