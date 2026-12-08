@@ -44,3 +44,9 @@ python -m scripts.g1_o6_ascent_native_record docs/g1_o6/one_rung_ascent/finger_l
 python -m scripts.g1_o6_ascent_native_verify outputs/g1_o6/right_release --out outputs/g1_o6/right_release
 python -m scripts.g1_o6_ascent_hand_loads docs/g1_o6/one_rung_ascent/finger_limits/right_release_commands.npz outputs/g1_o6/right_release --require-finger-limits
 ```
+
+## Final retreat trial
+
+The last controller trial reached 27.140 s. The right hand was open, with a maximum absolute encoder reading of 0.04581 rad. The wrist still needed to move +280 mm in world X, −185 mm in Y and +241 mm in Z to reach the selected rung-8 grasp. Every tested direct-traverse command failed the planted left-foot support check in its first 20 ms command interval. The right hand never established contact on rung 8 in this trial. [Last trial commands](last_retreat_trial.npz)
+
+The 27.140 s archive contains the controller trial through retreat. Independent recording, contact verification and the finger audit cover the separately archived 27.100 s trajectory above. The reported four final loads and the published video come from the complete 59.520 s ascent. [Full-ascent measurements and replay](README.md)
