@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from pathlib import Path
 
 import pytest
 
@@ -74,3 +75,43 @@ def test_benchmark_ladder_missing_checkpoint_fails_before_training_import(
     missing = tmp_path / "missing.pt"
 
     assert benchmark_ladder.main(["--checkpoint", str(missing)]) == 1
+
+
+def test_benchmark_ladder_does_not_read_rung_progress() -> None:
+    source = Path(benchmark_ladder.__file__).read_text(encoding="utf-8")
+    assert "rung_progress" not in source
+    assert "swing_error" in source
+    assert source.index("episodes.append") < source.rindex("batch.reset(")
+
+
+def test_timeout_without_success_is_not_a_failure() -> None:
+    import torch
+
+    done = torch.tensor([True, True, False])
+    timeout = torch.tensor([True, False, False])
+    failure = torch.tensor([False, True, False])
+    success, timed_out, failed = benchmark_ladder.classify_episode_end(
+        done, timeout, failure
+    )
+    assert success.tolist() == [False, False, False]
+    assert timed_out.tolist() == [True, False, False]
+    assert failed.tolist() == [False, True, False]
+
+
+def test_terminal_metrics_are_read_before_reset(tmp_path):
+    import json
+    import torch
+    from train_mimic.tasks.tracking.rl import g6_ppo
+
+    checkpoint = tmp_path / "model_1.pt"
+    model = g6_ppo.G6Policy()
+    torch.save({"task": "g6_o6", "model": model.state_dict()}, checkpoint)
+    assert benchmark_ladder.main([
+        "--checkpoint", str(checkpoint), "--num_eval_steps", "2",
+        "--warmup_steps", "0", "--seed", "2", "--episode_length_s", "0.02",
+        "--output_dir", str(tmp_path),
+    ]) == 0
+    report = json.loads(next(tmp_path.glob("*.json")).read_text())
+    assert report["completed_episodes"] >= 1
+    assert report["episode_return"]["mean"] is not None
+    assert report["timeouts"] + report["ground_contacts"] == report["completed_episodes"]

@@ -27,11 +27,14 @@ import re
 import statistics
 import subprocess
 import sys
-import tempfile
 import threading
 import time
 import traceback
 from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from typing import Any, Mapping, Sequence
 
 _OVERFLOW_RE = re.compile(r"nconmax|njmax|nefc overflow|constraint.*overflow", re.IGNORECASE)
@@ -469,141 +472,61 @@ def _run_worker(num_envs: int, args: argparse.Namespace) -> dict[str, Any]:
 
     import torch
 
-    from train_mimic.app import (
-        build_runner_cfg_dict,
-        import_training_stack,
-        load_task_components,
-    )
     from train_mimic.scripts.train import _resolve_device
-    from train_mimic.tasks.tracking.config.constants import LADDER_RL_TASK
-    from train_mimic.tasks.tracking.config.env import (
-        make_g1_ladder_training_robot_cfg,
-        resolve_g1_training_xml,
-    )
-    from train_mimic.tasks.tracking.rl.runner import MotionTrackingOnPolicyRunner
+    from train_mimic.tasks.tracking.rl.g6_ppo import Trainer, STEPS, MINIBATCHES
 
     device = _resolve_device(args, torch)
-    (
-        _torch,
-        ManagerBasedRlEnv,
-        RslRlVecEnvWrapper,
-        MjlabOnPolicyRunner,
-        load_env_cfg,
-        load_rl_cfg,
-        load_runner_cls,
-        configure_torch_backends,
-    ) = import_training_stack()
-    configure_torch_backends()
-    _task, env_cfg, agent_cfg, runner_cls = load_task_components(
-        LADDER_RL_TASK,
-        load_env_cfg=load_env_cfg,
-        load_rl_cfg=load_rl_cfg,
-        load_runner_cls=load_runner_cls,
-    )
-    steps = int(agent_cfg.num_steps_per_env)
-    minibatches = int(agent_cfg.algorithm.num_mini_batches)
+    if device == "cuda":
+        device = "cuda:0"
+    if device.startswith("cuda"):
+        torch.cuda.set_device(device)
+        torch.cuda.set_stream(torch.cuda.Stream(device=device))
+    else:
+        torch.set_num_threads(1)
+    torch.manual_seed(args.seed)
+    steps, minibatches = STEPS, MINIBATCHES
     validate_batch(num_envs, steps, minibatches)
-    env_cfg.scene.num_envs = num_envs
-    env_cfg.seed = args.seed
-    robot_xml = resolve_g1_training_xml(None)
-    env_cfg.scene.entities["robot"] = make_g1_ladder_training_robot_cfg(robot_xml)
-    env_cfg.robot_xml = str(robot_xml)
-    total = args.warmup + args.iterations
-    agent_cfg.max_iterations = total
-    agent_cfg.save_interval = 10**9
-    agent_cfg.experiment_name = "g1_ladder_rl_bench"
-
-    iterations: list[dict[str, Any]] = []
-    cpu_marks: dict[str, tuple[float, float]] = {}
-    original_log = MotionTrackingOnPolicyRunner._log_one_based_iteration
-
-    def _capture(runner: Any, **kwargs: Any) -> None:
-        now = time.perf_counter()
-        collect_s = float(kwargs["collect_time"])
-        learn_s = float(kwargs["learn_time"])
-        learn_start = now - learn_s
-        iterations.append(
-            {
-                "collect_s": collect_s,
-                "learn_s": learn_s,
-                "collect_window": (learn_start - collect_s, learn_start),
-                "learn_window": (learn_start, now),
-            }
-        )
-        completed = len(iterations)
-        if completed == args.warmup:
-            cpu_marks["start"] = (now, time.process_time())
-            if device.startswith("cuda"):
-                torch.cuda.reset_peak_memory_stats(device)
-        if completed == total:
-            cpu_marks["end"] = (time.perf_counter(), time.process_time())
-        return original_log(runner, **kwargs)
-
     monitor = GpuMonitor(device_index(device), args.gpu_sample_ms)
-    overflow: list[str] = []
-    stdout_tee = _OverflowTee(sys.stdout, overflow)
-    stderr_tee = _OverflowTee(sys.stderr, overflow)
-    previous_stdout, previous_stderr = sys.stdout, sys.stderr
-    env = None
+    iterations = []
+    overflow = []
+    monitor.start()
     try:
-        monitor.start()
-        sys.stdout = stdout_tee
-        sys.stderr = stderr_tee
-        started = time.perf_counter()
-        env = ManagerBasedRlEnv(cfg=env_cfg, device=device)
-        env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
-        with tempfile.TemporaryDirectory(prefix="ladder-envs-") as log_dir:
-            runner = (runner_cls or MjlabOnPolicyRunner)(
-                env,
-                build_runner_cfg_dict(agent_cfg),
-                log_dir=log_dir,
-                device=device,
-            )
-            runner.save = lambda *_args, **_kwargs: None
+        with contextlib.redirect_stdout(_OverflowTee(sys.stdout, overflow)), contextlib.redirect_stderr(
+            _OverflowTee(sys.stderr, overflow)
+        ):
+            started = time.perf_counter()
+            trainer = Trainer(num_envs, device, args.seed)
             startup_s = time.perf_counter() - started
-            print(
-                f"[INFO] num_envs={num_envs} device={device} startup_s={startup_s:.1f} "
-                f"running {total} iterations",
-                flush=True,
-            )
-            MotionTrackingOnPolicyRunner._log_one_based_iteration = _capture
-            if args.warmup == 0:
-                cpu_marks["start"] = (time.perf_counter(), time.process_time())
-                if device.startswith("cuda"):
-                    torch.cuda.reset_peak_memory_stats(device)
-            runner.learn(num_learning_iterations=total, init_at_random_ep_len=False)
-        cpu_cores = None
-        if "start" in cpu_marks and "end" in cpu_marks:
-            wall = cpu_marks["end"][0] - cpu_marks["start"][0]
-            if wall > 0:
-                cpu_cores = (cpu_marks["end"][1] - cpu_marks["start"][1]) / wall
-        torch_peak = (
-            int(torch.cuda.max_memory_allocated(device)) if device.startswith("cuda") else 0
-        )
-        monitor.stop()
-        return summarize_run(
-            num_envs=num_envs,
-            device=device,
-            num_steps_per_env=steps,
-            num_mini_batches=minibatches,
-            startup_s=startup_s,
-            warmup=args.warmup,
-            iterations=iterations,
-            gpu_samples=list(monitor.samples),
-            cpu_cores=cpu_cores,
-            host_rss_gib=rss_gib(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, sys.platform),
-            torch_peak_bytes=torch_peak,
-            overflow_warnings=len(overflow),
-            gpu_monitor=monitor.error,
-        )
+            for i in range(args.warmup + args.iterations):
+                if i == args.warmup:
+                    if device.startswith("cuda"):
+                        torch.cuda.reset_peak_memory_stats(device)
+                    start, cpu = time.perf_counter(), time.process_time()
+                row = trainer.train_step()
+                now = time.perf_counter()
+                middle = now - row["learn_s"]
+                row.update(collect_window=(middle - row["collect_s"], middle),
+                           learn_window=(middle, now))
+                iterations.append(row)
+            cpu_cores = (time.process_time() - cpu) / (now - start)
+            torch_peak = torch.cuda.max_memory_allocated(device) if device.startswith("cuda") else 0
     finally:
-        MotionTrackingOnPolicyRunner._log_one_based_iteration = original_log
-        sys.stdout = previous_stdout
-        sys.stderr = previous_stderr
         monitor.stop()
-        if env is not None:
-            with contextlib.suppress(Exception):
-                env.close()
+    return summarize_run(
+        num_envs=num_envs,
+        device=device,
+        num_steps_per_env=steps,
+        num_mini_batches=minibatches,
+        startup_s=startup_s,
+        warmup=args.warmup,
+        iterations=iterations,
+        gpu_samples=list(monitor.samples),
+        cpu_cores=cpu_cores,
+        host_rss_gib=rss_gib(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss, sys.platform),
+        torch_peak_bytes=torch_peak,
+        overflow_warnings=len(overflow),
+        gpu_monitor=monitor.error,
+    )
 
 
 def _probe(num_envs: int, args: argparse.Namespace) -> dict[str, Any]:

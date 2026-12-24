@@ -19,6 +19,7 @@ import torch
 
 from mjlab.managers import CommandTerm, CommandTermCfg
 
+from .ascent_pairs import AscentPairs
 from .ladder import (
     GRIP_TRAVEL_S,
     WELD_FORCE_LIMIT_N,
@@ -334,6 +335,12 @@ class BodyPointTargetCommand(CommandTerm):
         self.robot = env.scene[cfg.entity_name]
         self.latches_enabled = bool(cfg.latches_enabled)
         self.pose_bank = tuple(cfg.pose_bank)
+        self._ascent = None
+        if cfg.ascent_pairs:
+            self._ascent = AscentPairs(
+                cfg.ascent_pairs, self.pose_bank, self.num_envs, self.device,
+                cfg.ascent_fraction, cfg.ascent_noise,
+            )
         model = env.sim.mj_model
         self._site_ids = torch.tensor(
             [self._required_id(mujoco.mjtObj.mjOBJ_SITE, name) for name in cfg.site_names],
@@ -443,6 +450,10 @@ class BodyPointTargetCommand(CommandTerm):
         self.grip_progress = torch.zeros(
             self.num_envs, 2, dtype=torch.float32, device=self.device
         )
+        # 0 none, 1 commanded open, 2 weld-force release.
+        self.release_cause = torch.zeros(
+            self.num_envs, 2, dtype=torch.float32, device=self.device
+        )
         self._pending_latch = torch.zeros(
             self.num_envs, dtype=torch.bool, device=self.device
         )
@@ -472,6 +483,11 @@ class BodyPointTargetCommand(CommandTerm):
         self._target_marker_faces: np.ndarray | None = None
         self.metrics["distance"] = torch.zeros(self.num_envs, device=self.device)
         self.metrics["active_point"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["swing_error"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["stance_error"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["ground_contact"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["capture"] = torch.zeros(self.num_envs, device=self.device)
+        self.metrics["release_cause"] = torch.zeros(self.num_envs, device=self.device)
         install_episode_sum_reward_logs(env)
 
     @property
@@ -543,7 +559,9 @@ class BodyPointTargetCommand(CommandTerm):
                 progress <= 1.0e-4, torch.zeros_like(progress), progress
             )
             self.grip_progress[:, hand_id] = progress
-            self._release(torch.where(held & (progress <= 1.0e-4))[0], hand_id)
+            opened = torch.where(held & (progress <= 1.0e-4))[0]
+            self.release_cause[opened, hand_id] = 1.0
+            self._release(opened, hand_id)
 
     def refresh_after_reset(self) -> None:
         """Sample targets and weld the hands the new pose marked as latched."""
@@ -609,6 +627,7 @@ class BodyPointTargetCommand(CommandTerm):
         self._reward_cache_step = -1
         self.grip_request[env_ids] = 0.0
         self.grip_progress[env_ids] = 0.0
+        self.release_cause[env_ids] = 0.0
         self.attached[env_ids] = False
         self._write_pose(env_ids)
         self._force_welds_off(env_ids)
@@ -634,7 +653,10 @@ class BodyPointTargetCommand(CommandTerm):
         offsets = sample_ball_offsets(
             count, float(self.cfg.target_ball_radius), device=self.device
         )
-        self.targets_w[env_ids] = assign_targets(points, swing, offsets)
+        targets = assign_targets(points, swing, offsets)
+        if self._ascent is not None:
+            self._ascent.apply(env_ids, points, targets, weights, swing, sample_ball_offsets)
+        self.targets_w[env_ids] = targets
         self.point_weights[env_ids] = weights
         self.swing_index[env_ids] = swing
         self._point_valid[env_ids] = False
@@ -646,10 +668,24 @@ class BodyPointTargetCommand(CommandTerm):
             weighted_distance_sum(distances, self.point_weights)
         )
         self.metrics["active_point"].copy_(self.swing_index.float())
+        env_ids = torch.arange(self.num_envs, device=self.device)
+        self.metrics["swing_error"].copy_(distances[env_ids, self.swing_index])
+        limb = distances[:, :4]
+        stance_mask = torch.ones_like(limb, dtype=torch.bool)
+        limb_swing = self.swing_index < 4
+        stance_mask[env_ids[limb_swing], self.swing_index[limb_swing]] = False
+        stance_count = stance_mask.sum(dim=-1).clamp(min=1)
+        stance = torch.where(stance_mask, limb, torch.zeros_like(limb)).sum(dim=-1)
+        self.metrics["stance_error"].copy_(stance / stance_count)
+        self.metrics["ground_contact"].copy_(self._on_ground().to(dtype=torch.float32))
+        self.metrics["capture"].copy_(self.attached.to(dtype=torch.float32).sum(dim=-1))
+        self.metrics["release_cause"].copy_(self.release_cause.max(dim=-1).values)
 
     def _write_pose(self, env_ids: torch.Tensor) -> None:
         count = int(env_ids.numel())
         choice = torch.randint(0, len(self.pose_bank), (count,), device=self.device)
+        if self._ascent is not None:
+            choice = self._ascent.reset(env_ids, choice)
         self.pose_index[env_ids] = choice
         if self.latches_enabled:
             self.pose_latched[env_ids] = self._pose_latched[choice]
@@ -700,6 +736,7 @@ class BodyPointTargetCommand(CommandTerm):
             data.eq_active[close, weld_id] = True
         self.attached[pending] = self.pose_latched[pending]
         self.grip_progress[pending] = self.pose_latched[pending].to(dtype=torch.float32)
+        self.release_cause[pending] = 0.0
         self._pending_latch[pending] = False
 
     def _release(self, env_ids: torch.Tensor, hand_id: int) -> None:
@@ -728,6 +765,7 @@ class BodyPointTargetCommand(CommandTerm):
             env_ids = torch.where(
                 self.attached[:, hand_id] & (force[:, hand_id] > WELD_FORCE_LIMIT_N)
             )[0]
+            self.release_cause[env_ids, hand_id] = 2.0
             self._release(env_ids, hand_id)
 
     def _on_ground(self) -> torch.Tensor:
@@ -1293,6 +1331,9 @@ class BodyPointTargetCommandCfg(CommandTermCfg):
     )
     ground_contact_sensor_name: str = "ladder_ground_contact"
     pose_bank: tuple[LadderPose, ...] = ()
+    ascent_pairs: str | None = None
+    ascent_fraction: float = 0.5
+    ascent_noise: float = 0.01
     target_ball_radius: float = TARGET_BALL_RADIUS_M
     latches_enabled: bool = True
 

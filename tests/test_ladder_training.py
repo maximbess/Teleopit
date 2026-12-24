@@ -14,7 +14,8 @@ import torch
 from mjlab.entity import Entity
 from mjlab.managers.reward_manager import RewardManager, RewardTermCfg
 from mjlab.rl import MjlabOnPolicyRunner
-from mjlab.tasks.registry import load_env_cfg, load_rl_cfg, load_runner_cls
+from mjlab.tasks.registry import list_tasks
+from train_mimic.tasks.tracking.config.rl import make_g1_ladder_ppo_runner_cfg
 
 import train_mimic.tasks  # noqa: F401 -- register project tasks
 from train_mimic.scripts import train_ladder
@@ -340,7 +341,7 @@ def test_load_ladder_poses_reads_every_json_file(tmp_path) -> None:
     assert [pose.name for pose in LADDER_POSE_BANK[1:]] == [pose.name for pose in load_ladder_poses()]
 
 
-def test_ladder_task_moves_one_body_point() -> None:
+def test_archived_ladder_config_moves_one_body_point() -> None:
     from train_mimic.tasks.tracking.config.ladder_init import (
         LADDER_INITIAL_POSE,
         load_ladder_poses,
@@ -355,7 +356,7 @@ def test_ladder_task_moves_one_body_point() -> None:
         target_position_reward,
     )
 
-    cfg = load_env_cfg(LADDER_RL_TASK)
+    cfg = make_g1_ladder_rl_env_cfg()
 
     assert LADDER_RL_TASK in SUPPORTED_TASKS
     assert set(cfg.commands) == {"ladder"}
@@ -417,7 +418,7 @@ def test_ladder_task_moves_one_body_point() -> None:
     )
     assert cfg.scene.sensors[0].global_frame is True
     assert cfg.sim.contact_sensor_maxmatch == 200
-    assert load_runner_cls(LADDER_RL_TASK) is LadderOnPolicyRunner
+    assert LADDER_RL_TASK not in list_tasks()
 
     play_cfg = make_g1_ladder_rl_env_cfg(play=True)
     assert play_cfg.commands["ladder"].latches_enabled is True
@@ -2681,8 +2682,8 @@ def test_ladder_geometry_observation_spans_one_below_the_feet_to_one_above_the_h
     )
 
 
-def test_ladder_task_uses_temporal_geometry_ppo_config() -> None:
-    rl_cfg = load_rl_cfg(LADDER_RL_TASK)
+def test_archived_ladder_config_uses_temporal_geometry_ppo() -> None:
+    rl_cfg = make_g1_ladder_ppo_runner_cfg()
 
     assert rl_cfg.experiment_name == LADDER_RL_EXPERIMENT_NAME
     assert rl_cfg.actor.class_name.endswith(":LadderTemporalCNNModel")

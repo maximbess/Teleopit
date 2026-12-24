@@ -108,7 +108,7 @@ fi
 
 EVENT_OUTPUT="$(
   ssh "${SSH_OPTIONS[@]}" "${REMOTE_HOST}" \
-    "find '${REMOTE_RUN}' -maxdepth 1 -type f -name 'events.out*' -print | sort"
+    "find '${REMOTE_RUN}' -maxdepth 1 -type f \\( -name 'events.out*' -o -name 'g6.json' \\) -print | sort"
 )"
 
 EVENTS=()
@@ -118,7 +118,7 @@ while IFS= read -r remote_event; do
 done <<< "$EVENT_OUTPUT"
 
 if [[ ${#EVENTS[@]} -eq 0 ]]; then
-  echo "no events.out files in logs/rsl_rl/${RUN_REL}" >&2
+  echo "no event files or G6 metadata in logs/rsl_rl/${RUN_REL}" >&2
   exit 1
 fi
 

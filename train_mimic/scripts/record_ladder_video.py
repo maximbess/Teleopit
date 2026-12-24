@@ -8,16 +8,21 @@ frame limit.
 
 Example:
     python train_mimic/scripts/record_ladder_video.py \
-        --checkpoint logs/rsl_rl/g1_ladder_rl/<run>/model_60000.pt \
+        --checkpoint logs/rsl_rl/g6_ladder_rl/<run>/model_60000.pt \
         --output ladder.mp4 --frames 1000
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
 import os
 import platform
 from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from typing import Any, Sequence
 
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
@@ -92,17 +97,18 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--robot_xml",
         type=str,
         default=None,
-        help=(
-            "Canonical G1 MuJoCo XML to augment with the ladder scene "
-            "(default: assets/robots/unitree_g1/g1_29dof.xml)."
-        ),
+        help=argparse.SUPPRESS,
     )
     parser.add_argument(
         "--force",
         action="store_true",
         help="Overwrite an existing output MP4.",
     )
-    return parser.parse_args(argv)
+    parser.add_argument("--ladder_phase", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if vars(args).pop("ladder_phase", None):
+        print("Ignoring --ladder_phase. Physical G6 uses the training sampler.")
+    return args
 
 
 def _validate_args(args: argparse.Namespace) -> None:
@@ -162,16 +168,35 @@ def _output_path(args: argparse.Namespace) -> Path:
     return path
 
 
-def _render_frame(unwrapped: Any) -> Any:
-    frame = unwrapped.render()
-    if frame is None:
-        raise RuntimeError("render() returned None; expected RGB video frame")
-    return frame
+def open_recorder(stack, env, output, args):
+    import imageio.v2 as imageio
+    import mujoco
+    from train_mimic.tasks.tracking.mdp.g6_controller import CONTROL_DT
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    settings = env.model.vis.global_
+    settings.offwidth, settings.offheight = args.width, args.height
+    settings.fovy = args.camera_fovy
+    camera = mujoco.MjvCamera()
+    camera.lookat[:] = args.camera_lookat
+    camera.distance = args.camera_distance
+    camera.azimuth = args.camera_azimuth
+    camera.elevation = args.camera_elevation
+    renderer = stack.enter_context(mujoco.Renderer(env.model, height=args.height, width=args.width))
+    writer = stack.enter_context(imageio.get_writer(str(output), fps=args.fps or round(1 / CONTROL_DT),
+                                                   macro_block_size=1))
+
+    def record():
+        renderer.update_scene(env.data, camera=camera)
+        writer.append_data(renderer.render())
+    return record
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = parse_args(argv)
     _validate_args(args)
+    if args.robot_xml:
+        print("Ignoring --robot_xml. G6 uses the fixed physical O6 scene.")
 
     checkpoint_path = Path(args.checkpoint).expanduser()
     if not checkpoint_path.is_file():
@@ -191,139 +216,27 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 1
 
     _configure_video_backend()
-    # On Windows, load Torch DLLs before MuJoCo/GLFW enters the process.
+    from contextlib import ExitStack
     import torch
+    from train_mimic.tasks.tracking.mdp.g6_batch import NativeBatch
+    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint
 
-    # Import the training stack only after selecting the platform GL backend.
-    from train_mimic.app import (
-        build_runner_cfg_dict,
-        import_training_stack,
-        load_task_components,
-        resolve_device,
-    )
-    from train_mimic.tasks.tracking.config.constants import LADDER_RL_TASK
-
-    (
-        imported_torch,
-        ManagerBasedRlEnv,
-        RslRlVecEnvWrapper,
-        MjlabOnPolicyRunner,
-        load_env_cfg,
-        load_rl_cfg,
-        load_runner_cls,
-        configure_torch_backends,
-    ) = import_training_stack()
-    if imported_torch is not torch:
-        raise RuntimeError("Training stack imported a different torch module")
-    from train_mimic.tasks.tracking.config.env import (
-        make_g1_ladder_training_robot_cfg,
-        resolve_g1_training_xml,
-    )
-
-    configure_torch_backends()
-    _task_name, env_cfg, agent_cfg, runner_cls = load_task_components(
-        LADDER_RL_TASK,
-        play=True,
-        load_env_cfg=load_env_cfg,
-        load_rl_cfg=load_rl_cfg,
-        load_runner_cls=load_runner_cls,
-    )
-
-    robot_xml = resolve_g1_training_xml(args.robot_xml)
-    if not robot_xml.is_file():
-        print(f"Error: G1 training MuJoCo XML not found: {robot_xml}")
-        return 1
-
-    env_cfg.seed = args.seed
-    env_cfg.scene.num_envs = 1
-    ladder_cmd = env_cfg.commands["ladder"]
-    print(
-        "[INFO] Body-point targets. "
-        f"Ball radius {ladder_cmd.target_ball_radius:.2f} m, "
-        f"latches {'on' if ladder_cmd.latches_enabled else 'off'}."
-    )
-    env_cfg.scene.entities["robot"] = make_g1_ladder_training_robot_cfg(robot_xml)
-    env_cfg.robot_xml = str(robot_xml)
-    env_cfg.viewer.width = args.width
-    env_cfg.viewer.height = args.height
-    _configure_recording_camera(env_cfg, args)
-
-    device = resolve_device(args.device, torch)
-    env: Any | None = None
-    video_writer: Any | None = None
-    frames_written = 0
-
-    try:
-        try:
-            env = ManagerBasedRlEnv(
-                cfg=env_cfg,
-                device=device,
-                render_mode="rgb_array",
-            )
-        except Exception as exc:
-            raise RuntimeError(
-                "Ladder video environment initialization failed. Check the "
-                "selected MUJOCO_GL backend and that the Warp kernel cache is "
-                f"writable. Original error: {exc}"
-            ) from exc
-
-        env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
-        runner_cfg = build_runner_cfg_dict(agent_cfg, force_tensorboard=True)
-        RunnerCls = runner_cls or MjlabOnPolicyRunner
-        runner = RunnerCls(
-            env,
-            runner_cfg,
-            log_dir=str(Path(args.checkpoint).resolve().parent),
-            device=device,
-        )
-        runner.load(args.checkpoint, map_location=device)
-        policy = runner.get_inference_policy(device=device)
-
-        # ManagerBasedRlEnv construction leaves the raw XML qpos in place.
-        # Explicit reset is required to apply the configured climbing keyframe
-        # and initialize the hand/foot ladder FSM before the first video frame.
-        obs, _ = env.reset()
+    device = args.device or "cpu"
+    policy = load_checkpoint(checkpoint_path).to(device)
+    batch = NativeBatch(1, "cpu", args.seed)
+    with torch.inference_mode(), ExitStack() as stack:
         for _ in range(args.warmup_steps):
-            with torch.no_grad():
-                actions = policy(obs)
-            obs, _rewards, _dones, _extras = env.step(actions)
+            _, _, done, _ = batch.step(policy.actor(batch.observe().to(device)))
+            batch.reset(torch.where(done)[0])
         if args.warmup_steps:
-            obs, _ = env.reset()
-
-        unwrapped = env.unwrapped
-        video_fps = args.fps or max(1, int(round(1.0 / unwrapped.step_dt)))
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-
-        import imageio.v2 as imageio
-
-        video_writer = imageio.get_writer(
-            str(output_path),
-            fps=video_fps,
-            quality=8,
-        )
-        print(
-            f"[INFO] Recording up to {args.frames} frames at {video_fps} FPS "
-            f"to: {output_path}"
-        )
-
-        video_writer.append_data(_render_frame(unwrapped))
-        frames_written = 1
-        for _ in range(1, args.frames):
-            with torch.no_grad():
-                actions = policy(obs)
-            obs, _rewards, dones, _extras = env.step(actions)
-            if bool(torch.any(dones).item()):
-                print("[INFO] Episode terminated; stopping before automatic reset")
+            batch.reset(torch.arange(1))
+        record = open_recorder(stack, batch.envs[0], output_path, args)
+        for step in range(args.frames):
+            record()
+            _, _, done, _ = batch.step(policy.actor(batch.observe().to(device)))
+            if done.item():
                 break
-            video_writer.append_data(_render_frame(unwrapped))
-            frames_written += 1
-    finally:
-        if video_writer is not None:
-            video_writer.close()
-        if env is not None:
-            env.close()
-
-    print(f"Saved {frames_written} frames: {output_path}")
+    print(f"Recorded {step+1} frames to {output_path}")
     return 0
 
 

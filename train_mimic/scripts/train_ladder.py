@@ -1,234 +1,123 @@
 #!/usr/bin/env python3
-"""Train the G1 body-point target policy with plain PPO reinforcement learning.
-
-This entry point intentionally has no motion dataset, sampling mode, imitation
-reward, or motion-tracking runner. The policy tracks five weighted body
-points. One limb moves inside a 25 cm ball. Hands the sampled pose
-marks as latched start welded.
-Prototyping a model, reward, and initial state without MuJoCo uses
-``train_mimic.tasks.tracking.rl.isolated.train`` instead of this script.
-
-Example:
-    python train_mimic/scripts/train_ladder.py \
-        --num_envs 4096 --max_iterations 60000
-"""
-
-from __future__ import annotations
-
+"""Train the physical G6/O6 five-point controller with batched PPO."""
 import argparse
-import contextlib
-import os
-import signal
-import sys
 from datetime import datetime
-from typing import Any, Sequence
+import json
+from pathlib import Path
+import sys
 
-from train_mimic.app import (
-    build_runner_cfg_dict,
-    import_training_stack,
-    load_task_components,
-    validate_checkpoint_path,
-)
+ROOT = Path(__file__).resolve().parents[2]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
 from train_mimic.scripts import train as shared_train
-from train_mimic.tasks.tracking.config.constants import LADDER_RL_TASK
-from train_mimic.tasks.tracking.config.ladder_version import (
-    LADDER_CODE_VERSION,
-    record_ladder_code_version,
-)
-from train_mimic.tasks.tracking.config.env import (
-    make_g1_ladder_training_robot_cfg,
-    resolve_g1_training_xml,
-)
 
 
-def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Train the G1 ladder policy with RL-only PPO (mjlab)."
-    )
-    parser.add_argument("--num_envs", type=int, default=None)
-    parser.add_argument(
-        "--max_iterations",
-        type=int,
-        default=None,
-        help=(
-            "Learning iterations for this invocation. When resuming, this is "
-            "the number of additional iterations."
-        ),
-    )
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--num_envs", type=int, default=1, help="G6 worlds per device")
+    parser.add_argument("--max_iterations", type=int, default=60000)
+    parser.add_argument("--save_interval", type=int, default=1000)
     parser.add_argument("--seed", type=int, default=42)
-    parser.add_argument(
-        "--logger",
-        choices=["tensorboard", "wandb", "swanlab"],
-        default="tensorboard",
-    )
-    parser.add_argument("--experiment_name", type=str, default=None)
-    parser.add_argument(
-        "--robot_xml",
-        type=str,
-        default=None,
-        help=(
-            "Canonical G1 MuJoCo XML to augment with the ladder scene "
-            "(default: assets/robots/unitree_g1/g1_29dof.xml)."
-        ),
-    )
-    parser.add_argument("--resume", type=str, default=None)
-    parser.add_argument("--device", type=str, default=None)
-    parser.add_argument(
-        "--gpu_ids",
-        type=int,
-        nargs="+",
-        default=None,
-        help="Single-node multi-GPU helper, for example: --gpu_ids 0 1 2 3.",
-    )
+    parser.add_argument("--logger", choices=["tensorboard", "wandb", "swanlab"], default="tensorboard")
+    parser.add_argument("--experiment_name", default="g6_ladder_rl")
+    parser.add_argument("--robot_xml", help=argparse.SUPPRESS)
+    parser.add_argument("--resume")
+    parser.add_argument("--device")
+    parser.add_argument("--gpu_ids", type=int, nargs="+")
     parser.add_argument("--master_port", type=int, default=29500)
+    parser.add_argument("--ascent_fraction", type=float, default=.4)
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--video_interval", type=int, default=2000)
     parser.add_argument("--video_length", type=int, default=300)
-    return parser.parse_args(argv)
+    args = parser.parse_args(argv)
+    if min(args.num_envs, args.max_iterations, args.save_interval, args.video_interval, args.video_length) < 1:
+        parser.error("Environment, iteration, video and save counts must be positive")
+    if not 0 <= args.ascent_fraction <= 1:
+        parser.error("--ascent_fraction must be in [0,1]")
+    return args
 
 
-def _run_worker(args: argparse.Namespace) -> None:
-    (
-        torch,
-        ManagerBasedRlEnv,
-        RslRlVecEnvWrapper,
-        MjlabOnPolicyRunner,
-        load_env_cfg,
-        load_rl_cfg,
-        load_runner_cls,
-        configure_torch_backends,
-    ) = import_training_stack()
-    env: Any | None = None
-    rank = os.environ.get("RANK", "0")
-
-    def _handle_shutdown(signum: int, _frame: Any) -> None:
-        print(f"[INFO] Rank {rank} received signal {signum}, shutting down...")
-        if env is not None:
-            with contextlib.suppress(Exception):
-                env.close()
-        shared_train._destroy_process_group(torch)
-        raise KeyboardInterrupt
-
-    old_sigint = signal.getsignal(signal.SIGINT)
-    old_sigterm = signal.getsignal(signal.SIGTERM)
-    signal.signal(signal.SIGINT, _handle_shutdown)
-    signal.signal(signal.SIGTERM, _handle_shutdown)
-
-    configure_torch_backends()
-    _task_name, env_cfg, agent_cfg, runner_cls = load_task_components(
-        LADDER_RL_TASK,
-        load_env_cfg=load_env_cfg,
-        load_rl_cfg=load_rl_cfg,
-        load_runner_cls=load_runner_cls,
-    )
-
-    env_cfg.seed = shared_train._resolve_worker_seed(args.seed)
-    robot_xml = resolve_g1_training_xml(args.robot_xml)
-    if not robot_xml.is_file():
-        raise FileNotFoundError(f"G1 training MuJoCo XML not found: {robot_xml}")
-    env_cfg.scene.entities["robot"] = make_g1_ladder_training_robot_cfg(robot_xml)
-    env_cfg.robot_xml = str(robot_xml)
-    if args.num_envs is not None:
-        if args.num_envs <= 0:
-            raise ValueError(f"--num_envs must be positive, got {args.num_envs}")
-        env_cfg.scene.num_envs = args.num_envs
-    if args.max_iterations is not None:
-        if args.max_iterations <= 0:
-            raise ValueError(
-                f"--max_iterations must be positive, got {args.max_iterations}"
-            )
-        agent_cfg.max_iterations = args.max_iterations
-    if args.experiment_name is not None:
-        agent_cfg.experiment_name = args.experiment_name
-    if args.resume is not None:
-        validate_checkpoint_path(args.resume)
-
+def _run_worker(args):
+    import torch
+    from train_mimic.tasks.tracking.rl.g6_ppo import Trainer, STEPS
     device = shared_train._resolve_device(args, torch)
-    log_root = os.path.abspath(
-        os.path.join("logs", "rsl_rl", agent_cfg.experiment_name)
-    )
-    os.makedirs(log_root, exist_ok=True)
-    log_dir = os.path.join(log_root, datetime.now().strftime("%Y-%m-%d_%H-%M-%S"))
-    os.makedirs(log_dir, exist_ok=True)
-    record_ladder_code_version(log_dir)
-    if shared_train._is_main_process():
-        print(f"[INFO] Ladder code version: {LADDER_CODE_VERSION}")
-
-    ladder_cmd = env_cfg.commands["ladder"]
-    swanlab_active = shared_train._configure_experiment_logger(
-        logger_name=args.logger,
-        agent_cfg=agent_cfg,
-        env_cfg=env_cfg,
-        log_dir=log_dir,
-        run_config={
-            "task": LADDER_RL_TASK,
-            "code_version": LADDER_CODE_VERSION,
-            "experiment_name": agent_cfg.experiment_name,
-            "robot_xml": str(robot_xml),
-            "num_envs": env_cfg.scene.num_envs,
-            "max_iterations": agent_cfg.max_iterations,
-            "pose_bank": len(ladder_cmd.pose_bank),
-            "target_ball_radius_m": ladder_cmd.target_ball_radius,
-            "latches_enabled": ladder_cmd.latches_enabled,
-            "episode_length_s": env_cfg.episode_length_s,
-            "num_rungs": len(ladder_cmd.rung_site_names),
-        },
-    )
-
-    render_mode = "rgb_array" if args.video else None
+    if args.gpu_ids and not shared_train._is_distributed_env():
+        device = f"cuda:{args.gpu_ids[0]}"
+    if device == "cuda":
+        device = "cuda:0"
+    if device.startswith("cuda"):
+        if not torch.cuda.is_available():
+            raise RuntimeError("G6 GPU training requires CUDA. No CPU fallback for a GPU launch.")
+        torch.cuda.set_device(device)
+        torch.cuda.set_stream(torch.cuda.Stream(device=device))
+    elif device == "cpu":
+        torch.set_num_threads(1)
+    else:
+        raise ValueError("G6 requires CUDA or CPU")
+    dist = torch.distributed
+    if shared_train._is_distributed_env():
+        dist.init_process_group("nccl")
+    rank = dist.get_rank() if dist.is_initialized() else 0
+    world = dist.get_world_size() if dist.is_initialized() else 1
+    stamp = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")]
+    if world > 1:
+        dist.broadcast_object_list(stamp, src=0)
+    folder = ROOT / "logs/rsl_rl" / args.experiment_name / stamp[0]
+    writer = external = None
     try:
-        env = ManagerBasedRlEnv(cfg=env_cfg, device=device, render_mode=render_mode)
-        if args.video:
-            from mjlab.utils.wrappers import VideoRecorder
-
-            env = VideoRecorder(
-                env,
-                video_folder=os.path.join(log_dir, "videos", "train"),
-                step_trigger=lambda step: step
-                % (args.video_interval * env_cfg.decimation)
-                == 0,
-                video_length=args.video_length,
-                disable_logger=True,
-            )
-        env = RslRlVecEnvWrapper(env, clip_actions=agent_cfg.clip_actions)
-
-        RunnerCls = runner_cls if runner_cls is not None else MjlabOnPolicyRunner
-        runner = RunnerCls(
-            env,
-            build_runner_cfg_dict(agent_cfg),
-            log_dir=log_dir,
-            device=device,
-        )
-        if args.resume is not None:
-            print(f"[INFO] Resuming ladder training from: {args.resume}")
-            runner.load(args.resume)
-        print(f"[INFO] Running {agent_cfg.max_iterations} ladder RL iterations")
-        runner.learn(
-            num_learning_iterations=agent_cfg.max_iterations,
-            init_at_random_ep_len=False,
-        )
-    except KeyboardInterrupt:
-        print(f"[INFO] Rank {rank} interrupted; exiting gracefully.")
+        seed = shared_train._resolve_worker_seed(args.seed)
+        torch.manual_seed(seed)
+        print(f"G6/O6 rank {rank} on {device}, {args.num_envs} worlds per rank, {world*args.num_envs} total", flush=True)
+        if rank == 0:
+            folder.mkdir(parents=True)
+            config = dict(vars(args), task="g6_o6", world_size=world, multiccd=device == "cpu")
+            (folder / "g6.json").write_text(json.dumps(config, indent=2))
+            if args.logger == "tensorboard":
+                from torch.utils.tensorboard import SummaryWriter
+                writer = SummaryWriter(str(folder))
+            else:
+                import importlib
+                external = importlib.import_module(args.logger)
+                external.init(project=args.experiment_name, config=config)
+        trainer = Trainer(args.num_envs, device, seed, args.resume, 1 - args.ascent_fraction)
+        print(f"G6 runs in {folder}", flush=True)
+        for i in range(args.max_iterations):
+            metrics = trainer.train_step()
+            if rank != 0:
+                continue
+            step = trainer.iteration
+            metrics["fps"] = STEPS * args.num_envs * world / (metrics["collect_s"] + metrics["learn_s"])
+            if writer:
+                for key, value in metrics.items():
+                    writer.add_scalar("G6/" + key, value, step)
+            else:
+                external.log(metrics, step=step)
+            if i == 0 or step % 10 == 0:
+                print(step, metrics, flush=True)
+            video = args.video and step % args.video_interval == 0
+            if video or step % args.save_interval == 0 or i == args.max_iterations - 1:
+                path = trainer.save(folder)
+                print("Saved", path, flush=True)
+                if video:
+                    from train_mimic.scripts.record_ladder_video import main as record
+                    record(["--checkpoint", str(path), "--frames", str(args.video_length)])
     finally:
-        if env is not None:
-            with contextlib.suppress(Exception):
-                env.close()
-        if swanlab_active:
-            with contextlib.suppress(Exception):
-                import swanlab
-
-                swanlab.finish()
+        if writer:
+            writer.close()
+        if external:
+            external.finish()
         shared_train._destroy_process_group(torch)
-        signal.signal(signal.SIGINT, old_sigint)
-        signal.signal(signal.SIGTERM, old_sigterm)
 
 
-def main(argv: Sequence[str] | None = None) -> None:
-    cli_argv = list(sys.argv if argv is None else argv)
-    args = parse_args(cli_argv[1:])
+def main(argv=None):
+    cli = list(sys.argv if argv is None else argv)
+    args = parse_args(cli[1:])
+    if args.robot_xml:
+        print("Ignoring --robot_xml. G6 uses the fixed physical O6 scene.")
+    shared_train._validate_multi_gpu_args(args)
     if shared_train._should_launch_multi_gpu(args):
-        shared_train._launch_multi_gpu(args, cli_argv)
-        return
+        return shared_train._launch_multi_gpu(args, cli)
     _run_worker(args)
 
 

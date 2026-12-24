@@ -293,6 +293,7 @@ def test_a_second_of_release_opens_only_the_pose_latch() -> None:
     command.attached = torch.tensor([[True, False]])
     command.grip_progress = torch.tensor([[1.0, 0.0]])
     command.grip_request = torch.zeros(1, 2)
+    command.release_cause = torch.zeros(1, 2)
     command._weld_ids = torch.tensor([3, 4])
     data = SimpleNamespace(eq_active=torch.ones(1, 8))
     command._env = SimpleNamespace(
@@ -303,6 +304,7 @@ def test_a_second_of_release_opens_only_the_pose_latch() -> None:
     assert command.attached.tolist() == [[True, False]]
     command.apply_grip_requests(torch.tensor([[-1.0, -1.0]]))
     assert command.attached.tolist() == [[False, False]]
+    assert command.release_cause.tolist() == [[1.0, 0.0]]
     assert data.eq_active[0, 3].item() == 0.0
     assert data.eq_active[0, 4].item() == 1.0
     assert latch_break_rate(command.pose_latched, command.attached).item() == (

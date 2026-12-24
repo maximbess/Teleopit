@@ -23,16 +23,21 @@ Usage:
         --motion_file data/datasets_precomputed \
         --video
 
-    # Play the ladder policy. One limb tracks a target inside a 25 cm ball.
+    # Play the ladder policy. Physical G6/O6 five-point tracking.
     python train_mimic/scripts/play.py \
         --task G1-Ladder-Climb-RL \
-        --checkpoint logs/rsl_rl/g1_ladder_rl/2026-.../model_60000.pt
+        --checkpoint logs/rsl_rl/g6_ladder_rl/2026-.../model_60000.pt
 """
 
 from __future__ import annotations
 
 import argparse
 import os
+import sys
+from pathlib import Path
+
+if __package__ in (None, ""):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from collections.abc import Sequence
 
 from train_mimic.app import (
@@ -86,7 +91,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         choices=SUPPORTED_TASKS,
         help="Task id to play (default: %(default)s)",
     )
-    return parser.parse_args(argv)
+    parser.add_argument("--ladder_phase", help=argparse.SUPPRESS)
+    args = parser.parse_args(argv)
+    if vars(args).pop("ladder_phase", None):
+        print("Ignoring --ladder_phase. Physical G6 uses the training sampler.")
+    return args
 
 
 def _validate_args(args: argparse.Namespace) -> None:
@@ -100,6 +109,34 @@ def _validate_args(args: argparse.Namespace) -> None:
         raise ValueError("--motion_file is not used by G1-Ladder-Climb-RL")
 
 
+def _play_g6(args):
+    if args.video:
+        from train_mimic.scripts.record_ladder_video import main as record
+        return record(["--checkpoint", args.checkpoint, "--device", args.device or "cpu"])
+    if args.viewer == "viser":
+        from scripts.g6_view_train import main as view
+        return view(["--checkpoint", args.checkpoint])
+
+    import time
+    import mujoco.viewer
+    from train_mimic.tasks.tracking.mdp.g6_batch import NativeBatch
+    from train_mimic.tasks.tracking.mdp.g6_controller import CONTROL_DT
+    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint
+    import torch
+    model = load_checkpoint(args.checkpoint).to(args.device or "cpu")
+    batch = NativeBatch(args.num_envs, "cpu", 42)
+    env = batch.envs[0]
+    with torch.inference_mode(), mujoco.viewer.launch_passive(env.model, env.data) as window:
+        while window.is_running():
+            start = time.monotonic()
+            with window.lock():
+                action = model.actor(batch.observe().to(args.device or "cpu"))
+                _, _, done, _ = batch.step(action)
+                batch.reset(torch.where(done)[0])
+            window.sync()
+            time.sleep(max(0., CONTROL_DT - (time.monotonic() - start)))
+
+
 def main() -> None:
     args = parse_args()
 
@@ -108,6 +145,9 @@ def main() -> None:
     except ValueError as exc:
         print(f"Error: {exc}")
         raise SystemExit(2)
+
+    if args.task == LADDER_RL_TASK:
+        raise SystemExit(_play_g6(args))
 
     (
         torch,
@@ -142,15 +182,7 @@ def main() -> None:
 
     # Override for playback
     env_cfg.scene.num_envs = args.num_envs
-    if args.task in TRACKING_TASKS:
-        env_cfg.commands["motion"].motion_file = args.motion_file
-    else:
-        ladder_cmd = env_cfg.commands["ladder"]
-        print(
-            "[INFO] Body-point targets. "
-            f"Ball radius {ladder_cmd.target_ball_radius:.2f} m, "
-            f"latches {'on' if ladder_cmd.latches_enabled else 'off'}."
-        )
+    env_cfg.commands["motion"].motion_file = args.motion_file
 
     device = resolve_device(args.device, torch)
 

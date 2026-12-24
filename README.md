@@ -63,45 +63,39 @@ the retargeted reference in an optional MuJoCo window.
 
 ## Ladder Climbing
 
-The G1 learns to climb an A-frame ladder from reinforcement learning alone.
-There is no motion clip, retarget, or imitation reward. Every episode starts
-already on the ladder.
-
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <img src="assets/ladder_climb_side.jpg" width="360" alt="Side view of the G1 on the A-frame ladder. The red and blue spheres are the left and right hands.">
-      <br>
-      <sub>Side view. Red is the left hand, blue is the right.</sub>
-    </td>
-    <td align="center" width="50%">
-      <img src="assets/ladder_climb_front.jpg" width="360" alt="View from the climbing face. One foot is stepping up while both hands stay on a rung.">
-      <br>
-      <sub>Climbing face. One foot is coming up to the next rung.</sub>
-    </td>
-  </tr>
-</table>
-
-### Train
+The ladder commands use the eight-rung G6 scene and articulated O6 hands.
+Install the training dependencies and run from the repository root with
+the scene and recording in `docs/g1_o6/one_rung_ascent/`. The default
+reset pool contains 23 validated poses. A generated manifest in
+`outputs/g6_poses/static_resets/` takes precedence.
 
 ```bash
 pip install -e '.[train]'
-python scripts/setup/install_climb_assets.py
-python train_mimic/scripts/train_ladder.py \
-    --num_envs 4096 \
-    --max_iterations 60000
+python train_mimic/scripts/train_ladder.py --device cpu --num_envs 2 --max_iterations 1
+python train_mimic/scripts/train_ladder.py --gpu_ids 0 1 --num_envs 4096 --max_iterations 50000
 ```
 
-A short check is `--num_envs 64 --max_iterations 100`. Several GPUs on one
-machine can be launched with `--gpu_ids 0 1 2 3`. The ladder and the hand
-welds are added on top of `assets/robots/unitree_g1/g1_29dof.xml`, so no
-separate robot file or motion dataset is required. Checkpoints land in
-`logs/rsl_rl/g1_ladder_rl/`.
+The second command launches 4,096 worlds **per GPU**. Check memory and
+throughput first with `python train_mimic/scripts/benchmark_ladder_envs.py --device cuda:0`.
+CPU runs use native MuJoCo. CUDA runs use MuJoCo Warp with MULTICCD disabled
+for compatibility with the scene's mesh margins. Validate a small GPU run
+before scaling up.
+
+PPO commands 29 body residuals. The hand controller follows scripted grip
+requests. Each reset draws either a random reach (60%) or a demonstration
+window (40%). Demonstrations span 0.1–3 seconds, with a 50% chance of
+mirroring both endpoints and hand commands. Set `--ascent_fraction` to
+change the demonstration probability.
+
+Runs live in `logs/rsl_rl/g6_ladder_rl/`. Use `--resume PATH` with a G6 PPO
+checkpoint. Welded checkpoints are incompatible. Use `scripts/visor.sh`
+to select a run and a checkpoint, `scripts/visor.sh --manual` to test the hands,
+or `scripts/render_video.sh` to record a rollout.
 
 The train extra pins PyTorch 2.7.1 for CUDA 11.8 on Linux x86_64, from the
 Aliyun wheel mirror. That wheel runs on a driver whose newest CUDA is 12.4.
 A CUDA 13 wheel leaves `torch.cuda` unavailable there, and training falls
-back to CPU. It also pins `warp-lang==1.15.0`. Warp 1.16.0 fails to compile
+back to CPU for automatic device selection. Explicit GPU launches require CUDA. It also pins `warp-lang==1.15.0`. Warp 1.16.0 fails to compile
 sensor kernels against `mjlab==1.4.0` / MuJoCo Warp 3.8 (`Referencing
 undefined symbol: xmat`), often on a four-process cold start. If an existing
 environment has the wrong Warp:
@@ -111,29 +105,6 @@ python -m pip install --force-reinstall "warp-lang==1.15.0"
 python -c "import warp as wp; print(wp.__version__)"
 ```
 
-### What the robot is learning
-
-Both faces of the ladder have solid side rails and flat rungs. The robot
-cannot pass through a rail or a rung, and the gap between rungs is empty.
-Feet stand on the flat tops. Hands are the red and blue spheres in the
-pictures; a hand can weld to a rung once it is close enough.
-
-The start pose puts the feet on rung 3 and the hands on rung 7, counting
-from the bottom at 0. From there the skill is the same every time: move
-both feet and both hands up exactly one rung, then hold still. The policy
-picks the order. After four successful holds the episode ends. Touching
-the ground also ends it. Otherwise it times out at 20 seconds.
-
-Gravity in this task is one third of normal, so early attempts can stay on
-the ladder long enough to learn the step. Shoulder, elbow, and wrist torque
-limits are 70% of the usual G1 values (`25` Nm becomes `17.5`, `5` Nm
-becomes `3.5`). Tracking and hardware inference keep the full limits.
-
-Body collisions for this task use convex parts of the G1 instead of the
-coarse primitives. Joints, mass, and the visual meshes stay the same. The
-[collision asset guide](docs/docs/tutorials/training.md#ladder-collision-assets)
-covers how those parts are built.
-
 ### Watch a checkpoint
 
 Play one episode in the viewer:
@@ -141,15 +112,15 @@ Play one episode in the viewer:
 ```bash
 python train_mimic/scripts/play.py \
     --task G1-Ladder-Climb-RL \
-    --checkpoint logs/rsl_rl/g1_ladder_rl/<run>/model_60000.pt
+    --checkpoint logs/rsl_rl/g6_ladder_rl/<run>/model_60000.pt
 ```
 
 Score a checkpoint without more training. This prints success, failure,
-timeout, rung progress, grip, and reach, and does not need a motion dataset:
+timeout, grip capture, and target errors, and does not need a motion dataset:
 
 ```bash
 python train_mimic/scripts/benchmark_ladder.py \
-    --checkpoint logs/rsl_rl/g1_ladder_rl/<run>/model_60000.pt \
+    --checkpoint logs/rsl_rl/g6_ladder_rl/<run>/model_60000.pt \
     --num_envs 64 \
     --num_eval_steps 5000
 ```
@@ -161,7 +132,7 @@ To record only the rollout, with no metrics or report files:
 
 ```bash
 python train_mimic/scripts/record_ladder_video.py \
-    --checkpoint logs/rsl_rl/g1_ladder_rl/<run>/model_60000.pt \
+    --checkpoint logs/rsl_rl/g6_ladder_rl/<run>/model_60000.pt \
     --output ladder.mp4 \
     --frames 1000
 ```
