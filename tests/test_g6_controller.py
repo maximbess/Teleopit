@@ -53,6 +53,11 @@ def test_requested_opening_is_allowed_and_failed_grasp_is_not_success() -> None:
         env.step(retract)
     close_air = env.hold_action()
     close_air[22] = float(env.data.qpos[env.model.joint("right_shoulder_pitch_joint").qposadr[0]]) - 0.4
+    # Retract while open. Closing during retraction can recapture the rung.
+    close_air[30] = OPEN_REQUEST
+    for _ in range(15):
+        obs, _, _, _ = env.step(close_air)
+    assert not obs["grasp"][1]
     close_air[30] = 1.0
     for _ in range(40):
         obs, _reward, _done, info = env.step(close_air)
@@ -201,10 +206,12 @@ def test_refitted_bank_holds_without_stance_compensation():
     assert control_substeps(env.model) == 4
     assert env.static_poses
     signatures = set()
-    assert sum(p["validation_s"] == 5 for p in env.static_poses) == 12
-    assert sum(p["validation_s"] == .3 for p in env.static_poses) == 11
+    assert sum(p["validation_s"] == 5 for p in env.static_poses) == 11
+    assert sum(p["validation_s"] == .3 for p in env.static_poses) == 12
     assert sum(p["actual_rungs_1based"][3] < 0 for p in env.static_poses) == 6
-    for pose in env.static_poses:
+    from train_mimic.tasks.tracking.mdp.g6_sample import mirror_poses
+    poses = env.static_poses + mirror_poses(env.static_poses)
+    for pose in poses:
         initial = env.reset(pose)
         signatures.add(tuple(env.data.qpos.round(6)))
         active = np.array(pose["actual_rungs_1based"]) > 0
@@ -225,4 +232,4 @@ def test_refitted_bank_holds_without_stance_compensation():
                 np.testing.assert_array_equal(obs["grasp"], pose["latched"])
                 np.testing.assert_array_equal(obs["loaded"], active)
                 assert not obs["unintended"]
-    assert len(signatures) == len(env.static_poses)
+    assert len(signatures) == len(poses)

@@ -186,5 +186,5 @@
   "scene_sha256": "c4b50161e27f5d778c53cfa639e679152095bee61b8be9a3beb256ae7799e09a",
   "close_s": 0.0,
   "nominal_hold": true,
-  "validation_s": 5.0
+  "validation_s": 0.3
 }

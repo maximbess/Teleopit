@@ -32,17 +32,17 @@ class _DummyAlg:
         return _DummyPolicy()
 
 
-def test_a_run_keeps_only_the_three_newest_model_checkpoints(tmp_path: Path) -> None:
+def test_a_run_keeps_only_the_newest_numbered_model_checkpoint(tmp_path: Path) -> None:
     for step in (8000, 9000, 10000, 11000, 12000):
         (tmp_path / f"model_{step}.pt").write_bytes(b"checkpoint")
     (tmp_path / "events.out.tfevents").write_text("log", encoding="utf-8")
 
+    (tmp_path / "model_best.pt").write_bytes(b"named")
     _keep_recent_model_checkpoints(tmp_path)
 
     assert sorted(path.name for path in tmp_path.glob("model_*.pt")) == [
-        "model_10000.pt",
-        "model_11000.pt",
         "model_12000.pt",
+        "model_best.pt",
     ]
     assert (tmp_path / "events.out.tfevents").is_file()
 

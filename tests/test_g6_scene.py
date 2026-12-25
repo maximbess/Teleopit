@@ -58,3 +58,39 @@ def test_g6_builder_matches_archive_ladder_geometry() -> None:
         np.testing.assert_allclose(
             rung2.pos - rung1.pos, (0.096452, 0.0, 0.265), atol=1e-6
         )
+
+
+def test_training_limb_collision_meshes_reflect_across_ladder_center():
+    from scipy.spatial import cKDTree
+    from train_mimic.tasks.tracking.config.g6 import playback_model
+    from train_mimic.tasks.tracking.mdp.g6_sample import load_training_sampler
+    from train_mimic.tasks.tracking.pose_bank.g6_refit import restore
+
+    model = playback_model()
+    sampler = load_training_sampler()
+    original = restore(model, sampler.static_poses[6])
+    mirrored = restore(model, sampler.reflected_poses[6])
+
+    def vertices(data, geom):
+        mesh = model.geom_dataid[geom]
+        start = model.mesh_vertadr[mesh]
+        points = model.mesh_vert[start:start + model.mesh_vertnum[mesh]]
+        return points @ data.geom_xmat[geom].reshape(3, 3).T + data.geom_xpos[geom]
+
+    def parts(body):
+        return [i for i in np.flatnonzero(model.geom_bodyid == body.id)
+                if "_omni_" in model.geom(i).name]
+
+    checked = set()
+    for i in range(model.nbody):
+        left = model.body(i)
+        if not left.name.startswith("left_") or not parts(left):
+            continue
+        right = model.body("right_" + left.name[5:])
+        for a, b in zip(parts(left), parts(right), strict=True):
+            expected = vertices(original, a) * [1, -1, 1]
+            actual = vertices(mirrored, b)
+            assert expected.shape == actual.shape
+            assert cKDTree(expected).query(actual)[0].max() < 1e-7, left.name
+            checked.add(left.name)
+    assert {"left_ankle_roll_link", "left_knee_link", "left_elbow_link"} <= checked

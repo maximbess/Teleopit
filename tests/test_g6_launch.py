@@ -21,7 +21,12 @@ def test_old_training_command_and_clean_checkout(tmp_path, monkeypatch):
     assert len(trainer.env.sampler.static_poses) == 23
     assert trainer.env.sampler.mirror_probability == .5
     assert trainer.train_step()["collect_s"] > 0
+    first = trainer.save(tmp_path)
+    assert first.is_file()
+    trainer.train_step()
     path = trainer.save(tmp_path)
+    assert path.name == "model_2.pt"
+    assert list(tmp_path.glob("model_*.pt")) == [path]
     policy = load_checkpoint(path)
     from rsl_rl.algorithms import PPO
     assert isinstance(trainer.alg, PPO)
@@ -34,11 +39,11 @@ def test_old_training_command_and_clean_checkout(tmp_path, monkeypatch):
     torch.testing.assert_close(policy.actor(obs[0]), expected[0])
     assert trainer.alg.actor.obs_normalization and trainer.alg.critic.obs_normalization
     resumed = Trainer(1, "cpu", 42, resume=path)
-    assert resumed.current_learning_iteration == 1
+    assert resumed.current_learning_iteration == 2
     assert resumed.alg.optimizer.state
     assert resumed.alg.learning_rate == trainer.alg.learning_rate
     assert resumed.train_step()["learn_s"] > 0
-    assert resumed.current_learning_iteration == 2
+    assert resumed.current_learning_iteration == 3
 
 
 def test_welded_checkpoint_is_rejected(tmp_path):

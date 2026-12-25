@@ -116,11 +116,12 @@ Training uses the registered mjlab environment on CPU and CUDA. Each 20 ms
 command runs four 5 ms physics steps. The original ladder arm limits apply.
 The G6 scene uses elliptic contacts with MULTICCD disabled for mesh margins.
 Playback uses native MuJoCo with the same settings. Random reaches sample all
-23 archived sources uniformly. Twelve resets passed a five-second fixed
-hold and 11 transitional resets passed a 0.3-second hold, including six
+23 archived sources uniformly. Both orientations use symmetric limb
+collision meshes. Eleven resets passed a five-second fixed hold in both
+orientations and 12 passed a 0.3-second transitional hold, including six
 with the right foot lifted. Both checks limit loaded hand and foot drift
 to 10 mm. All episodes retain the five-second time limit. Older local
-static-only manifests are ignored. The 1 ms archive is kept for replay.
+reset manifests from the previous collision model are ignored. The 1 ms archive is kept for replay.
 Validate a small GPU run before scaling up.
 
 To profile the simulator on one GPU without a PPO update, run
@@ -144,8 +145,8 @@ pose offsets. The hand controller follows scripted grip
 requests. Each reset draws either a random reach (60%) or a demonstration
 window (40%). Both streams independently mirror left and right with 50%
 probability, including the robot state, hand commands, supports, targets
-and weights. Hold validation applies to the original poses. Mirrored contact
-forces can differ. Demonstrations span 0.1–3 seconds. Set `--ascent_fraction` to
+and weights. The fitter checks both orientations because simulated contact
+forces can still differ. Demonstrations span 0.1–3 seconds. Set `--ascent_fraction` to
 change the demonstration probability. Both sample types get five seconds
 (250 control steps) unless the robot falls or the simulator becomes unstable.
 The demonstration window selects the fixed target and times the grip commands.
@@ -154,8 +155,9 @@ Gaussian noise with a standard deviation of 5 mm per world axis. The noisy
 target stays fixed for the episode. Reset poses and grip timing stay unchanged.
 After the window ends, the final hand commands and support assignments persist.
 
-Runs live in `logs/rsl_rl/g6_ladder_rl/`. Use `--resume PATH` with a G6
-temporal-v3 checkpoint. Earlier G6 checkpoints support playback only. Welded
+Runs live in `logs/rsl_rl/g6_ladder_rl/`. Each run keeps its latest numbered
+checkpoint. Use `--resume PATH` with a G6 temporal-v3 checkpoint to continue
+in a new run directory. `--max_iterations` counts additional iterations on resume. Earlier G6 checkpoints support playback only. Welded
 checkpoints are incompatible. Use `scripts/visor.sh`
 to select a run and a checkpoint, `scripts/visor.sh --manual` to test the hands,
 or `scripts/render_video.sh` to record a rollout.

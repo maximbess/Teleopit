@@ -6,7 +6,6 @@ import numpy as np
 import torch
 
 from teleopit.sim.g1_o6.diagnostics import region
-from teleopit.sim.g1_o6_support.ascent_launch import load_launch_model
 from teleopit.sim.g1_o6_support.pose_contacts import FINGERS, LOADED_N, contact_group
 from teleopit.sim.g1_o6_support.regrasp_measure import SUPPORTS
 from .g6_controller import CONTROL_DT, EPISODE_SECONDS, EPISODE_STEPS, SITE_NAMES, five_points
@@ -126,7 +125,8 @@ class PhysicalSamples:
         self.ctrl = wp.to_torch(d.ctrl)
         self.pos, self.vel = wp.to_torch(d.qpos), wp.to_torch(d.qvel)
         prefix = "robot/" if m.site(0).name.startswith("robot/") else ""
-        ref = load_launch_model() if prefix else m
+        from ..config.g6 import playback_model
+        ref = playback_model() if prefix else m
         self.sites = [m.site(prefix + n).id for n in SITE_NAMES[:4]]
         self.torso = m.body(prefix + "torso_link").id
         self.world = torch.arange(count, device=device)

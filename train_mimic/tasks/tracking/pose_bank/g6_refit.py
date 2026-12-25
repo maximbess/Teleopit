@@ -16,6 +16,7 @@ from train_mimic.tasks.tracking.mdp.g6_controller import (
     REFIT_PROFILE,
     load_static_poses,
 )
+from train_mimic.tasks.tracking.mdp.g6_sample import mirror_poses
 from .g6_validate import (
     CONTROL_DT,
     SLIP_M,
@@ -79,6 +80,15 @@ def evaluate(model, pose, seconds=STATIC_SECONDS):
     return float(worst), int(penalty)
 
 
+def evaluate_pair(model, pose, seconds=STATIC_SECONDS):
+    """Gate both sampled orientations and report the worse drift."""
+    slip, penalty = evaluate(model, pose, seconds)
+    if penalty or slip > SLIP_M:
+        return slip, penalty
+    other_slip, other_penalty = evaluate(model, mirror_poses([pose])[0], seconds)
+    return max(slip, other_slip), other_penalty
+
+
 def candidate(model, seed, delta, stance, ratio, *, transition=False):
     data = restore(model, seed)
     q = model.jnt_qposadr[model.actuator_trnid[:29, 0]]
@@ -107,7 +117,7 @@ def candidate(model, seed, delta, stance, ratio, *, transition=False):
         nominal_hold=True,
         validation_s=TRANSITION_SECONDS if transition else STATIC_SECONDS,
     )
-    slip, penalty = evaluate(model, pose, pose["validation_s"])
+    slip, penalty = evaluate_pair(model, pose, pose["validation_s"])
     return (1000 * slip + penalty + np.linalg.norm(delta), slip, penalty, pose)
 
 
@@ -192,7 +202,7 @@ def publish(model, seeds, candidates, output):
             raise ValueError(f"Changed support or scene for {source}")
         pose = dict(pose, nominal_hold=True, close_s=0.0)
         seconds = pose.setdefault("validation_s", STATIC_SECONDS)
-        slip, penalty = evaluate(model, pose, seconds)
+        slip, penalty = evaluate_pair(model, pose, seconds)
         if penalty or slip > SLIP_M:
             continue
         signature = tuple(restore(model, pose).qpos.round(6))
@@ -231,7 +241,7 @@ def refit(source_dir, output):
             source = seed["source"]
             pose = prior.get(source) if source_dir == ARCHIVE else None
             if pose:
-                slip, penalty = evaluate(
+                slip, penalty = evaluate_pair(
                     model, pose, pose.get("validation_s", STATIC_SECONDS)
                 )
                 if penalty or slip > SLIP_M:
@@ -239,7 +249,7 @@ def refit(source_dir, output):
             if not pose:
                 pose = fit_transition(model, seed, i, pool)
                 if pose:
-                    slip, penalty = evaluate(model, pose)
+                    slip, penalty = evaluate_pair(model, pose)
                     if not penalty and slip <= SLIP_M:
                         pose["validation_s"] = STATIC_SECONDS
             if not pose:
@@ -286,7 +296,7 @@ def complete_bank(model, seeds, candidates, output):
                 actual_rungs_1based=seed["actual_rungs_1based"],
                 candidate_rungs_1based=seed["candidate_rungs_1based"],
             )
-            slip, penalty = evaluate(model, pose)
+            slip, penalty = evaluate_pair(model, pose)
             if not penalty and slip <= SLIP_M:
                 candidates[source] = pose
                 break

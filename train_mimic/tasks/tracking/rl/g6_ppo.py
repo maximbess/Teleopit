@@ -14,7 +14,7 @@ from ..config.rl import make_g6_ppo_runner_cfg
 from ..mdp.g6_rewards import TERMS
 from ..mdp.g6_policy import PolicyInputs, empty_inputs
 from .ladder_model import LadderTemporalCNNModel
-from .runner import LadderOnPolicyRunner
+from .runner import LadderOnPolicyRunner, _keep_recent_model_checkpoints
 
 TASK = "g6_o6"
 LAYOUT = "temporal-v3"
@@ -135,11 +135,15 @@ class Trainer(LadderOnPolicyRunner):
 
     def save(self, path, infos=None):
         path = Path(path)
-        if path.is_dir():
+        save_to_run = path.is_dir()
+        if save_to_run:
             path = path / f"model_{self.current_learning_iteration}.pt"
         tmp = path.with_suffix(".tmp")
         super().save(str(tmp), {**(infos or {}), "task": TASK, "layout": LAYOUT})
         tmp.replace(path)
+        if save_to_run:
+            # Video captures also save between regular runner checkpoints.
+            _keep_recent_model_checkpoints(path.parent)
         return path
 
 

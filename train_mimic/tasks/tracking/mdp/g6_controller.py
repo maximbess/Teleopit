@@ -29,7 +29,7 @@ from train_mimic.tasks.tracking.pose_bank.g6_validate import (
 
 ROOT = Path(__file__).resolve().parents[4]
 ARCHIVE_POOL = ROOT / "train_mimic/data/g6/static_resets"
-REFIT_PROFILE = "mjlab-5ms-static-and-transitional"
+REFIT_PROFILE = "mjlab-5ms-symmetric-limbs"
 STATIC_POOL = ROOT / "outputs/g6_poses/mjlab_resets"
 CONTROL_DT = 0.02
 EPISODE_SECONDS = 5.0
@@ -70,9 +70,10 @@ def load_static_poses(directory: Path | None = None) -> list[dict]:
     folder = Path(directory) if directory is not None else STATIC_POOL
     poses = []
     local = folder / "manifest.json"
-    # An older local, static-only refit would silently exclude all transitions.
+    # Skip local fits validated against the previous limb collision meshes.
     if directory is None and (not local.exists() or
-            json.loads(local.read_text()).get("profile") == "mjlab-5ms-fixed-5s"):
+            json.loads(local.read_text()).get("profile") in {
+                "mjlab-5ms-fixed-5s", "mjlab-5ms-static-and-transitional"}):
         folder = ROOT / "train_mimic/data/g6/mjlab_resets"
     if not folder.is_dir():
         return poses

@@ -30,8 +30,30 @@ def _scene_xml():
     return build_model(Config(), ladder=geometry_matrix()["G6"])[1]
 
 
+def _symmetrize_limb_collisions(spec):
+    """Reuse each left convex part reflected in its paired right body frame."""
+    # The source shoulder offsets differ by 10 micrometres, displacing
+    # every right arm and hand collider even with identical local meshes.
+    spec.body("right_shoulder_pitch_link").pos[1] = -spec.body("left_shoulder_pitch_link").pos[1]
+    for left in spec.bodies:
+        if not left.name.startswith("left_"):
+            continue
+        parts = [g for g in left.geoms if "_omni_" in g.name]
+        if not parts:
+            continue
+        right = spec.body("right_" + left.name[5:])
+        counterparts = [g for g in right.geoms if "_omni_" in g.name]
+        for src, dst in zip(parts, counterparts, strict=True):
+            # Omni parts are authored in body coordinates. Keep the right
+            # geom names and contact parameters for the hand/foot classifiers.
+            mesh = spec.mesh(dst.meshname)
+            mesh.file = spec.mesh(src.meshname).file
+            mesh.scale[:] = [1, -1, 1]
+
+
 def _robot_spec():
     spec = mujoco.MjSpec.from_string(_scene_xml())
+    _symmetrize_limb_collisions(spec)
     for actuator in spec.actuators:
         if actuator.name.endswith("_joint") and any(
             group in actuator.name for group in ("shoulder", "elbow", "wrist")

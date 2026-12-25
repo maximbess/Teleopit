@@ -41,32 +41,34 @@ It settles transition candidates for 0.2 s before an independent restore.
 The longer search uses a 1.2 s settling period. A lower pose can also be
 translated by one rung and rechecked for a matching support pattern.
 These substitutions are marked `translated_from`. The current local refit
-manifest in `outputs/g6_poses/mjlab_resets` takes precedence. The previous
-static-only profile falls back to the bundled bank.
+manifest in `outputs/g6_poses/mjlab_resets` takes precedence. Local fits from
+the earlier collision model fall back to the bundled bank.
 
 All 23 archive sources are eligible for uniform random reach sampling.
-The 12 static fits retain their five-second validation. The 11 transitional
-fits pass a 0.3 s hold (15 commands) but fail the longer passive test. Six
+Eleven static fits pass a five-second hold. The 12 transitional fits
+pass a 0.3 s hold (15 commands). Six
 are distinct variants of the same right-foot lift from the archive. This
 puts about 26% of random resets in that stance family. Both streams
 independently reflect 50% of draws across y = 0. The expected random
 reset share is 13% per lifted side. Source names identify the original
 pose. The viewer flags mirrored draws and shows the active support order.
 
-The validation durations below apply to the original orientations. In a
-separate 0.3 s fixed-command check, all 23 mirrored poses had less than
-10 mm support drift. Sixteen passed the contact and grasp checks. The
-other seven (02, 03, 04, 05, 06, 19, 20) had unintended contacts or lost a
-grasp. All orientations remain eligible. The eight rung centers lie at
-y = 0 and the rails are at y = ±0.2825 m. The robot's left and right
-collision meshes differ, so mirroring does not guarantee equal forces.
+Training and native playback use the left OmniRetarget convex parts
+reflected across local y for each paired right limb. A 10 micrometre
+correction aligns the right shoulder with the reflected left shoulder.
+The O6 fingers retain their paired meshes. The ladder, archived replay,
+central body meshes, contact parameters and joint effort limits are unchanged.
+The eight rung centers lie at y = 0 and the rails are at y = ±0.2825 m.
+Identical paired shapes do not guarantee identical solver forces. The
+fitter therefore verifies both orientations before publishing each reset.
+Source 11 now qualifies as transitional. Both orientations remain eligible.
 
-The manifest records `validation_s` and maximum drift for each fit. Native
+The manifest records `validation_s` and the worst drift across both orientations. Native
 MuJoCo runs fixed commands without manual feedback or welds. Every 20 ms
 we check for finite state, no floor contact and at most 10 mm displacement
 of each loaded palm and foot. We check grasp, loaded supports and unintended
 contacts at reset and the end of the hold, plus two seconds for static fits.
-The highest drift was 9.49 mm for static and 2.80 mm for transitional fits.
+The highest drift was 9.88 mm for static and 2.29 mm for transitional fits.
 The validation interval has no effect on the five-second episode limit.
 PPO controls the body from the first step. The search preserves the support
 assignments. Joint angles and posture can change. For example the seed
@@ -159,7 +161,7 @@ TensorBoard, a throughput sweep, deterministic playback including normalization,
 and injected numerical faults. New RSL-RL checkpoints include the optimizer,
 normalizers, iteration and environment step count. Resume starts a fresh rollout
 and restores the optimizer learning rate. Prior custom G6 checkpoints remain
-playable. The original runner keeps three numbered checkpoints in a new run.
+playable. The runner keeps the latest numbered checkpoint per run after each successful save.
 
 #### Historical measurements before the mjlab restoration
 

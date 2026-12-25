@@ -17,7 +17,7 @@ from train_mimic.tasks.tracking.config.ladder_version import LADDER_CODE_VERSION
 
 
 _MODEL_CHECKPOINT = re.compile(r"^model_(\d+)\.pt$")
-_MODEL_CHECKPOINTS_TO_KEEP = 3
+_MODEL_CHECKPOINTS_TO_KEEP = 1
 
 
 def _keep_recent_model_checkpoints(
