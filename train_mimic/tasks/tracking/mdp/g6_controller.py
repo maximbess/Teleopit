@@ -7,6 +7,7 @@ from pathlib import Path
 
 import mujoco
 import numpy as np
+import torch
 
 from scripts.g1_o6_ascent_physics import observe
 from teleopit.sim.g1_o6_support.ascent_launch import fixture
@@ -19,20 +20,20 @@ from teleopit.sim.g1_o6_support.hand_profiles import (
     SIDES,
     fit_hand_profiles,
 )
-from train_mimic.tasks.tracking.mdp.body_targets import (
-    TARGET_ALIVE_RATE,
-    TARGET_DISTANCE_CAP_M,
-)
+from .g6_rewards import LadderRewards, collision_slots, native_substeps
 from train_mimic.tasks.tracking.pose_bank.g6_validate import (
-    ground_contact,
     load_g6,
     support_points,
     write_named_qpos,
 )
 
 ROOT = Path(__file__).resolve().parents[4]
-STATIC_POOL = ROOT / "outputs/g6_poses/static_resets"
+ARCHIVE_POOL = ROOT / "train_mimic/data/g6/static_resets"
+REFIT_PROFILE = "mjlab-5ms-static-and-transitional"
+STATIC_POOL = ROOT / "outputs/g6_poses/mjlab_resets"
 CONTROL_DT = 0.02
+EPISODE_SECONDS = 5.0
+EPISODE_STEPS = round(EPISODE_SECONDS / CONTROL_DT)
 ACTION_DIM = 31  # 29 body commands and two planner channels
 BODY_DIM = 29
 TRACK_TOLERANCE_M = 0.03
@@ -68,17 +69,27 @@ def five_points(model, data) -> np.ndarray:
 def load_static_poses(directory: Path | None = None) -> list[dict]:
     folder = Path(directory) if directory is not None else STATIC_POOL
     poses = []
-    if directory is None and not (folder / "manifest.json").exists():
-        folder = ROOT / "train_mimic/data/g6/static_resets"
+    local = folder / "manifest.json"
+    # An older local, static-only refit would silently exclude all transitions.
+    if directory is None and (not local.exists() or
+            json.loads(local.read_text()).get("profile") == "mjlab-5ms-fixed-5s"):
+        folder = ROOT / "train_mimic/data/g6/mjlab_resets"
     if not folder.is_dir():
         return poses
     manifest = folder / "manifest.json"
     if not manifest.exists():
         return []
-    names = json.loads(manifest.read_text())["poses"]
+    metadata = json.loads(manifest.read_text())
+    if directory is None and metadata.get("profile") != REFIT_PROFILE:
+        raise ValueError(f"Refit static poses for mjlab before loading {manifest}")
+    names = metadata["poses"]
+    if directory is None and (len(set(names)) != len(names) or metadata["count"] != len(names)):
+        raise ValueError(f"Inconsistent reset manifest {manifest}")
     expected = str(fixture()["scene_sha256"])
     for name in sorted(names):
         pose = json.loads((folder / name).read_text())
+        if directory is None and not pose.get("nominal_hold"):
+            raise ValueError(f"Unfitted reset in mjlab pool: {name}")
         if pose["scene_sha256"] != expected:
             raise ValueError(f"Scene mismatch for {name}")
         poses.append(pose)
@@ -88,20 +99,52 @@ def load_static_poses(directory: Path | None = None) -> list[dict]:
 class G6ClimbEnv:
     """One floating G6 robot with five targets and two persistent grip requests."""
 
-    def __init__(self, *, episode_length_s: float = 5.0, template=None) -> None:
+    def __init__(self, *, episode_length_s: float = EPISODE_SECONDS, template=None, independent_model=False, archive=False) -> None:
         if template is None:
-            self.env, self.residual, self.profiles = load_g6()
+            if archive:
+                self.env, self.residual, self.profiles = load_g6()
+            else:
+                from types import SimpleNamespace
+                from ..config.g6 import playback_model
+                model = playback_model()
+                data = mujoco.MjData(model)
+                launch = fixture()
+                data.qpos[:] = launch["launch_qpos"]
+                data.qvel[:] = launch["launch_qvel"]
+                data.ctrl[:] = launch["launch_ctrl"]
+                mujoco.mj_forward(model, data)
+                self.env = SimpleNamespace(model=model, data=data)
+                self.residual, self.profiles = {}, fit_hand_profiles()
         else:
             from types import SimpleNamespace
-            data = mujoco.MjData(template.model)
+            from copy import copy
+            model = copy(template.model) if independent_model else template.model
+            data = mujoco.MjData(model)
             data.qpos[:] = template.launch_qpos
             data.qvel[:] = template.launch_qvel
             data.ctrl[:] = template.launch_ctrl
-            mujoco.mj_forward(template.model, data)
-            self.env = SimpleNamespace(model=template.model, data=data)
+            mujoco.mj_forward(model, data)
+            self.env = SimpleNamespace(model=model, data=data)
             self.residual, self.profiles = template.residual, template.profiles
         self.model = self.env.model
         self.data = self.env.data
+        from .g6_policy import body_mapping
+        self.offset, self.scale = body_mapping(self.model)
+        self.legacy_actions = False
+        # The recording doubled/tripled stance stiffness. Preserve the reset
+        # torque for manual holds with the nominal G1 servos used by the policy.
+        source = fixture()
+        ids = self.stance_ids = source["stance_ids"]
+        self.stance_q = self.model.jnt_qposadr[self.model.actuator_trnid[ids, 0]]
+        self.stance_ratio = source["gain_ratio"] if not archive else np.ones(len(ids))
+        self.stance_v = self.model.jnt_dofadr[self.model.actuator_trnid[ids, 0]]
+        self.manual_damping = ((np.sqrt(self.stance_ratio) - 1)
+                               * self.model.actuator_biasprm[ids, 2]
+                               / self.model.actuator_gainprm[ids, 0])
+        self.substeps = round(CONTROL_DT / self.model.opt.timestep)
+        self.floor_id = self.model.geom("floor").id
+        self.rewards = LadderRewards(self.model, 1, "cpu", CONTROL_DT, torch.float64)
+        self.collision_slots = collision_slots(self.model)
         self.launch_qpos = self.data.qpos.copy()
         self.launch_qvel = self.data.qvel.copy()
         self.launch_ctrl = self.data.ctrl.copy()
@@ -110,7 +153,7 @@ class G6ClimbEnv:
             for side, sl in FINGER_SLICES.items()
         }
         self.episode_length_s = float(episode_length_s)
-        self.static_poses = load_static_poses() if template is None else template.static_poses
+        self.static_poses = load_static_poses(ARCHIVE_POOL if archive else None) if template is None else template.static_poses
         self.grip = PersistentGrip(self.profiles)
         self.targets = five_points(self.model, self.data)
         self.weights = np.ones(5)
@@ -145,6 +188,7 @@ class G6ClimbEnv:
             return self.reset_sample(sample)
         mujoco.mj_resetData(self.model, self.data)
         self.last_sample = None
+        self.nominal_hold = bool(pose and pose.get("nominal_hold"))
         if pose is None and seed_launch:
             self.data.qpos[:] = self.launch_qpos
             self.data.qvel[:] = self.launch_qvel
@@ -173,6 +217,7 @@ class G6ClimbEnv:
     def reset_sample(self, sample: dict) -> dict:
         mujoco.mj_resetData(self.model, self.data)
         self.last_sample = sample
+        self.nominal_hold = bool((sample.get("pose") or {}).get("nominal_hold"))
         self.support_rungs = tuple(int(v) for v in sample["support"])
         if sample["stream"] == "random":
             pose = sample["pose"]
@@ -185,7 +230,7 @@ class G6ClimbEnv:
                 pose.get("qvel"),
             )
             self.data.ctrl[:] = np.asarray(pose["ctrl"], dtype=float)
-            mujoco.mj_forward(self.model, self.data)
+            # write_named_qpos already refreshed positions. Match direct pose reset.
             points = five_points(self.model, self.data)
             targets = points.copy()
             swing = int(sample["swing"])
@@ -202,7 +247,7 @@ class G6ClimbEnv:
             self.data.qpos[:] = np.asarray(sample["end_qpos"], dtype=float)
             self.data.qvel[:] = np.asarray(sample["end_qvel"], dtype=float)
             mujoco.mj_forward(self.model, self.data)
-            targets = five_points(self.model, self.data)
+            targets = five_points(self.model, self.data) + sample["target_noise"]
             weights = np.asarray(sample["weights"], dtype=float)
             self.data.qpos[:] = start_qpos
             self.data.qvel[:] = start_qvel
@@ -249,7 +294,12 @@ class G6ClimbEnv:
         self.release_cause = 0
         self.capture = 0.0
         # Settled joint angles differ from the commands supporting the pose.
-        self.hold_body = self.data.ctrl[:BODY_DIM].copy()
+        self.reset_body = self.data.ctrl[:BODY_DIM].copy()
+        self.hold_body = self.reset_body.copy()
+        q = self.hold_q = self.data.qpos[self.stance_q]
+        if not self.nominal_hold:
+            self.hold_body[self.stance_ids] = q + (self.hold_body[self.stance_ids] - q) * self.stance_ratio
+        self.rewards.reset(0)
         self.settled_steps = 0
         self.requested_open[:] = [self.grip.request[side] == OPEN_REQUEST for side in SIDES]
         obs = self.observe()
@@ -269,8 +319,8 @@ class G6ClimbEnv:
             elif mode != self.grip.mode[side]:
                 self.grip.set_request(side, {"open": OPEN_REQUEST, "close": CLOSE_REQUEST,
                                              "hold": HOLD_REQUEST}[mode])
-            if step == 0:
-                self.grip.progress[side] = int(sample["initial_progress"][i])
+            # Pin the servo target too when the clip ends mid-profile.
+            self.grip.progress[side] = int(sample["progress_sequence"][step, i])
 
     def set_targets(self, targets: np.ndarray, weights: np.ndarray | None = None) -> None:
         self.settled_steps = 0
@@ -308,12 +358,20 @@ class G6ClimbEnv:
             return OPEN_REQUEST
         return HOLD_REQUEST
 
-    def step(self, action: np.ndarray) -> tuple[dict, float, bool, dict]:
+    def step(self, action: np.ndarray, *, raw_action=None) -> tuple[dict, float, bool, dict]:
         action = np.asarray(action, dtype=float).reshape(ACTION_DIM)
         body = action[:29]
         grips = [self._decode_grip(action[29]), self._decode_grip(action[30])]
         ctrl = self.data.ctrl.copy()
         ctrl[:29] = body
+        # Manual grip testing holds the launch stance. Reproduce the archive's
+        # stance impedance in the hold command only, never in policy actions.
+        if (not self.nominal_hold and raw_action is None and self.last_sample is None
+                and np.array_equal(body[self.stance_ids], self.hold_body[self.stance_ids])):
+            ctrl[self.stance_ids] += (
+                (self.stance_ratio - 1) * (self.hold_q - self.data.qpos[self.stance_q])
+                + self.manual_damping * self.data.qvel[self.stance_v]
+            )
         for side, request in zip(SIDES, grips):
             # Zero from a manual action means no change to the current profile.
             if request != HOLD_REQUEST and request != self.grip.request[side]:
@@ -321,7 +379,9 @@ class G6ClimbEnv:
             self.requested_open[SIDES.index(side)] = self.grip.request[side] == OPEN_REQUEST
         ctrl = self.grip.apply(ctrl, CONTROL_DT)
         self.data.ctrl[:] = ctrl
-        mujoco.mj_step(self.model, self.data, nstep=20)
+        collisions = native_substeps(self.model, self.data, self.collision_slots, self.substeps)
+        # mjlab scores the final substep acceleration before the forward refresh.
+        qacc = self.data.qacc.copy()
         mujoco.mj_forward(self.model, self.data)
         self.steps += 1
         self.time_s = self.steps * CONTROL_DT
@@ -343,21 +403,32 @@ class G6ClimbEnv:
                 lost.append(side)
         self.last_grasp = grasp.copy()
         distances = np.linalg.norm(obs["points"] - self.targets, axis=1)
-        weighted = float(np.sum(self.weights * np.minimum(distances, TARGET_DISTANCE_CAP_M)))
-        reward = TARGET_ALIVE_RATE - weighted
         capture = bool(grasp[0] and grasp[1] and loaded[0] and loaded[1])
         self.capture = 1.0 if capture else 0.0
         if lost:
-            reward -= 1.0
             self.release_cause = 1
-        ground = ground_contact(self.model, self.data)
-        # A demonstration has its own deadline, even when a random episode is shorter.
-        timeout = self.steps >= last_frame if demo else self.time_s + 1e-9 >= self.episode_length_s
+        ground = bool(np.any(self.data.contact.geom == self.floor_id))
+        timeout = self.time_s + 1e-9 >= self.episode_length_s
         done = bool(ground or timeout)
         if ground:
-            reward = 0.0
             self.release_cause = 2
+        support = self.last_sample["support_sequence"][min(self.steps, last_frame)] if demo else self.support_rungs
+        required = (np.asarray(support) > 0)
+        required_hands = required[:2] & ~self.requested_open
+        if raw_action is None:
+            # Manual playback supplies body commands instead of policy logits.
+            if self.legacy_actions:
+                residual = (body - self.reset_body) / .12
+                raw_action = np.arctanh(residual.clip(-1 + 1e-12, 1 - 1e-12))
+            else:
+                raw_action = (body - self.offset) / self.scale
+        inputs = (obs["points"], self.targets, self.weights, required_hands, grasp,
+                  ground, np.asarray(raw_action)[:29], self.data.qpos, qacc, float(collisions))
+        terms = self.rewards.compute(*(torch.as_tensor(v).unsqueeze(0) for v in inputs))
+        reward_terms = {name: value.item() for name, value in terms.items()}
+        reward = sum(reward_terms.values())
         info = {
+            "reward_terms": reward_terms,
             "capture": self.capture,
             "release_cause": self.release_cause,
             "ground_contact": ground,
@@ -367,9 +438,6 @@ class G6ClimbEnv:
             "slip_proxy": distances[:4].tolist(),
             "success": False,
         }
-        required = np.asarray(self.support_rungs) > 0
-        if demo:
-            required = np.asarray(self.last_sample["support_sequence"][min(self.steps, last_frame)]) > 0
         tracked = bool(np.all(distances[self.weights > 0] <= TRACK_TOLERANCE_M))
         supported = np.array_equal(loaded, required) and np.array_equal(grasp, required[:2])
         requested = np.logical_not(self.requested_open)

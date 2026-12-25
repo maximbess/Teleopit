@@ -418,7 +418,7 @@ def test_archived_ladder_config_moves_one_body_point() -> None:
     )
     assert cfg.scene.sensors[0].global_frame is True
     assert cfg.sim.contact_sensor_maxmatch == 200
-    assert LADDER_RL_TASK not in list_tasks()
+    assert LADDER_RL_TASK in list_tasks()
 
     play_cfg = make_g1_ladder_rl_env_cfg(play=True)
     assert play_cfg.commands["ladder"].latches_enabled is True

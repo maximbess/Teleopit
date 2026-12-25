@@ -138,3 +138,13 @@ def make_g1_ladder_ppo_runner_cfg() -> RslRlOnPolicyRunnerCfg:
         logger="tensorboard",
         upload_model=False,
     )
+
+def make_g6_ppo_runner_cfg():
+    """Preserve the original algorithm and narrow only the encoders and heads."""
+    cfg = make_g1_ladder_ppo_runner_cfg()
+    cfg.experiment_name = "g6_ladder_rl"
+    cfg.actor.hidden_dims = (512, 256, 128)
+    cfg.critic.hidden_dims = (768, 512, 256)
+    cfg.actor.cnn_cfg = dict(cfg.actor.cnn_cfg, output_channels=(64, 32, 32))
+    cfg.critic.cnn_cfg = dict(cfg.critic.cnn_cfg, output_channels=(96, 64, 32))
+    return cfg

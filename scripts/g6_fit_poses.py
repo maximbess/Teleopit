@@ -20,12 +20,21 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
         "--set",
-        choices=("representative", "remaining", "all"),
+        choices=("representative", "remaining", "all", "refit"),
         default="representative",
     )
     parser.add_argument("--source", action="append", default=[])
     parser.add_argument("--no-capture", action="store_true")
+    parser.add_argument("--seed-dir", type=Path, help="Archive bank for --set refit")
     args = parser.parse_args()
+    if args.set == "refit":
+        from train_mimic.tasks.tracking.pose_bank.g6_refit import ARCHIVE, refit
+
+        if args.source:
+            parser.error("Refit takes a complete seed bank via --seed-dir")
+        count = refit(args.seed_dir or ARCHIVE, ROOT / "outputs/g6_poses/mjlab_resets")
+        print(f"Published {count} verified mjlab reset poses")
+        return
     inventory = load_inventory()
     if args.source:
         sources = args.source

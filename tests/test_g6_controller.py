@@ -98,7 +98,9 @@ def test_timeout_ground_contact_and_reset_clear_stale_grasp_state() -> None:
     _obs, reward, done, info = env.step(env.hold_action())
     assert done
     assert info["ground_contact"]
-    assert reward == 0.0
+    assert info["reward_terms"]["target_pos"] == 0.0
+    assert info["reward_terms"]["target_gain"] == 0.0
+    assert reward == sum(info["reward_terms"].values()) <= 0.0
     assert info["success"] is False
 
 
@@ -148,8 +150,8 @@ def test_timeout_with_missed_goal_is_not_success():
     assert not info["tracked"] and not info["success"]
 
 
-def test_static_bank_holds_saved_actuator_commands():
-    env = G6ClimbEnv(episode_length_s=2)
+def test_archived_static_bank_holds_saved_actuator_commands():
+    env = G6ClimbEnv(episode_length_s=2, archive=True)
     assert env.static_poses
     for pose in env.static_poses:
         env.reset(pose)
@@ -172,6 +174,9 @@ def test_single_open_request_persists_until_close():
     for _ in range(40):
         obs, _, _, info = env.step(env.hold_action())
         assert info["requested_open"][1] and "right" not in info["lost_grasp"]
+        # The commanded right hand is exempt. The supporting left hand can slip.
+        expected = 0.0 if obs["grasp"][0] else -0.02
+        np.testing.assert_allclose(info["reward_terms"]["latch_break"], expected)
     assert not obs["grasp"][1]
 
 
@@ -187,3 +192,37 @@ def test_manual_open_and_regrip_same_rung_both_hands():
             if tick == 64:
                 assert not obs["grasp"][hand]
         assert all(obs["grasp"]) and all(obs["loaded"])
+
+
+def test_refitted_bank_holds_without_stance_compensation():
+    from train_mimic.tasks.tracking.pose_bank.g6_validate import SLIP_M, control_substeps
+
+    env = G6ClimbEnv()
+    assert control_substeps(env.model) == 4
+    assert env.static_poses
+    signatures = set()
+    assert sum(p["validation_s"] == 5 for p in env.static_poses) == 12
+    assert sum(p["validation_s"] == .3 for p in env.static_poses) == 11
+    assert sum(p["actual_rungs_1based"][3] < 0 for p in env.static_poses) == 6
+    for pose in env.static_poses:
+        initial = env.reset(pose)
+        signatures.add(tuple(env.data.qpos.round(6)))
+        active = np.array(pose["actual_rungs_1based"]) > 0
+        origin = initial["points"][:4][active]
+        action = env.hold_action()
+        ticks = round(pose["validation_s"] / .02)
+        np.testing.assert_array_equal(initial["loaded"], active)
+        np.testing.assert_array_equal(initial["grasp"], pose["latched"])
+        assert not initial["unintended"]
+        for tick in range(1, ticks + 1):
+            obs, _, done, info = env.step(action)
+            np.testing.assert_allclose(env.data.ctrl, pose["ctrl"], atol=1e-10)
+            assert not info["ground_contact"]
+            assert done == (tick == 250)
+            drift = np.linalg.norm(obs["points"][:4][active] - origin, axis=1)
+            assert drift.max() <= SLIP_M, pose["source"]
+            if tick in (100, ticks):
+                np.testing.assert_array_equal(obs["grasp"], pose["latched"])
+                np.testing.assert_array_equal(obs["loaded"], active)
+                assert not obs["unintended"]
+    assert len(signatures) == len(env.static_poses)

@@ -121,7 +121,7 @@ def _play_g6(args):
     import mujoco.viewer
     from train_mimic.tasks.tracking.mdp.g6_batch import NativeBatch
     from train_mimic.tasks.tracking.mdp.g6_controller import CONTROL_DT
-    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint
+    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint, batch_action
     import torch
     model = load_checkpoint(args.checkpoint).to(args.device or "cpu")
     batch = NativeBatch(args.num_envs, "cpu", 42)
@@ -130,7 +130,7 @@ def _play_g6(args):
         while window.is_running():
             start = time.monotonic()
             with window.lock():
-                action = model.actor(batch.observe().to(args.device or "cpu"))
+                action = batch_action(model, batch, args.device or "cpu")
                 _, _, done, _ = batch.step(action)
                 batch.reset(torch.where(done)[0])
             window.sync()

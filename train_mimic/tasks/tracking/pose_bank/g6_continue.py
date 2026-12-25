@@ -10,6 +10,7 @@ from scripts.g6_replay_ascent import prepare_with_archive_launch
 from teleopit.sim.g1_o6_support.ascent_launch import DEFAULT_FIXTURE
 from teleopit.sim.g1_o6_support.hand_profiles import DEFAULT_COMMANDS, FINGER_SLICES
 from train_mimic.tasks.tracking.pose_bank.g6_validate import (
+    control_substeps,
     named_qpos,
     named_qvel,
     restore_and_hold,
@@ -39,7 +40,7 @@ class LivePose:
 
     def step(self, count: int = 1) -> None:
         for _ in range(count):
-            mujoco.mj_step(self.model, self.data, nstep=20)
+            mujoco.mj_step(self.model, self.data, nstep=control_substeps(self.model))
             mujoco.mj_forward(self.model, self.data)
 
     def reset_launch(self) -> None:
@@ -120,7 +121,7 @@ def replay_native(live: LivePose, frame: int) -> None:
     env, _residual = prepare_with_archive_launch()
     for index in range(frame + 1):
         env.data.ctrl[:] = stream["ctrl"][index]
-        mujoco.mj_step(env.model, env.data, nstep=20)
+        mujoco.mj_step(env.model, env.data, nstep=control_substeps(env.model))
         mujoco.mj_forward(env.model, env.data)
     live.data.qpos[:] = env.data.qpos
     live.data.qvel[:] = 0.0

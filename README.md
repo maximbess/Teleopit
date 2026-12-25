@@ -66,8 +66,11 @@ the retargeted reference in an optional MuJoCo window.
 The ladder commands use the eight-rung G6 scene and articulated O6 hands.
 Install the training dependencies and run from the repository root with
 the scene and recording in `docs/g1_o6/one_rung_ascent/`. The default
-reset pool contains 23 validated poses. A generated manifest in
-`outputs/g6_poses/static_resets/` takes precedence.
+reset pool uses the refitted poses in `train_mimic/data/g6/mjlab_resets/`.
+Run `python -m scripts.g6_fit_poses --set refit` to recheck the bundled
+fits and retry unsuccessful archive seeds. To refit a newly generated bank,
+add `--seed-dir outputs/g6_poses/static_resets`. The refit writes to
+`outputs/g6_poses/mjlab_resets/`, which takes precedence over the bundled fits.
 
 ```bash
 pip install -e '.[train]'
@@ -77,18 +80,51 @@ python train_mimic/scripts/train_ladder.py --gpu_ids 0 1 --num_envs 4096 --max_i
 
 The second command launches 4,096 worlds **per GPU**. Check memory and
 throughput first with `python train_mimic/scripts/benchmark_ladder_envs.py --device cuda:0`.
-CPU runs use native MuJoCo. CUDA runs use MuJoCo Warp with MULTICCD disabled
-for compatibility with the scene's mesh margins. Validate a small GPU run
-before scaling up.
+Training uses the registered mjlab environment on CPU and CUDA. Each 20 ms
+command runs four 5 ms physics steps. The original ladder arm limits apply.
+The G6 scene uses elliptic contacts with MULTICCD disabled for mesh margins.
+Playback uses native MuJoCo with the same settings. Random reaches sample all
+23 archived sources uniformly. Twelve resets passed a five-second fixed
+hold and 11 transitional resets passed a 0.3-second hold, including six
+with the right foot lifted. Both checks limit loaded hand and foot drift
+to 10 mm. All episodes retain the five-second time limit. Older local
+static-only manifests are ignored. The 1 ms archive is kept for replay.
+Validate a small GPU run before scaling up.
 
-PPO commands 29 body residuals. The hand controller follows scripted grip
+To profile the simulator on one GPU without a PPO update, run
+
+```bash
+python scripts/g6_profile_sim.py --device cuda:0 --num_envs 4096 --warmup 4 --steps 24 --out outputs/g6_profile.json
+```
+
+Add `--checkpoint PATH` for deterministic policy actions. Otherwise the probe
+uses seeded random actions. Repeat with `--eager-reset` and a different output
+path to measure the effect of CUDA graph capture during resets. Timing includes
+synchronization and diagnostic counters. Use the environment sweep for training
+throughput.
+
+The original ladder RSL-RL runner trains compact normalized actor and critic
+temporal CNNs. Both use ten frames of body state and commands plus the eight
+rungs in torso coordinates. The critic also receives clean velocity and distance
+features. Training adds actor noise and varies friction and torso center of mass
+per world. PPO controls 29 joints using the original G1 scales and fixed ladder
+pose offsets. The hand controller follows scripted grip
 requests. Each reset draws either a random reach (60%) or a demonstration
-window (40%). Demonstrations span 0.1–3 seconds, with a 50% chance of
-mirroring both endpoints and hand commands. Set `--ascent_fraction` to
-change the demonstration probability.
+window (40%). Both streams independently mirror left and right with 50%
+probability, including the robot state, hand commands, supports, targets
+and weights. Hold validation applies to the original poses. Mirrored contact
+forces can differ. Demonstrations span 0.1–3 seconds. Set `--ascent_fraction` to
+change the demonstration probability. Both sample types get five seconds
+(250 control steps) unless the robot falls or the simulator becomes unstable.
+The demonstration window selects the fixed target and times the grip commands.
+At reset each of the five demonstration target points receives independent
+Gaussian noise with a standard deviation of 5 mm per world axis. The noisy
+target stays fixed for the episode. Reset poses and grip timing stay unchanged.
+After the window ends, the final hand commands and support assignments persist.
 
-Runs live in `logs/rsl_rl/g6_ladder_rl/`. Use `--resume PATH` with a G6 PPO
-checkpoint. Welded checkpoints are incompatible. Use `scripts/visor.sh`
+Runs live in `logs/rsl_rl/g6_ladder_rl/`. Use `--resume PATH` with a G6
+temporal-v3 checkpoint. Earlier G6 checkpoints support playback only. Welded
+checkpoints are incompatible. Use `scripts/visor.sh`
 to select a run and a checkpoint, `scripts/visor.sh --manual` to test the hands,
 or `scripts/render_video.sh` to record a rollout.
 

@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime
 import json
+import os
 from pathlib import Path
 import sys
 
@@ -40,7 +41,7 @@ def parse_args(argv=None):
 
 def _run_worker(args):
     import torch
-    from train_mimic.tasks.tracking.rl.g6_ppo import Trainer, STEPS
+    from train_mimic.tasks.tracking.rl.g6_ppo import Trainer
     device = shared_train._resolve_device(args, torch)
     if args.gpu_ids and not shared_train._is_distributed_env():
         device = f"cuda:{args.gpu_ids[0]}"
@@ -55,56 +56,44 @@ def _run_worker(args):
         torch.set_num_threads(1)
     else:
         raise ValueError("G6 requires CUDA or CPU")
-    dist = torch.distributed
-    if shared_train._is_distributed_env():
-        dist.init_process_group("nccl")
-    rank = dist.get_rank() if dist.is_initialized() else 0
-    world = dist.get_world_size() if dist.is_initialized() else 1
-    stamp = [datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")]
-    if world > 1:
-        dist.broadcast_object_list(stamp, src=0)
-    folder = ROOT / "logs/rsl_rl" / args.experiment_name / stamp[0]
-    writer = external = None
+    # The RSL-RL runner initializes NCCL and handles synchronization.
+    rank = int(os.getenv("RANK", "0"))
+    world = int(os.getenv("WORLD_SIZE", "1"))
+    seed = shared_train._resolve_worker_seed(args.seed)
+    torch.manual_seed(seed)
+    print(f"G6/O6 rank {rank} on {device}, {args.num_envs} worlds per rank, "
+          f"{world*args.num_envs} total", flush=True)
+    folder = None
+    external = None
     try:
-        seed = shared_train._resolve_worker_seed(args.seed)
-        torch.manual_seed(seed)
-        print(f"G6/O6 rank {rank} on {device}, {args.num_envs} worlds per rank, {world*args.num_envs} total", flush=True)
         if rank == 0:
+            stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
+            folder = ROOT / "logs/rsl_rl" / args.experiment_name / stamp
             folder.mkdir(parents=True)
-            config = dict(vars(args), task="g6_o6", world_size=world, multiccd=device == "cpu")
+            config = dict(vars(args), task="g6_o6", framework="rsl_rl",
+                          world_size=world, multiccd=False, environment="mjlab")
             (folder / "g6.json").write_text(json.dumps(config, indent=2))
-            if args.logger == "tensorboard":
-                from torch.utils.tensorboard import SummaryWriter
-                writer = SummaryWriter(str(folder))
-            else:
-                import importlib
-                external = importlib.import_module(args.logger)
+            print(f"G6 runs in {folder}", flush=True)
+            if args.logger == "swanlab":
+                import swanlab as external
                 external.init(project=args.experiment_name, config=config)
-        trainer = Trainer(args.num_envs, device, seed, args.resume, 1 - args.ascent_fraction)
-        print(f"G6 runs in {folder}", flush=True)
-        for i in range(args.max_iterations):
-            metrics = trainer.train_step()
-            if rank != 0:
-                continue
-            step = trainer.iteration
-            metrics["fps"] = STEPS * args.num_envs * world / (metrics["collect_s"] + metrics["learn_s"])
-            if writer:
-                for key, value in metrics.items():
-                    writer.add_scalar("G6/" + key, value, step)
-            else:
+        trainer = Trainer(args.num_envs, device, seed, args.resume, 1 - args.ascent_fraction,
+                          log_dir=folder, experiment_name=args.experiment_name,
+                          save_interval=args.save_interval, max_iterations=args.max_iterations,
+                          logger="tensorboard" if args.logger == "swanlab" else args.logger)
+
+        def on_iteration(runner, metrics):
+            step = runner.current_learning_iteration
+            if external:
                 external.log(metrics, step=step)
-            if i == 0 or step % 10 == 0:
-                print(step, metrics, flush=True)
-            video = args.video and step % args.video_interval == 0
-            if video or step % args.save_interval == 0 or i == args.max_iterations - 1:
-                path = trainer.save(folder)
-                print("Saved", path, flush=True)
-                if video:
-                    from train_mimic.scripts.record_ladder_video import main as record
-                    record(["--checkpoint", str(path), "--frames", str(args.video_length)])
+            if args.video and step % args.video_interval == 0:
+                from train_mimic.scripts.record_ladder_video import main as record
+                path = runner.save(folder)
+                record(["--checkpoint", str(path), "--frames", str(args.video_length)])
+
+        trainer.on_iteration = on_iteration
+        trainer.learn(args.max_iterations)
     finally:
-        if writer:
-            writer.close()
         if external:
             external.finish()
         shared_train._destroy_process_group(torch)

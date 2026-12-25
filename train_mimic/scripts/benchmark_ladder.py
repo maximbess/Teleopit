@@ -62,10 +62,10 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--episode_length_s",
         type=float,
-        default=20.0,
+        default=5.0,
         help=(
-            "Random reach timeout in seconds (default 20). Demonstrations end at the target frame. "
-            "Timeouts count as completed unsuccessful episodes."
+            "Timeout for both random and demonstration episodes in seconds (default 5). "
+            "Success is evaluated at the timeout."
         ),
     )
     parser.add_argument("--seed", type=int, default=42)
@@ -189,7 +189,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         video._configure_video_backend()
     import torch
     from train_mimic.tasks.tracking.mdp.g6_batch import NativeBatch
-    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint
+    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint, batch_action
 
     device = args.device or "cpu"
     policy = load_checkpoint(args.checkpoint).to(device)
@@ -200,7 +200,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     successes = falls = captures = releases = 0
     with torch.inference_mode(), ExitStack() as stack:
         for _ in range(args.warmup_steps):
-            _, _, done, _ = batch.step(policy.actor(batch.observe().to(device)))
+            _, _, done, _ = batch.step(batch_action(policy, batch, device))
             batch.reset(torch.where(done)[0])
         if args.warmup_steps:
             batch.reset(torch.arange(args.num_envs))
@@ -212,7 +212,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         for step in range(args.num_eval_steps):
             if args.video and step < (args.video_length or args.num_eval_steps):
                 record()
-            _, reward, done, _ = batch.step(policy.actor(batch.observe().to(device)))
+            _, reward, done, _ = batch.step(batch_action(policy, batch, device))
             returns += reward.numpy()
             for i, (row, info) in enumerate(zip(batch.rows, batch.infos)):
                 error = np.linalg.norm(row["points"] - row["targets"], axis=1)

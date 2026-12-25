@@ -15,8 +15,8 @@ from mjlab.viewer.viser import ViserMujocoScene
 from mjlab.viewer.viser.reward_bar_panel import RewardBarPanel
 from mjlab.viewer.viser.term_plotter import ViserTermPlotter
 
-from train_mimic.tasks.tracking.mdp.body_targets import TARGET_ALIVE_RATE
-from train_mimic.tasks.tracking.mdp.g6_controller import CONTROL_DT, G6ClimbEnv
+from train_mimic.tasks.tracking.mdp.g6_rewards import TERMS
+from train_mimic.tasks.tracking.mdp.g6_controller import CONTROL_DT, EPISODE_SECONDS, G6ClimbEnv
 from train_mimic.tasks.tracking.mdp.g6_sample import load_training_sampler
 from train_mimic.tasks.tracking.mdp.ladder import episode_reward_caption
 
@@ -26,7 +26,7 @@ CURRENT_COLOR = (38, 140, 255)
 TARGET_COLOR = (255, 140, 26)
 POINT_NAMES = ("left_hand", "right_hand", "left_foot", "right_foot", "head")
 SPEED_MULTIPLIERS = [1 / 32, 1 / 16, 1 / 8, 1 / 4, 1 / 2, 1.0, 2.0, 4.0, 8.0]
-REWARD_TERMS = ("target_pos", "lost_grasp", "ground_contact", "total")
+REWARD_TERMS = (*TERMS, "total")
 METRIC_TERMS = (
     "distance",
     "active_point",
@@ -44,13 +44,13 @@ def load_play_policy(env: G6ClimbEnv, checkpoint: Path | None) -> Callable[[dict
     if not checkpoint.is_file():
         raise FileNotFoundError(f"G6 checkpoint not found: {checkpoint}")
     from scripts.g6_train import decode_action, flat_obs
-    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint
+    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint, single_action
 
     model = load_checkpoint(checkpoint)
 
     def policy(obs: dict) -> np.ndarray:
         with torch.no_grad():
-            raw = model.actor(torch.as_tensor(flat_obs(obs), dtype=torch.float32))
+            raw = single_action(model, env, torch.as_tensor(flat_obs(obs), dtype=torch.float32))
         return decode_action(env, raw.numpy())
 
     return policy
@@ -362,13 +362,14 @@ class TrainViewer:
             if sample.get("stream") == "demo":
                 interval = (f"Reference: {sample['start_s']:.2f} → {sample['end_s']:.2f} s "
                             f"({sample['horizon_s']:.2f} s)<br/>")
-                if sample.get("mirrored"):
-                    interval += "Mirrored left/right<br/>"
                 if sample["event_phase"]:
                     interval += f"Grip transition: {sample['event_phase']}<br/>"
+            if sample.get("mirrored"):
+                interval += "Mirrored left/right<br/>"
             self._sample_html.content = (
                 f"<strong>stream:</strong> {sample.get('stream', 'launch')}<br/>"
                 f"<strong>sample:</strong> {sample.get('name', 'launch')}<br/>"
+                f"Episode {self.env.time_s:.2f} / {self.env.episode_length_s:.2f} s<br/>"
                 f"{interval}supports: {self.env.support_rungs}<br/>"
                 f"grip: {tuple(self.env.grip.request.values())}<br/>"
                 f"policy: {policy_name}<br/>"
@@ -405,17 +406,8 @@ class TrainViewer:
         weighted = float(np.sum(self.env.weights * distances))
         swing = 0 if self.env.last_sample is None or self.env.last_sample.get("swing") is None else int(self.env.last_sample["swing"])
         stance = [distances[i] for i in range(4) if i != swing]
-        lost = 1.0 if info.get("lost_grasp") else 0.0
         ground = 1.0 if info.get("ground_contact") else 0.0
-        target_pos = 0.0 if ground else float(
-            TARGET_ALIVE_RATE - np.sum(self.env.weights * np.minimum(distances, 1.0))
-        )
-        self.reward_terms = {
-            "target_pos": target_pos,
-            "lost_grasp": -lost,
-            "ground_contact": -ground,
-            "total": float(reward),
-        }
+        self.reward_terms = {**info["reward_terms"], "total": float(reward)}
         self.metric_terms = {
             "distance": weighted,
             "active_point": float(swing),
@@ -579,7 +571,7 @@ def main(argv=None) -> None:
     if args.ladder_phase:
         print("Ignoring --ladder_phase. Physical G6 uses the training sampler.")
     checkpoint = None if args.manual else args.checkpoint or DEFAULT_CHECKPOINT
-    env = G6ClimbEnv(episode_length_s=3600.0 if args.manual else 5.0)
+    env = G6ClimbEnv(episode_length_s=3600.0 if args.manual else EPISODE_SECONDS)
     sampler = None if args.manual else load_training_sampler(seed=args.seed)
     viewer = TrainViewer(env, sampler, port=args.port, checkpoint=checkpoint, manual=args.manual)
     viewer.reset_sample()

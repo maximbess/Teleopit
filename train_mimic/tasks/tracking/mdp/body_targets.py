@@ -373,7 +373,7 @@ class BodyPointTargetCommand(CommandTerm):
         self._weld_ids = torch.tensor(
             [
                 self._required_id(mujoco.mjtObj.mjOBJ_EQUALITY, name)
-                for name in cfg.weld_names
+                for name in cfg.weld_names if self.latches_enabled
             ],
             dtype=torch.long,
             device=self.device,
@@ -381,7 +381,7 @@ class BodyPointTargetCommand(CommandTerm):
         self._hand_site_ids = torch.tensor(
             [
                 self._required_id(mujoco.mjtObj.mjOBJ_SITE, name)
-                for name in ("left_grip_site", "right_grip_site")
+                for name in cfg.site_names[:2]
             ],
             dtype=torch.long,
             device=self.device,

@@ -1,6 +1,6 @@
 """Training sample distribution for the physical G6 controller.
 
-The starting mix is 60% random commands on verified static resets and 40%
+The starting mix is 60% random commands on verified resets and 40%
 native demonstration windows. Rejected inventory poses are never drawn.
 """
 
@@ -19,6 +19,7 @@ from train_mimic.tasks.tracking.mdp.g6_windows import DEFAULT_WINDOWS, ROOT, loa
 
 RANDOM_FRACTION = 0.60
 GRIP_EVENT_FRACTION = 0.25
+DEMO_TARGET_STD_M = 0.005
 # Inclusive frame deltas at 50 Hz. The final bin includes exactly 3 seconds.
 HORIZONS = ((5, 12), (13, 24), (25, 49), (50, 99), (100, 150))
 HORIZON_PROBS = (0.20, 0.25, 0.30, 0.20, 0.05)
@@ -37,9 +38,8 @@ def _opposite(name):
     return name
 
 
-def mirror_recording(windows):
+def _mirror_state(windows, manifest):
     """Reflect G6 across y=0. O6 joint axes already encode handedness."""
-    manifest = json.loads((ROOT / "docs/g1_o6/one_rung_ascent/manifest.json").read_text())
     result = dict(windows)
     # Linear vectors reflect in y. Angular vectors and the vector part of a
     # wxyz quaternion are axial, so x and z change sign instead.
@@ -52,6 +52,36 @@ def mirror_recording(windows):
             columns.append(len(root_signs) + names.index(_opposite(name)))
             signs.append(-1 if name.endswith(("_roll_joint", "_yaw_joint")) else 1)
         result[key] = windows[key][:, columns] * np.asarray(signs)
+    return result
+
+
+def mirror_poses(poses):
+    """Reflect the named reset bank once using the recording's joint order."""
+    manifest = json.loads((ROOT / "docs/g1_o6/one_rung_ascent/manifest.json").read_text())
+    names = manifest["joint_names"][1:]
+    state = _mirror_state({
+        "qpos": np.array([[*p["root_pos"], *p["root_rot"],
+                           *(p["joint_pos"][name] for name in names)] for p in poses]),
+        "qvel": np.array([p["qvel"] for p in poses]),
+        "ctrl": np.array([p["ctrl"] for p in poses]),
+    }, manifest)
+    result = []
+    for i, pose in enumerate(poses):
+        q = state["qpos"][i].tolist()
+        mirrored = dict(pose, root_pos=q[:3], root_rot=q[3:7],
+                        joint_pos=dict(zip(names, q[7:])),
+                        qvel=state["qvel"][i].tolist(), ctrl=state["ctrl"][i].tolist(),
+                        latched=list(reversed(pose.get("latched", (True, True)))))
+        for key in ("actual_rungs_1based", "candidate_rungs_1based"):
+            if key in pose:
+                mirrored[key] = [pose[key][j] for j in (1, 0, 3, 2)]
+        result.append(mirrored)
+    return result
+
+
+def mirror_recording(windows):
+    manifest = json.loads((ROOT / "docs/g1_o6/one_rung_ascent/manifest.json").read_text())
+    result = _mirror_state(windows, manifest)
     result["support"] = windows["support"][:, [1, 0, 3, 2]]
     for key in ("grip", "grip_events"):
         result[key] = windows[key][:, [1, 0]]
@@ -126,6 +156,7 @@ class G6TrainSampler:
         ball_radius: float = TARGET_BALL_RADIUS_M,
         grip_event_fraction: float = GRIP_EVENT_FRACTION,
         mirror_probability: float = 0.5,
+        demo_target_std_m: float = DEMO_TARGET_STD_M,
     ) -> None:
         if not 0.0 <= random_fraction <= 1.0:
             raise ValueError(f"random_fraction must be in [0, 1], got {random_fraction}")
@@ -151,7 +182,15 @@ class G6TrainSampler:
         self.mirrored_draws = 0
         # Independent stream preserves the same start, duration and event draws
         # when comparing mirrored and original episodes under the same seed.
-        self.mirror_rng = np.random.default_rng(np.random.SeedSequence(seed).spawn(1)[0])
+        if not np.isfinite(demo_target_std_m) or demo_target_std_m < 0:
+            raise ValueError("demo_target_std_m must be finite and nonnegative")
+        self.demo_target_std_m = float(demo_target_std_m)
+        mirror_seed, noise_seed, pose_seed = np.random.SeedSequence(seed).spawn(3)
+        self.pose_mirror_rng = np.random.default_rng(pose_seed)
+        self.mirrored_random_draws = 0
+        self.reflected_poses = mirror_poses(self.static_poses)
+        self.mirror_rng = np.random.default_rng(mirror_seed)
+        self.noise_rng = np.random.default_rng(noise_seed)
         self.reflected = mirror_recording(self.windows)
         self.reflected_schedule = demo_schedule(self.reflected)
         self.rng = np.random.default_rng(seed)
@@ -170,7 +209,8 @@ class G6TrainSampler:
         return sample
 
     def _sample_random(self) -> dict:
-        pose = self.static_poses[int(self.rng.integers(0, len(self.static_poses)))]
+        index = int(self.rng.integers(0, len(self.static_poses)))
+        pose = self.static_poses[index]
         weights, swing = sample_point_weights(self.rng)
         latched = [bool(v) for v in pose.get("latched", (True, True))]
         if swing < 2 and latched[swing]:
@@ -178,8 +218,20 @@ class G6TrainSampler:
             replacement = int(self.rng.choice(eligible))
             weights[[swing, replacement]] = weights[[replacement, swing]]
             swing = replacement
+        # Choose the eligible limb before reflection so paired seeds give
+        # exactly mirrored commands, even for a single free hand.
+        offset = sample_ball_offset(self.rng, self.ball_radius)
+        mirrored = bool(self.pose_mirror_rng.random() < self.mirror_probability)
+        if mirrored:
+            self.mirrored_random_draws += 1
+            pose = self.reflected_poses[index]
+            latched.reverse()
+            swing = (1, 0, 3, 2)[swing]
+            weights = weights[[1, 0, 3, 2, 4]]
+            offset[1] *= -1
         return {
             "stream": "random",
+            "mirrored": mirrored,
             "name": str(pose.get("name") or pose.get("source")),
             "source": pose.get("source"),
             "pose": pose,
@@ -188,7 +240,7 @@ class G6TrainSampler:
             "grip": [1.0 if flag else -1.0 for flag in latched],
             "weights": weights,
             "swing": swing,
-            "offset": sample_ball_offset(self.rng, self.ball_radius),
+            "offset": offset,
             "qpos": None,
             "qvel": None,
             "ctrl": np.asarray(pose["ctrl"], dtype=np.float64),
@@ -212,7 +264,11 @@ class G6TrainSampler:
         end = start + steps
         self.horizons[f"{lo}-{hi} steps"] += 1
         mirrored = bool(self.mirror_rng.random() < self.mirror_probability)
+        # Draw once per episode in the original world frame, then mirror the
+        # displacement together with its point. Keep the trajectory intact.
+        noise = self.noise_rng.normal(0.0, self.demo_target_std_m, (5, 3))
         if mirrored:
+            noise = noise[[1, 0, 3, 2, 4]] * [1, -1, 1]
             self.mirrored_draws += 1
             windows = self.reflected
             intent, modes, progress, rungs = self.reflected_schedule
@@ -224,10 +280,11 @@ class G6TrainSampler:
         return {
             "stream": "demo",
             "mirrored": mirrored,
+            "target_noise": noise,
             "support_sequence": windows["support"][start:end+1],
             "rung_sequence": rungs[start:end+1],
             "mode_sequence": modes[start:end+1],
-            "initial_progress": progress[start],
+            "progress_sequence": progress[start:end+1],
             "name": f"window_{start}_{end}_{phase}",
             "source": "native_windows",
             "pose": None,
@@ -265,6 +322,9 @@ class G6TrainSampler:
             "demo_horizons": dict(self.horizons),
             "grip_event_fraction_target": self.grip_event_fraction,
             "grip_event_draws": self.event_draws,
+            "demo_target_std_m": self.demo_target_std_m,
+            "random_mirror_probability": self.mirror_probability,
+            "mirrored_random_draws": self.mirrored_random_draws,
             "demo_mirror_probability": self.mirror_probability,
             "mirrored_demo_draws": self.mirrored_draws,
         }

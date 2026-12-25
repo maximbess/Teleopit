@@ -15,7 +15,7 @@ def test_benchmark_ladder_cli_is_ladder_only() -> None:
 
     assert args.num_envs == 1
     assert args.num_eval_steps == 5000
-    assert args.episode_length_s == 20.0
+    assert args.episode_length_s == 5.0
     assert not hasattr(args, "motion_file")
     assert not hasattr(args, "task")
 

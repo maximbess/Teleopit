@@ -34,3 +34,17 @@ def test_native_g6_stance_holds_for_two_seconds_without_welds() -> None:
     assert max(report["slip_m"]) <= 0.010
     assert report["welds"] == 0
     assert report["joint_couplings"] == 10
+
+
+def test_refit_rejects_changed_support_and_duplicate_stances(tmp_path):
+    from train_mimic.tasks.tracking.config.g6 import playback_model
+    from train_mimic.tasks.tracking.mdp.g6_controller import load_static_poses
+    from train_mimic.tasks.tracking.pose_bank.g6_refit import publish
+
+    model = playback_model()
+    first = load_static_poses()[0]
+    duplicate = dict(first, source="duplicate.json")
+    bad = dict(first, source="wrong.json", latched=[not v for v in first["latched"]])
+    seeds = [first, duplicate, bad]
+    assert publish(model, seeds, {p["source"]: p for p in seeds}, tmp_path) == 1
+    assert [p["source"] for p in load_static_poses(tmp_path)] == [first["source"]]

@@ -52,6 +52,13 @@ BODY_JOINTS = (
 )
 
 
+def control_substeps(model) -> int:
+    steps = round(CONTROL_DT / model.opt.timestep)
+    if steps < 1 or not np.isclose(steps * model.opt.timestep, CONTROL_DT):
+        raise ValueError("Physics timestep must divide the 20 ms control interval")
+    return steps
+
+
 def load_g6():
     env, residual = prepare_with_archive_launch()
     profiles = fit_hand_profiles()
@@ -187,7 +194,7 @@ def hold_pose(
             closed = np.asarray(profiles["hands"][side]["hold" if grip else "open"], dtype=float)
             goal = closed if grip else opened
             data.ctrl[FINGER_SLICES[side]] = (1.0 - alpha) * start_fingers[side] + alpha * goal
-        mujoco.mj_step(model, data, nstep=20)
+        mujoco.mj_step(model, data, nstep=control_substeps(model))
     if close_steps > 0:
         set_fingers(ctrl, profiles, latched)
         for side, grip in zip(SIDES, latched):
@@ -205,7 +212,7 @@ def hold_pose(
     finite = True
     for _ in range(hold_steps):
         data.ctrl[:] = ctrl
-        mujoco.mj_step(model, data, nstep=20)
+        mujoco.mj_step(model, data, nstep=control_substeps(model))
         if not np.isfinite(data.qpos).all():
             finite = False
             break

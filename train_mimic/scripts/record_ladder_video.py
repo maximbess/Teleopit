@@ -219,21 +219,21 @@ def main(argv: Sequence[str] | None = None) -> int:
     from contextlib import ExitStack
     import torch
     from train_mimic.tasks.tracking.mdp.g6_batch import NativeBatch
-    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint
+    from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint, batch_action
 
     device = args.device or "cpu"
     policy = load_checkpoint(checkpoint_path).to(device)
     batch = NativeBatch(1, "cpu", args.seed)
     with torch.inference_mode(), ExitStack() as stack:
         for _ in range(args.warmup_steps):
-            _, _, done, _ = batch.step(policy.actor(batch.observe().to(device)))
+            _, _, done, _ = batch.step(batch_action(policy, batch, device))
             batch.reset(torch.where(done)[0])
         if args.warmup_steps:
             batch.reset(torch.arange(1))
         record = open_recorder(stack, batch.envs[0], output_path, args)
         for step in range(args.frames):
             record()
-            _, _, done, _ = batch.step(policy.actor(batch.observe().to(device)))
+            _, _, done, _ = batch.step(batch_action(policy, batch, device))
             if done.item():
                 break
     print(f"Recorded {step+1} frames to {output_path}")

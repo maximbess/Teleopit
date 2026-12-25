@@ -271,6 +271,9 @@ class LadderOnPolicyRunner(MjlabOnPolicyRunner):
 
     env: RslRlVecEnvWrapper
 
+    def _log_one_based_iteration(self, **kwargs):
+        MotionTrackingOnPolicyRunner._log_one_based_iteration(self, **kwargs)
+
     def _actor_distribution(self):
         distribution = self.alg.get_policy().distribution
         if distribution is None:
@@ -304,12 +307,12 @@ class LadderOnPolicyRunner(MjlabOnPolicyRunner):
         if self.is_distributed:
             print(f"Synchronizing parameters for rank {self.gpu_global_rank}...")
             self.alg.broadcast_parameters()
-        self.cfg["code_version"] = LADDER_CODE_VERSION
-        self.logger.cfg["code_version"] = LADDER_CODE_VERSION
+        version = self.cfg.setdefault("code_version", LADDER_CODE_VERSION)
+        self.logger.cfg["code_version"] = version
         self.logger.init_logging_writer()
         writer = self.logger.writer
         if writer is not None and hasattr(writer, "add_text"):
-            writer.add_text("Code/version", LADDER_CODE_VERSION, 0)
+            writer.add_text("Code/version", version, 0)
 
         start_it = self.current_learning_iteration
         total_it = _resolve_total_iterations(start_it, num_learning_iterations)
@@ -355,8 +358,7 @@ class LadderOnPolicyRunner(MjlabOnPolicyRunner):
             stop = time.time()
             learn_time = stop - start
             self.current_learning_iteration = it
-            MotionTrackingOnPolicyRunner._log_one_based_iteration(
-                self,
+            self._log_one_based_iteration(
                 it=it,
                 start_it=start_it,
                 total_it=total_it,

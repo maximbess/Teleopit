@@ -1,18 +1,198 @@
-"""Compact actor/critic and synchronous on-policy G6 training."""
+"""Physical G6 vector environment and compact models for the original ladder runner."""
 from pathlib import Path
-import time
 
 import torch
 from torch import nn
-from torch.distributed import is_initialized, all_reduce, get_world_size
+from tensordict import TensorDict
+from mjlab.envs import ManagerBasedRlEnv
+from mjlab.rl import RslRlVecEnvWrapper
+from rsl_rl.models import MLPModel
 
-from ..mdp.g6_batch import Batch, NativeBatch
+from train_mimic.app import build_runner_cfg_dict
+from ..config.g6 import make_g6_env_cfg
+from ..config.rl import make_g6_ppo_runner_cfg
+from ..mdp.g6_rewards import TERMS
+from ..mdp.g6_policy import PolicyInputs, empty_inputs
+from .ladder_model import LadderTemporalCNNModel
+from .runner import LadderOnPolicyRunner
 
 TASK = "g6_o6"
-STEPS = 24
-MINIBATCHES = 4
+LAYOUT = "temporal-v3"
+ACTOR = make_g6_ppo_runner_cfg().actor.hidden_dims
+STEPS = make_g6_ppo_runner_cfg().num_steps_per_env
+MINIBATCHES = make_g6_ppo_runner_cfg().algorithm.num_mini_batches
 
 
+def runner_config():
+    cfg = build_runner_cfg_dict(make_g6_ppo_runner_cfg())
+    cfg.update(code_version="g6-o6-mjlab-" + LAYOUT, num_steps_per_env=STEPS)
+    return cfg
+
+
+def observations(values):
+    return TensorDict({"policy": values}, batch_size=[values.shape[0]], device=values.device)
+
+
+class G6VecEnv(RslRlVecEnvWrapper):
+    """Use mjlab for stepping, reset, observations, termination and all seven rewards."""
+
+    def __init__(self, count, device, seed, random_fraction):
+        if torch.device(device).type == "cuda":
+            import warp as wp
+            wp.init()
+            wp.set_device(str(device))
+            wp.set_stream(wp.stream_from_torch(torch.cuda.current_stream(device)))
+        cfg = make_g6_env_cfg(count, seed, random_fraction)
+        super().__init__(ManagerBasedRlEnv(cfg, device=device))
+        self.sampler = self.env.command_manager.get_term("ladder").samples.sampler
+        self.stats = torch.zeros(4 + len(TERMS), device=device)
+        self.on_step = None
+        self.term_indices = [list(cfg.rewards).index(key) for key in TERMS]
+
+    def step(self, actions):
+        obs, reward, done, extras = super().step(actions)
+        term = self.env.termination_manager
+        invalid = term.get_term("invalid_state") | ~torch.isfinite(reward)
+        ground = term.get_term("touched_ground")
+        extras["time_outs"] = extras["time_outs"] & ~ground & ~invalid
+        reward = reward.masked_fill(invalid, 0.)
+        self.stats[:4] += torch.stack((reward.sum(), (done.bool() & ~invalid).sum(),
+                                      (ground & ~invalid).sum(), invalid.sum()))
+        rates = self.env.reward_manager._step_reward[:, self.term_indices]
+        self.stats[4:] += rates.masked_fill(invalid[:, None], 0.).sum(0) * self.env.step_dt
+        if self.on_step:
+            self.on_step(self.env, reward, ground, rates * self.env.step_dt)
+        return obs, reward, done, extras
+
+
+class Trainer(LadderOnPolicyRunner):
+    def __init__(self, count, device, seed, resume=None, random_fraction=.6, *,
+                 log_dir=None, horizon=None, **overrides):
+        cfg = runner_config()
+        cfg.update(overrides)
+        if horizon is not None:
+            cfg["num_steps_per_env"] = horizon
+        size = count * cfg["num_steps_per_env"]
+        # Small CPU smoke runs may have fewer samples than PPO minibatches.
+        cfg["algorithm"]["num_mini_batches"] = max(
+            n for n in range(1, MINIBATCHES+1) if size % n == 0)
+        state = None
+        if resume:
+            state = torch.load(resume, map_location="cpu", weights_only=True)
+            if (state.get("infos") or {}).get("task") != TASK:
+                raise ValueError("Resume requires a G6 PPO checkpoint saved by RSL-RL.")
+            if state["infos"].get("layout") != LAYOUT:
+                raise ValueError("This G6 checkpoint predates temporal inputs. Use playback or start a fresh run.")
+            seed += state["iter"]
+        env = G6VecEnv(count, device, seed, random_fraction)
+        super().__init__(env, cfg, str(log_dir) if log_dir else None, device)
+        self.alg.optimizer.register_step_pre_hook(self._guard_gradients)
+        self.history = []
+        self.on_iteration = None
+        if state is not None:
+            self.alg.load(state, None, strict=True)
+            self.current_learning_iteration = state["iter"]
+            self.alg.learning_rate = self.alg.optimizer.param_groups[0]["lr"]
+            self.env.unwrapped.common_step_counter = state["infos"]["env_state"]["common_step_counter"]
+            self._project_actor_std()
+
+    def _guard_gradients(self, optimizer, args, kwargs):
+        # RSL-RL clips gradients before step. Refuse a corrupted Adam update.
+        grads = [p.grad for group in optimizer.param_groups for p in group["params"]
+                 if p.grad is not None]
+        if not torch.isfinite(torch.stack(torch._foreach_norm(grads))).all():
+            raise FloatingPointError(f"Non-finite RSL-RL gradient on {self.device} at "
+                                     f"iteration {self.current_learning_iteration+1}")
+
+    def _log_one_based_iteration(self, **kwargs):
+        stats = self.env.stats.clone()
+        self.env.stats.zero_()
+        if self.is_distributed:
+            torch.distributed.all_reduce(stats)
+        total, episodes, falls, invalid, *terms = stats.tolist()
+        size = self.env.num_envs * self.cfg["num_steps_per_env"] * self.gpu_world_size
+        metrics = dict(reward=total/max(1, size-invalid), episodes=episodes, falls=falls,
+                       invalid_transitions=invalid, collect_s=kwargs["collect_time"],
+                       learn_s=kwargs["learn_time"], learning_rate=self.alg.learning_rate,
+                       **kwargs["loss_dict"])
+        metrics.update({f"reward_terms/{name}": value / max(1, size-invalid)
+                        for name, value in zip(TERMS, terms)})
+        if self.on_iteration is None:
+            self.history.append(metrics)
+        if self.logger.writer is not None:
+            for key, value in metrics.items():
+                self.logger.writer.add_scalar("G6/"+key, value, kwargs["it"])
+            if invalid:
+                print(f"G6 reset {int(invalid)} invalid transitions", flush=True)
+        super()._log_one_based_iteration(**kwargs)
+        if self.on_iteration and self.gpu_global_rank == 0:
+            self.on_iteration(self, metrics)
+
+    def train_step(self):
+        """One update for the throughput benchmark, with no checkpoint writer."""
+        self.learn(1)
+        return self.history[-1]
+
+    def save(self, path, infos=None):
+        path = Path(path)
+        if path.is_dir():
+            path = path / f"model_{self.current_learning_iteration}.pt"
+        tmp = path.with_suffix(".tmp")
+        super().save(str(tmp), {**(infos or {}), "task": TASK, "layout": LAYOUT})
+        tmp.replace(path)
+        return path
+
+
+class TemporalPolicy(nn.Module):
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+        self.inputs = None
+        self.source = None
+
+    def actor(self, obs):
+        if not obs.batch_size:
+            return self.model(obs.unsqueeze(0))[0]
+        return self.model(obs)
+
+    def for_source(self, source, device):
+        if self.source is not source:
+            self.inputs = PolicyInputs(source.model, device)
+            self.source = source
+        return self.inputs
+
+
+def batch_action(policy, batch, device, flat=None):
+    if flat is None:
+        flat = batch.observe()
+    temporal = isinstance(policy, TemporalPolicy)
+    if hasattr(batch, "envs"):
+        for env in batch.envs:
+            env.legacy_actions = not temporal
+    else:
+        batch.legacy_actions = not temporal
+    obs = policy.for_source(batch, flat.device).batch(batch, flat) if temporal else flat
+    return policy.actor(obs.to(device))[:, :29]
+
+
+def single_action(policy, env, flat):
+    env.legacy_actions = not isinstance(policy, TemporalPolicy)
+    if env.legacy_actions:
+        return policy.actor(flat)
+    return policy.actor(policy.for_source(env, flat.device).native([env], flat[None]))[0]
+
+
+class InferencePolicy(nn.Module):
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def actor(self, values):
+        shape = values.shape[:-1]
+        return self.model(observations(values.reshape(-1, 43))).reshape(*shape, 29)
+
+
+# Playback only for checkpoints produced before the RSL-RL migration.
 def mlp(widths):
     layers = []
     for i, (a, b) in enumerate(zip(widths, widths[1:])):
@@ -29,14 +209,23 @@ class G6Policy(nn.Module):
         self.critic = mlp([43, 768, 512, 256, 1])
         self.log_std = nn.Parameter(torch.full((29,), -1.5))
 
-    def forward(self, obs):
-        mean = self.actor(obs)
-        dist = torch.distributions.Normal(mean, self.log_std.clamp(-4, 0).exp(), validate_args=False)
-        return dist, self.critic(obs).squeeze(-1)
-
 
 def load_checkpoint(path):
     state = torch.load(path, map_location="cpu", weights_only=True)
+    if (state.get("infos") or {}).get("task") == TASK:
+        cfg = runner_config()
+        if state["infos"].get("layout") == LAYOUT:
+            options = {k: cfg["actor"][k] for k in (
+                "hidden_dims", "activation", "obs_normalization", "distribution_cfg", "cnn_cfg"
+            )}
+            actor = LadderTemporalCNNModel(empty_inputs(1), cfg["obs_groups"], "actor", 29, **options)
+            actor.load_state_dict(state["actor_state_dict"])
+            return TemporalPolicy(actor).eval()
+        actor = MLPModel(observations(torch.zeros(1, 43)), {"actor": ["policy"]}, "actor", 29,
+                         hidden_dims=ACTOR, obs_normalization=True,
+                         distribution_cfg=cfg["actor"]["distribution_cfg"])
+        actor.load_state_dict(state["actor_state_dict"])
+        return InferencePolicy(actor).eval()
     if state.get("task") == TASK:
         model = G6Policy()
     elif "model" in state and state.get("obs_dim") == 43 and state.get("act_dim") in (29, 31):
@@ -46,96 +235,3 @@ def load_checkpoint(path):
         raise ValueError(f"{path} is not a physical G6 checkpoint. Welded policies are incompatible.")
     model.load_state_dict(state["model"])
     return model.eval()
-
-
-class Trainer:
-    def __init__(self, count, device, seed, resume=None, random_fraction=.6):
-        self.device = torch.device(device)
-        self.model = G6Policy().to(device)
-        self.optimizer = torch.optim.Adam(self.model.parameters(), lr=3e-4)
-        self.iteration = 0
-        if resume:
-            state = torch.load(resume, map_location="cpu", weights_only=True)
-            if state.get("task") != TASK:
-                raise ValueError("Resume requires a G6 PPO checkpoint with optimizer state.")
-            self.model.load_state_dict(state["model"])
-            self.optimizer.load_state_dict(state["optimizer"])
-            self.iteration = state["iteration"]
-        if is_initialized():
-            for param in self.model.parameters():
-                torch.distributed.broadcast(param.data, src=0)
-        backend = NativeBatch if self.device.type == "cpu" else Batch
-        self.env = backend(count, device, seed + self.iteration, random_fraction)
-        self.obs = self.env.observe()
-
-    def save(self, folder):
-        path = Path(folder) / f"model_{self.iteration}.pt"
-        tmp = path.with_suffix(".tmp")
-        torch.save(dict(task=TASK, iteration=self.iteration, model=self.model.state_dict(),
-                        optimizer=self.optimizer.state_dict(), act_dim=29, obs_dim=43), tmp)
-        tmp.replace(path)
-        return path
-
-    @torch.no_grad()
-    def collect(self):
-        rows = []
-        for _ in range(STEPS):
-            dist, value = self.model(self.obs)
-            action = dist.sample()
-            after, reward, done, ground = self.env.step(action)
-            following = self.model.critic(after).squeeze(-1)
-            delta = reward + .99 * following.masked_fill(ground, 0) - value
-            rows.append((self.obs, action, dist.log_prob(action).sum(-1), value, delta,
-                         done, reward, ground))
-            ids = torch.where(done)[0]
-            if len(ids):
-                self.env.reset(ids)
-                after = self.env.observe()
-            self.obs = after
-        obs, actions, logp, values, delta, done, rewards, ground = map(torch.stack, zip(*rows))
-        advantages = delta.clone()
-        for t in range(STEPS-2, -1, -1):
-            advantages[t] += .99 * .95 * advantages[t+1].masked_fill(done[t], 0.)
-        returns = advantages + values
-        advantages = (advantages - advantages.mean()) / (advantages.std() + 1e-6)
-        stats = torch.stack((rewards.mean(), done.float().sum(), ground.float().sum()))
-        return [v.flatten(0, 1) for v in (obs, actions, logp, returns, advantages)], stats
-
-    def update(self, batch):
-        for _ in range(3):
-            perm = torch.randperm(len(batch[0]), device=self.device)
-            for idx in perm.chunk(MINIBATCHES):
-                obs, actions, logp, returns, adv = (x[idx] for x in batch)
-                dist, value = self.model(obs)
-                ratio = (dist.log_prob(actions).sum(-1) - logp).exp()
-                loss = -torch.minimum(ratio * adv, ratio.clamp(.8, 1.2) * adv).mean()
-                loss += .5 * (value - returns).square().mean() - .001 * dist.entropy().sum(-1).mean()
-                self.optimizer.zero_grad(set_to_none=True)
-                loss.backward()
-                if is_initialized():
-                    grads = [p.grad for p in self.model.parameters()]
-                    flat = torch.cat([g.flatten() for g in grads])
-                    all_reduce(flat)
-                    flat.div_(get_world_size())
-                    for grad, src in zip(grads, flat.split([g.numel() for g in grads])):
-                        grad.copy_(src.view_as(grad))
-                nn.utils.clip_grad_norm_(self.model.parameters(), 1., error_if_nonfinite=True)
-                self.optimizer.step()
-        self.iteration += 1
-        return loss.detach()
-
-    def train_step(self):
-        start = time.perf_counter()
-        batch, stats = self.collect()
-        if self.device.type == "cuda":
-            torch.cuda.synchronize(self.device)
-        middle = time.perf_counter()
-        loss = self.update(batch)
-        if is_initialized():
-            all_reduce(stats)
-            stats[0] /= get_world_size()
-        reward, episodes, falls = stats.tolist()
-        loss = float(loss)
-        end = time.perf_counter()
-        return dict(reward=reward, episodes=episodes, falls=falls, loss=loss,
-                    collect_s=middle-start, learn_s=end-middle)
