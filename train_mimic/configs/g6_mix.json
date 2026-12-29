@@ -1,0 +1,7 @@
+{
+  "transition": 0.30,
+  "demo": 0.25,
+  "random": 0.20,
+  "hold": 0.15,
+  "lift": 0.10
+}

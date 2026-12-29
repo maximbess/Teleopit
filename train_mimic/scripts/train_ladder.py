@@ -27,11 +27,22 @@ def parse_args(argv=None):
     parser.add_argument("--device")
     parser.add_argument("--gpu_ids", type=int, nargs="+")
     parser.add_argument("--master_port", type=int, default=29500)
-    parser.add_argument("--ascent_fraction", type=float, default=.4)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--ascent_fraction", type=float, default=.4)
+    mode.add_argument("--g6_2", action="store_true", help="Use the live five-family curriculum")
+    parser.add_argument("--mix", help="Live JSON file for --g6_2 (default: run-local mix.json)")
+    parser.add_argument("--eval_interval", type=int, help="0 disables, defaults to 500 with --g6_2")
+    parser.add_argument("--no_eval_video", action="store_true")
     parser.add_argument("--video", action="store_true")
     parser.add_argument("--video_interval", type=int, default=2000)
     parser.add_argument("--video_length", type=int, default=300)
     args = parser.parse_args(argv)
+    if args.mix and not args.g6_2:
+        parser.error("--mix requires --g6_2")
+    if args.eval_interval is None:
+        args.eval_interval = 500 if args.g6_2 else 0
+    if args.eval_interval < 0:
+        parser.error("--eval_interval cannot be negative")
     if min(args.num_envs, args.max_iterations, args.save_interval, args.video_interval, args.video_length) < 1:
         parser.error("Environment, iteration, video and save counts must be positive")
     if not 0 <= args.ascent_fraction <= 1:
@@ -65,6 +76,7 @@ def _run_worker(args):
           f"{world*args.num_envs} total", flush=True)
     folder = None
     external = None
+    experiment = None
     try:
         if rank == 0:
             stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
@@ -77,12 +89,18 @@ def _run_worker(args):
             if args.logger == "swanlab":
                 import swanlab as external
                 external.init(project=args.experiment_name, config=config)
+        from train_mimic.scripts.g6_experiment import Experiment
+        experiment = Experiment(args, folder)
         trainer = Trainer(args.num_envs, device, seed, args.resume, 1 - args.ascent_fraction,
+                          mix=experiment.mix, restore_mix=experiment.use_saved_mix,
                           log_dir=folder, experiment_name=args.experiment_name,
                           save_interval=args.save_interval, max_iterations=args.max_iterations,
                           logger="tensorboard" if args.logger == "swanlab" else args.logger)
 
+        experiment.start(trainer)
+
         def on_iteration(runner, metrics):
+            experiment.evaluate(runner)
             step = runner.current_learning_iteration
             if external:
                 external.log(metrics, step=step)
@@ -97,6 +115,8 @@ def _run_worker(args):
         if external:
             external.finish()
         shared_train._destroy_process_group(torch)
+        if experiment:
+            experiment.wait()
 
 
 def main(argv=None):

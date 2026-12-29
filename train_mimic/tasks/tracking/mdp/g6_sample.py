@@ -198,12 +198,22 @@ class G6TrainSampler:
         self.ball_radius = float(ball_radius)
         self.streams = Counter()
         self.names = Counter()
+        self.families = Counter()
+        self.curriculum = None
+        self.transfer_events = np.flatnonzero(np.any(np.diff(self.windows["support"], axis=0), axis=1)) + 1
+
+    def enable_curriculum(self, mix, elapsed=0):
+        from .g6_curriculum import Curriculum
+        self.curriculum = Curriculum(self, mix, elapsed)
 
     def sample(self) -> dict:
-        if float(self.rng.random()) < self.random_fraction:
+        if self.curriculum is not None:
+            sample = self.curriculum.draw()
+        elif float(self.rng.random()) < self.random_fraction:
             sample = self._sample_random()
         else:
             sample = self._sample_demo()
+        self.families[sample.get("family", sample["stream"])] += 1
         self.streams[sample["stream"]] += 1
         self.names[sample["name"]] += 1
         return sample
@@ -267,6 +277,15 @@ class G6TrainSampler:
         # Draw once per episode in the original world frame, then mirror the
         # displacement together with its point. Keep the trajectory intact.
         noise = self.noise_rng.normal(0.0, self.demo_target_std_m, (5, 3))
+        return self.window(start, end, mirrored, noise, event)
+
+    def window(self, start, end, mirrored=False, noise=None, event=None):
+        if not 0 <= start < end < len(self.intent):
+            raise ValueError("Invalid demonstration interval")
+        times = self.windows["time"]
+        steps = end - start
+        if noise is None:
+            noise = np.zeros((5, 3))
         if mirrored:
             noise = noise[[1, 0, 3, 2, 4]] * [1, -1, 1]
             self.mirrored_draws += 1
@@ -313,6 +332,8 @@ class G6TrainSampler:
         total = sum(streams.values())
         return {
             "draws": total,
+            "families": dict(self.families),
+            "mix": self.curriculum.mix if self.curriculum else None,
             "random_fraction_target": self.random_fraction,
             "streams": dict(streams),
             "stream_share": {key: value / total for key, value in streams.items()},

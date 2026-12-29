@@ -234,8 +234,13 @@ class G6ClimbEnv:
             # write_named_qpos already refreshed positions. Match direct pose reset.
             points = five_points(self.model, self.data)
             targets = points.copy()
-            swing = int(sample["swing"])
-            targets[swing] = points[swing] + np.asarray(sample["offset"], dtype=float)
+            if "targets" in sample:
+                targets = sample["targets"].copy()
+                # A returning foot must be measured against its destination rung.
+                self.support_rungs = tuple(max(a, b) for a, b in
+                                           zip(self.support_rungs, sample["goal_support"]))
+            else:
+                targets[sample["swing"]] += sample["offset"]
             weights = np.asarray(sample["weights"], dtype=float)
         elif sample["stream"] == "demo":
             self.data.qpos[:] = np.asarray(sample["qpos"], dtype=float)
@@ -414,6 +419,8 @@ class G6ClimbEnv:
         if ground:
             self.release_cause = 2
         support = self.last_sample["support_sequence"][min(self.steps, last_frame)] if demo else self.support_rungs
+        if self.last_sample and not demo:
+            support = self.last_sample.get("goal_support", support)
         required = (np.asarray(support) > 0)
         required_hands = required[:2] & ~self.requested_open
         if raw_action is None:
@@ -440,9 +447,17 @@ class G6ClimbEnv:
             "success": False,
         }
         tracked = bool(np.all(distances[self.weights > 0] <= TRACK_TOLERANCE_M))
-        supported = np.array_equal(loaded, required) and np.array_equal(grasp, required[:2])
-        requested = np.logical_not(self.requested_open)
-        valid = (tracked and supported and np.array_equal(requested, grasp)
+        # A demo can end mid-close before the recorded load changes. Require
+        # a measured grasp for closed hands, even then. Free hand requests
+        # override reset-time support during manual playback.
+        expected = required.copy()
+        expected[:2] = ~self.requested_open
+        if self.last_sample and not demo and "goal_support" not in self.last_sample:
+            swing = self.last_sample["swing"]
+            if swing in (2, 3) and self.last_sample["offset"][2] > TRACK_TOLERANCE_M:
+                expected[swing] = False
+        supported = np.array_equal(loaded, expected) and np.array_equal(grasp, expected[:2])
+        valid = (tracked and supported
                  and not ground and not obs["unintended"])
         self.settled_steps = self.settled_steps + 1 if valid else 0
         info["success"] = bool(timeout and self.settled_steps >= SETTLE_STEPS)

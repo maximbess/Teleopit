@@ -63,6 +63,9 @@ the retargeted reference in an optional MuJoCo window.
 
 ## Ladder Climbing
 
+See [G6.1 evaluation and G6.2 curriculum](plans/g6_experiment.md) for the
+14k resume experiment, fixed tests, videos and live sampling controls.
+
 The ladder commands use the eight-rung G6 scene and articulated O6 hands.
 Install the training dependencies and run from the repository root with
 the scene and recording in `docs/g1_o6/one_rung_ascent/`. The default

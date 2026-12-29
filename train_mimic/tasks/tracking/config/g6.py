@@ -84,6 +84,8 @@ def g6_spec():
 @dataclass(kw_only=True)
 class G6CommandCfg(BodyPointTargetCommandCfg):
     random_fraction: float = .6
+    mix: dict | None = None
+    elapsed: int = 0
 
     def build(self, env):
         return G6Command(self, env)
@@ -96,6 +98,8 @@ class G6Command(BodyPointTargetCommand):
         b.model, b.data = env.sim.mj_model, env.sim.wp_data
         b.device, b.count = env.device, env.num_envs
         b.sampler = load_training_sampler(seed=env.cfg.seed, random_fraction=cfg.random_fraction)
+        if cfg.mix is not None:
+            b.sampler.enable_curriculum(cfg.mix, cfg.elapsed)
         b.init_samples()
         self.targets_w, self.point_weights = b.targets, b.weights
         self.hand_state = torch.zeros(self.num_envs, 8, device=self.device)
@@ -109,6 +113,9 @@ class G6Command(BodyPointTargetCommand):
             b.ctrl[env_ids, :29], joint_ids=self.body_ids, env_ids=env_ids[:, None])
         self._point_valid[env_ids] = False
         self._reward_cache = None
+
+    def refresh_after_reset(self):
+        self.measure()
 
     def measure(self):
         b = self.samples
@@ -162,7 +169,7 @@ def invalid_state(env):
              & (env.sim.data.sensordata[:, :6].abs() < 1e4).all(1))
 
 
-def make_g6_env_cfg(count=1, seed=42, random_fraction=.6, *, play=False):
+def make_g6_env_cfg(count=1, seed=42, random_fraction=.6, *, play=False, mix=None, elapsed=0):
     cfg = make_g1_ladder_rl_env_cfg()
     cfg.seed = seed
     cfg.scene.num_envs = count
@@ -180,7 +187,7 @@ def make_g6_env_cfg(count=1, seed=42, random_fraction=.6, *, play=False):
         entity_name="robot", site_names=SITE_NAMES, rung_site_names=RUNGS,
         ground_contact_sensor_name=cfg.commands["ladder"].ground_contact_sensor_name,
         pose_bank=cfg.commands["ladder"].pose_bank[:1], latches_enabled=False,
-        random_fraction=random_fraction)
+        random_fraction=random_fraction, mix=mix, elapsed=elapsed)
     for group in ("actor", "critic", "actor_history", "critic_history"):
         obs = cfg.observations[group]
         for name in ("joint_pos", "joint_vel"):

@@ -367,7 +367,7 @@ class TrainViewer:
             if sample.get("mirrored"):
                 interval += "Mirrored left/right<br/>"
             self._sample_html.content = (
-                f"<strong>stream:</strong> {sample.get('stream', 'launch')}<br/>"
+                f"<strong>stream:</strong> {sample.get('family', sample.get('stream', 'launch'))}<br/>"
                 f"<strong>sample:</strong> {sample.get('name', 'launch')}<br/>"
                 f"Episode {self.env.time_s:.2f} / {self.env.episode_length_s:.2f} s<br/>"
                 f"{interval}supports: {self.env.support_rungs}<br/>"
@@ -404,15 +404,20 @@ class TrainViewer:
     def _record_step(self, obs: dict, reward: float, info: dict) -> None:
         distances = np.linalg.norm(obs["points"] - obs["targets"], axis=1)
         weighted = float(np.sum(self.env.weights * distances))
-        swing = 0 if self.env.last_sample is None or self.env.last_sample.get("swing") is None else int(self.env.last_sample["swing"])
-        stance = [distances[i] for i in range(4) if i != swing]
+        sample = self.env.last_sample or {}
+        if sample.get("stream") == "demo":
+            moving = np.any(sample["support_sequence"] <= 0, axis=0)
+        else:
+            moving = np.arange(4) == sample.get("swing")
+        swing = int(moving.argmax()) if moving.sum() == 1 else -1
+        stance = distances[:4][~moving]
         ground = 1.0 if info.get("ground_contact") else 0.0
         self.reward_terms = {**info["reward_terms"], "total": float(reward)}
         self.metric_terms = {
             "distance": weighted,
             "active_point": float(swing),
-            "swing_error": float(distances[swing]),
-            "stance_error": float(np.mean(stance) if stance else 0.0),
+            "swing_error": float(distances[:4][moving].mean()) if moving.any() else 0.,
+            "stance_error": float(stance.mean()) if stance.size else 0.,
             "ground_contact": ground,
             "capture": float(np.sum(obs["grasp"][:2])),
             "release_cause": float(info.get("release_cause", 0.0)),
@@ -573,6 +578,11 @@ def main(argv=None) -> None:
     checkpoint = None if args.manual else args.checkpoint or DEFAULT_CHECKPOINT
     env = G6ClimbEnv(episode_length_s=3600.0 if args.manual else EPISODE_SECONDS)
     sampler = None if args.manual else load_training_sampler(seed=args.seed)
+    if checkpoint and checkpoint.is_file():
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        infos = state.get("infos") or {}
+        if infos.get("mix"):
+            sampler.enable_curriculum(infos["mix"], infos["curriculum_updates"])
     viewer = TrainViewer(env, sampler, port=args.port, checkpoint=checkpoint, manual=args.manual)
     viewer.reset_sample()
     viewer.run_idle()

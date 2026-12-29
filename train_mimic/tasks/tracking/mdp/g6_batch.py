@@ -191,11 +191,14 @@ class PhysicalSamples:
         return torch.as_tensor(x, device=self.device, dtype=dtype)
 
     def draw(self, ids):
+        if not len(ids):
+            return
         rows = []
         for _ in range(len(ids)):
             s = self.sampler.sample()
             if self.count == 1:
                 self.first_sample = s
+            support = s["support"]
             demo = s["stream"] == "demo"
             if demo:
                 q, v = s["qpos"], s["qvel"]
@@ -210,16 +213,26 @@ class PhysicalSamples:
                 moving = np.any(s["support_sequence"] <= 0, axis=0)
             else:
                 q, v, points = self.static[s["source"], s["mirrored"]]
-                target = points.copy()
-                target[s["swing"]] += s["offset"]
+                if "targets" in s:
+                    target = s["targets"]
+                    support = tuple(max(a, b) for a, b in zip(support, s["goal_support"]))
+                else:
+                    target = points.copy()
+                    target[s["swing"]] += s["offset"]
                 frame = end = 0
                 moving = np.arange(4) == s["swing"]
-            rows.append((q, v, s["ctrl"], target, s["weights"], s["grip"], s["support"],
+            rows.append((q, v, s["ctrl"], target, s["weights"], s["grip"], support,
                          demo, frame, end, moving))
-        for dest, values in zip((self.pos, self.vel, self.ctrl, self.targets, self.weights,
-                                 self.static_grip, self.static_rungs, self.demo, self.frames,
-                                 self.end_frames, self.moving), zip(*rows)):
-            dest[ids] = self.tensor(np.asarray(values), dest.dtype)
+        # One host transfer per reset batch. All discrete fields are small
+        # integers (rungs and frame indices) exactly representable in float32.
+        destinations = (self.pos, self.vel, self.ctrl, self.targets, self.weights,
+                        self.static_grip, self.static_rungs, self.demo, self.frames,
+                        self.end_frames, self.moving)
+        columns = [np.asarray(values, dtype=np.float32).reshape(len(ids), -1)
+                   for values in zip(*rows)]
+        packed = self.tensor(np.concatenate(columns, axis=1))
+        for dest, values in zip(destinations, packed.split([a.shape[1] for a in columns], dim=1)):
+            dest[ids] = values.reshape(len(ids), *dest.shape[1:]).to(dest.dtype)
         self.age[ids] = 0
         self.base[ids] = self.ctrl[ids, :29]
 

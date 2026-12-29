@@ -25,6 +25,10 @@ MINIBATCHES = make_g6_ppo_runner_cfg().algorithm.num_mini_batches
 
 def runner_config():
     cfg = build_runner_cfg_dict(make_g6_ppo_runner_cfg())
+    # LadderOnPolicyRunner already checks all observations and rewards for
+    # NaN and Inf, then repairs bad worlds. Dones are integer masks. Avoid
+    # repeating the check with a GPU synchronization per observation group.
+    cfg["check_for_nan"] = False
     cfg.update(code_version="g6-o6-mjlab-" + LAYOUT, num_steps_per_env=STEPS)
     return cfg
 
@@ -36,13 +40,13 @@ def observations(values):
 class G6VecEnv(RslRlVecEnvWrapper):
     """Use mjlab for stepping, reset, observations, termination and all seven rewards."""
 
-    def __init__(self, count, device, seed, random_fraction):
+    def __init__(self, count, device, seed, random_fraction, mix=None, elapsed=0):
         if torch.device(device).type == "cuda":
             import warp as wp
             wp.init()
             wp.set_device(str(device))
             wp.set_stream(wp.stream_from_torch(torch.cuda.current_stream(device)))
-        cfg = make_g6_env_cfg(count, seed, random_fraction)
+        cfg = make_g6_env_cfg(count, seed, random_fraction, mix=mix, elapsed=elapsed)
         super().__init__(ManagerBasedRlEnv(cfg, device=device))
         self.sampler = self.env.command_manager.get_term("ladder").samples.sampler
         self.stats = torch.zeros(4 + len(TERMS), device=device)
@@ -67,7 +71,7 @@ class G6VecEnv(RslRlVecEnvWrapper):
 
 class Trainer(LadderOnPolicyRunner):
     def __init__(self, count, device, seed, resume=None, random_fraction=.6, *,
-                 log_dir=None, horizon=None, **overrides):
+                 log_dir=None, horizon=None, mix=None, restore_mix=False, **overrides):
         cfg = runner_config()
         cfg.update(overrides)
         if horizon is not None:
@@ -83,8 +87,12 @@ class Trainer(LadderOnPolicyRunner):
                 raise ValueError("Resume requires a G6 PPO checkpoint saved by RSL-RL.")
             if state["infos"].get("layout") != LAYOUT:
                 raise ValueError("This G6 checkpoint predates temporal inputs. Use playback or start a fresh run.")
+            if restore_mix and state["infos"].get("mix"):
+                mix = state["infos"]["mix"]
             seed += state["iter"]
-        env = G6VecEnv(count, device, seed, random_fraction)
+        elapsed = state["infos"].get("curriculum_updates", 0) if state else 0
+        env = G6VecEnv(count, device, seed, random_fraction, mix, elapsed)
+        self.on_curriculum = None
         super().__init__(env, cfg, str(log_dir) if log_dir else None, device)
         self.alg.optimizer.register_step_pre_hook(self._guard_gradients)
         self.history = []
@@ -105,6 +113,11 @@ class Trainer(LadderOnPolicyRunner):
                                      f"iteration {self.current_learning_iteration+1}")
 
     def _log_one_based_iteration(self, **kwargs):
+        sampler = self.env.sampler
+        if sampler.curriculum:
+            sampler.curriculum.elapsed += 1
+            if self.on_curriculum:
+                self.on_curriculum(self, sampler.curriculum)
         stats = self.env.stats.clone()
         self.env.stats.zero_()
         if self.is_distributed:
@@ -117,6 +130,9 @@ class Trainer(LadderOnPolicyRunner):
                        **kwargs["loss_dict"])
         metrics.update({f"reward_terms/{name}": value / max(1, size-invalid)
                         for name, value in zip(TERMS, terms)})
+        if sampler.curriculum:
+            from ..mdp.g6_curriculum import FAMILIES
+            metrics.update({f"draws/{k}": sampler.families[k] for k in FAMILIES})
         if self.on_iteration is None:
             self.history.append(metrics)
         if self.logger.writer is not None:
@@ -139,7 +155,10 @@ class Trainer(LadderOnPolicyRunner):
         if save_to_run:
             path = path / f"model_{self.current_learning_iteration}.pt"
         tmp = path.with_suffix(".tmp")
-        super().save(str(tmp), {**(infos or {}), "task": TASK, "layout": LAYOUT})
+        curriculum = self.env.sampler.curriculum
+        super().save(str(tmp), {**(infos or {}), "task": TASK, "layout": LAYOUT,
+                                "curriculum_updates": curriculum.elapsed if curriculum else 0,
+                                "mix": curriculum.mix if curriculum else None})
         tmp.replace(path)
         if save_to_run:
             # Video captures also save between regular runner checkpoints.
