@@ -170,7 +170,18 @@ def invalid_state(env):
     b.bad_position = ~(b.pos.abs() < 100).all(1)
     b.bad_velocity = ~(b.vel.abs() < 1e4).all(1)
     b.bad_sensor = ~(env.sim.data.sensordata[:, :6].abs() < 1e4).all(1)
-    return b.bad_position | b.bad_velocity | b.bad_sensor
+    bad = b.bad_position | b.bad_velocity | b.bad_sensor
+    # Capture the last fault per world before the automatic reset. Keep all
+    # data on device until the runner has its iteration-level invalid count.
+    b.fault_seen.logical_or_(bad)
+    for name, value in (("qpos", b.pos), ("qvel", b.vel), ("reset", b.reset_info),
+                        ("step", env.episode_length_buf[:, None]),
+                        ("target", b.targets.flatten(1))):
+        if name not in b.fault_data:
+            b.fault_data[name] = torch.zeros_like(value)
+        dest = b.fault_data[name]
+        torch.where(bad[:, None], value, dest, out=dest)
+    return bad
 
 
 def make_g6_env_cfg(count=1, seed=42, random_fraction=.6, *, play=False, mix=None, elapsed=0):

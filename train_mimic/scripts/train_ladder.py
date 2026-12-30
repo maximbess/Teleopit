@@ -100,6 +100,12 @@ def _run_worker(args):
                           world_size=world, multiccd=False, environment="mjlab")
             (folder / "g6.json").write_text(json.dumps(config, indent=2))
             print(f"G6 runs in {folder}", flush=True)
+            if args.g6_5:
+                from train_mimic.scripts.g6_discover import check_connection
+                status = check_connection()
+                (folder / "deepseek_startup.json").write_text(json.dumps(status, indent=2))
+            else:
+                print("G6 DeepSeek OFF | enable with --g6_5", flush=True)
             if args.logger == "swanlab":
                 import swanlab as external
                 external.init(project=args.experiment_name, config=config)

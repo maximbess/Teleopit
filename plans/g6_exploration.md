@@ -26,3 +26,7 @@ Look in the run's `exploration/` directory. Numbered JSON files record each snap
 Each nominal CPU trial lasts three seconds. The final second measures mean tracking error, maximum inactive-point drift, jitter around the mean and peak joint range. A reach must make at least 1.5 cm of projected progress on a requested point. Failed reaches with over 5 cm of drift trigger a matched hold test. Only difficult holds are replayed. Ground hits, invalid states, unsupported endings, large oscillations and persistent self-collisions are filtered.
 
 The bank stores the reached coordinates for moving points and preserves the verified starting targets elsewhere. Further proposals can extend those coordinates from the same verified reset. This avoids starting PPO from untested dynamic states. Replay mirrors left and right, favors difficult and less sampled entries and caps the bank at 512. The measurements indicate nominal reachability and do not certify performance under randomized training physics.
+
+## DeepSeek startup check
+
+With `--g6_5`, rank zero makes one small authenticated Pro request before trainer setup. This check uses JSON mode with thinking disabled and a 15-second socket timeout. Discovery still uses maximum reasoning. Look for `G6 DeepSeek OK` or `G6 DeepSeek FAILED` in the console and `deepseek_startup.json` in the run folder. The check is separate from the discovery call budget. Failure leaves training enabled and the discovery worker retries with local fallback. Without `--g6_5`, startup prints `G6 DeepSeek OFF` and makes no check.

@@ -68,6 +68,7 @@ def test_managed_faults_timeouts_and_partial_resets(monkeypatch):
     term = base.termination_manager
     compute = term.compute
     def inject():
+        base.sim.data.qpos[2, 0] = 125.
         base.sim.data.qvel[2, 0] = float("nan")
         base.sim.data.sensordata[2, 0] = 1e4
         return compute()
@@ -78,8 +79,12 @@ def test_managed_faults_timeouts_and_partial_resets(monkeypatch):
     obs, rewards, dones, extras = env.step(torch.zeros(4, 29))
     assert extras["time_outs"].tolist() == [True, False, False, False]
     assert rewards[2] == 0 and env.stats[3] == 1
-    # One bad world, two failed checks, retained through the automatic reset.
-    assert env.stats[-4:].tolist() == [0, 1, 1, 0]
+    # One bad world, three failed checks, retained through the automatic reset.
+    assert env.stats[-4:].tolist() == [1, 1, 1, 0]
+    detail = env.fault_summary()
+    assert "world=2 step=1" in detail and "pose=" in detail
+    assert "qpos[0]=125" in detail and "qvel[0]=nan" in detail
+    assert not env.fault_summary()
     assert dones.tolist() == [1, 1, 1, 0]
     assert env.episode_length_buf.tolist() == [0, 0, 0, 1]
     assert all(v.isfinite().all() for v in obs.values())

@@ -1,4 +1,5 @@
 """Physical G6 vector environment and compact models for the original ladder runner."""
+from math import isfinite
 from pathlib import Path
 
 import torch
@@ -54,6 +55,35 @@ class G6VecEnv(RslRlVecEnvWrapper):
         self.stats = torch.zeros(4 + len(TERMS) + len(INVALID_CAUSES), device=device)
         self.on_step = None
         self.term_indices = [list(cfg.rewards).index(key) for key in TERMS]
+
+    def fault_summary(self):
+        """One representative physical fault per rank, after rollout collection."""
+        b = self.samples
+        ids = b.fault_seen.nonzero().flatten()
+        if not len(ids):
+            return ""
+        b.fault_seen.zero_()
+        i = ids[0].item()
+        data = {k: v[i].tolist() for k, v in b.fault_data.items()}
+        code, source, mirror, start, end, swing = map(int, data["reset"])
+        family = list(b.reset_families)[code]
+        pose = (b.sampler.static_poses[source]["name"] if source >= 0
+                else f"window_{start}_{end}")
+        parts = [f"world={i} step={data['step'][0]} family={family} pose={pose}",
+                 f"mirror={mirror} swing={swing}"]
+        for key, threshold, addresses in (("qpos", 100, b.model.jnt_qposadr),
+                                          ("qvel", 1e4, b.model.jnt_dofadr)):
+            values = data[key]
+            bad = [j for j, x in enumerate(values) if not abs(x) < threshold]
+            if bad:
+                j = max(bad, key=lambda k: (not isfinite(values[k]),
+                                            abs(values[k])))
+                joint = int(addresses.searchsorted(j, side="right")) - 1
+                name = b.model.joint(joint).name or "root"
+                parts.append(f"{key}[{j}]={values[j]:.4g}({name},bad={len(bad)})")
+        parts.append("targets_cm=" + str([round(x, 1) for x in
+                                          (v * 100 for v in data["target"])]))
+        return " ".join(parts)
 
     def step(self, actions):
         obs, reward, done, extras = super().step(actions)
@@ -157,6 +187,10 @@ class Trainer(LadderOnPolicyRunner):
                 checks = ", ".join(f"{key}={int(n)}" for key, n in causes.items() if n)
                 print(f"G6 iteration {kwargs['it']} | invalid transitions "
                       f"{int(invalid)}/{size} | {checks}", flush=True)
+        if invalid:
+            detail = self.env.fault_summary()
+            if detail:
+                print(f"G6 fault iteration={kwargs['it']} rank={self.gpu_global_rank} {detail}", flush=True)
         super()._log_one_based_iteration(**kwargs)
         if self.on_iteration and self.gpu_global_rank == 0:
             self.on_iteration(self, metrics)

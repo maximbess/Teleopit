@@ -151,6 +151,11 @@ class PhysicalSamples:
                 self.static[p["source"], bool(mirrored)] = (
                     host.qpos.copy(), host.qvel.copy(), five_points(m, host))
         self.host = host
+        self.reset_sources = {p["source"]: i for i, p in enumerate(self.sampler.static_poses)}
+        self.reset_families = {}
+        self.reset_info = torch.zeros((count, 6), device=device)
+        self.fault_seen = torch.zeros(count, dtype=torch.bool, device=device)
+        self.fault_data = {}
         self.goals = {}
         self.targets = torch.zeros((count, 5, 3), device=device)
         self.weights = torch.zeros((count, 5), device=device)
@@ -221,13 +226,18 @@ class PhysicalSamples:
                     target[s["swing"]] += s["offset"]
                 frame = end = 0
                 moving = s["moving"] if "moving" in s else np.arange(4) == s["swing"]
+            family = s.get("family", s["stream"])
+            code = self.reset_families.setdefault(family, len(self.reset_families))
+            info = (code, self.reset_sources.get(s["source"], -1), s["mirrored"],
+                    s.get("window_start", -1), s.get("window_end", -1),
+                    -1 if s["swing"] is None else s["swing"])
             rows.append((q, v, s["ctrl"], target, s["weights"], s["grip"], support,
-                         demo, frame, end, moving))
+                         demo, frame, end, moving, info))
         # One host transfer per reset batch. All discrete fields are small
         # integers (rungs and frame indices) exactly representable in float32.
         destinations = (self.pos, self.vel, self.ctrl, self.targets, self.weights,
                         self.static_grip, self.static_rungs, self.demo, self.frames,
-                        self.end_frames, self.moving)
+                        self.end_frames, self.moving, self.reset_info)
         columns = [np.asarray(values, dtype=np.float32).reshape(len(ids), -1)
                    for values in zip(*rows)]
         packed = self.tensor(np.concatenate(columns, axis=1))

@@ -3,6 +3,7 @@ import argparse
 import json
 import os
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import numpy as np
@@ -14,6 +15,9 @@ from train_mimic.tasks.tracking.mdp.g6_sample import POINT_NAMES
 from train_mimic.tasks.tracking.rl.g6_ppo import load_checkpoint, single_action
 
 
+MODEL = "deepseek-v4-pro"
+
+
 def api_key():
     if os.getenv("DEEPSEEK_API_KEY"):
         return os.environ["DEEPSEEK_API_KEY"]
@@ -21,7 +25,46 @@ def api_key():
         name, _, value = line.partition("=")
         if name.strip() == "DEEPSEEK_API_KEY" and value.strip():
             return value.strip().strip("'\"")
-    raise ValueError("Missing API key")
+    raise FileNotFoundError("Missing API key")
+
+
+def chat(body, timeout):
+    request = Request("https://api.deepseek.com/chat/completions", json.dumps(body).encode(),
+                      {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json"})
+    with urlopen(request, timeout=timeout) as response:
+        return json.load(response)
+
+
+def check_connection():
+    """Verify authentication, model access and JSON output without sending training data."""
+    print(f"G6 DeepSeek checking {MODEL} connectivity...", flush=True)
+    body = dict(model=MODEL, thinking={"type": "disabled"}, max_tokens=32,
+                response_format={"type": "json_object"},
+                messages=[dict(role="user", content='Return only this JSON: {"ok":true}')])
+    try:
+        reply = chat(body, timeout=15)
+        result = json.loads(reply["choices"][0]["message"]["content"])
+        if not isinstance(result, dict) or result.get("ok") is not True:
+            raise ValueError("Unexpected response")
+    except HTTPError as exc:
+        cause = {401: "invalid API key", 402: "insufficient balance", 403: "access denied",
+                 429: "rate limited"}.get(exc.code, "API request failed")
+        reason = f"HTTP {exc.code} ({cause})"
+    except (FileNotFoundError, PermissionError):
+        reason = "missing DEEPSEEK_API_KEY or unreadable .env"
+    except (TimeoutError, URLError, OSError):
+        reason = "network, TLS or timeout error"
+    except Exception as exc:
+        # Never echo request headers, response bodies or exception messages.
+        reason = f"invalid API response ({type(exc).__name__})"
+    else:
+        usage = reply.get("usage") or {}
+        print(f"G6 DeepSeek OK | {MODEL} | authenticated JSON response | "
+              f"tokens={usage.get('total_tokens', 'unknown')} | discovery reasoning=max", flush=True)
+        return dict(ok=True, model=MODEL, usage=usage)
+    print(f"G6 DeepSeek FAILED | {reason} | training continues, discovery will retry "
+          "with local fallback", flush=True)
+    return dict(ok=False, model=MODEL, reason=reason)
 
 
 def choices(pose):
@@ -67,14 +110,11 @@ Return JSON only, e.g. {{"tests":[{{"pose":0,"point":"right_hand","cm":[0,-4,24]
                                   for j in row["offsets"]}
         feedback.append(result)
     payload = json.dumps(dict(poses=catalog, previous=feedback), separators=(",", ":"))
-    body = dict(model="deepseek-v4-pro", thinking={"type": "enabled"}, reasoning_effort="max",
+    body = dict(model=MODEL, thinking={"type": "enabled"}, reasoning_effort="max",
                 response_format={"type": "json_object"}, max_tokens=32768,
                 messages=[dict(role="system", content=prompt),
                           dict(role="user", content=payload)])
-    request = Request("https://api.deepseek.com/chat/completions", json.dumps(body).encode(),
-                      {"Authorization": "Bearer " + api_key(), "Content-Type": "application/json"})
-    with urlopen(request, timeout=300) as response:
-        reply = json.load(response)
+    reply = chat(body, timeout=300)
     if usage_log is not None:
         usage_log.append(dict(model=reply.get("model", body["model"]), usage=reply.get("usage"),
                               reasoning_effort=body["reasoning_effort"]))

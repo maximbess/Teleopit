@@ -199,3 +199,38 @@ def test_round_limit_and_local_results_dont_count(monkeypatch):
     result = worker.discover(None, dict(rows=[], results=[]), 3, 42, True, max_rounds=2)
     assert result["agent_calls"] == 2 and result["stop"] == "round_limit"
     assert result["hard_count"] == 1 and len(result["results"]) == 3
+
+
+def test_startup_connection(monkeypatch, capsys):
+    def send(request, timeout):
+        body = json.loads(request.data)
+        assert timeout == 15 and body["max_tokens"] == 32
+        assert body["model"] == "deepseek-v4-pro"
+        assert request.get_header("Authorization") == "Bearer dummy-secret"
+        return io.BytesIO(json.dumps(dict(choices=[dict(message=dict(content='{"ok":true}'))],
+                                          usage=dict(total_tokens=23))).encode())
+
+    monkeypatch.setattr(worker, "api_key", lambda: "dummy-secret")
+    monkeypatch.setattr(worker, "urlopen", send)
+    status = worker.check_connection()
+    assert status["ok"] and status["usage"]["total_tokens"] == 23
+    output = capsys.readouterr().out
+    assert "DeepSeek OK" in output and "dummy-secret" not in output
+
+
+@pytest.mark.parametrize("error,expected", [
+    (worker.HTTPError("url", 401, "dummy-secret", {}, None), "invalid API key"),
+    (worker.HTTPError("url", 402, "dummy-secret", {}, None), "insufficient balance"),
+    (TimeoutError("dummy-secret"), "timeout"),
+    (FileNotFoundError("dummy-secret"), "DEEPSEEK_API_KEY"),
+    (ValueError("dummy-secret"), "invalid API response"),
+])
+def test_startup_failure_is_safe(monkeypatch, capsys, error, expected):
+    def fail(body, timeout):
+        raise error
+    monkeypatch.setattr(worker, "chat", fail)
+    status = worker.check_connection()
+    assert not status["ok"] and expected in status["reason"]
+    output = capsys.readouterr().out
+    assert "DeepSeek FAILED" in output
+    assert "dummy-secret" not in output + json.dumps(status)
