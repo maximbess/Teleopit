@@ -200,6 +200,7 @@ class G6TrainSampler:
         self.names = Counter()
         self.families = Counter()
         self.curriculum = None
+        self.bank = None
         self.transfer_events = np.flatnonzero(np.any(np.diff(self.windows["support"], axis=0), axis=1)) + 1
 
     def enable_curriculum(self, mix, elapsed=0):
@@ -207,12 +208,14 @@ class G6TrainSampler:
         self.curriculum = Curriculum(self, mix, elapsed)
 
     def sample(self) -> dict:
-        if self.curriculum is not None:
-            sample = self.curriculum.draw()
-        elif float(self.rng.random()) < self.random_fraction:
-            sample = self._sample_random()
-        else:
-            sample = self._sample_demo()
+        sample = self.bank.draw() if self.bank else None
+        if sample is None:
+            if self.curriculum is not None:
+                sample = self.curriculum.draw()
+            elif float(self.rng.random()) < self.random_fraction:
+                sample = self._sample_random()
+            else:
+                sample = self._sample_demo()
         self.families[sample.get("family", sample["stream"])] += 1
         self.streams[sample["stream"]] += 1
         self.names[sample["name"]] += 1

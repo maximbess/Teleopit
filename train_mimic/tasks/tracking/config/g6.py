@@ -165,8 +165,12 @@ class BodyAndHandsCfg(JointPositionActionCfg):
 def invalid_state(env):
     term = env.command_manager.get_term("ladder")
     b = term.samples
-    return ~((b.pos.abs() < 100).all(1) & (b.vel.abs() < 1e4).all(1)
-             & (env.sim.data.sensordata[:, :6].abs() < 1e4).all(1))
+    # Keep the masks before mjlab replaces terminated worlds with fresh poses.
+    # Negating '<' also catches NaNs, which would pass a simple '>=' check.
+    b.bad_position = ~(b.pos.abs() < 100).all(1)
+    b.bad_velocity = ~(b.vel.abs() < 1e4).all(1)
+    b.bad_sensor = ~(env.sim.data.sensordata[:, :6].abs() < 1e4).all(1)
+    return b.bad_position | b.bad_velocity | b.bad_sensor
 
 
 def make_g6_env_cfg(count=1, seed=42, random_fraction=.6, *, play=False, mix=None, elapsed=0):

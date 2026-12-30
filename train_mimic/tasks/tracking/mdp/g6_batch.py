@@ -220,7 +220,7 @@ class PhysicalSamples:
                     target = points.copy()
                     target[s["swing"]] += s["offset"]
                 frame = end = 0
-                moving = np.arange(4) == s["swing"]
+                moving = s["moving"] if "moving" in s else np.arange(4) == s["swing"]
             rows.append((q, v, s["ctrl"], target, s["weights"], s["grip"], support,
                          demo, frame, end, moving))
         # One host transfer per reset batch. All discrete fields are small

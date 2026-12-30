@@ -21,6 +21,7 @@ LAYOUT = "temporal-v3"
 ACTOR = make_g6_ppo_runner_cfg().actor.hidden_dims
 STEPS = make_g6_ppo_runner_cfg().num_steps_per_env
 MINIBATCHES = make_g6_ppo_runner_cfg().algorithm.num_mini_batches
+INVALID_CAUSES = ("position", "velocity", "sensor", "reward")
 
 
 def runner_config():
@@ -48,22 +49,28 @@ class G6VecEnv(RslRlVecEnvWrapper):
             wp.set_stream(wp.stream_from_torch(torch.cuda.current_stream(device)))
         cfg = make_g6_env_cfg(count, seed, random_fraction, mix=mix, elapsed=elapsed)
         super().__init__(ManagerBasedRlEnv(cfg, device=device))
-        self.sampler = self.env.command_manager.get_term("ladder").samples.sampler
-        self.stats = torch.zeros(4 + len(TERMS), device=device)
+        self.samples = self.env.command_manager.get_term("ladder").samples
+        self.sampler = self.samples.sampler
+        self.stats = torch.zeros(4 + len(TERMS) + len(INVALID_CAUSES), device=device)
         self.on_step = None
         self.term_indices = [list(cfg.rewards).index(key) for key in TERMS]
 
     def step(self, actions):
         obs, reward, done, extras = super().step(actions)
         term = self.env.termination_manager
-        invalid = term.get_term("invalid_state") | ~torch.isfinite(reward)
+        bad_reward = ~torch.isfinite(reward)
+        invalid = term.get_term("invalid_state") | bad_reward
         ground = term.get_term("touched_ground")
         extras["time_outs"] = extras["time_outs"] & ~ground & ~invalid
         reward = reward.masked_fill(invalid, 0.)
         self.stats[:4] += torch.stack((reward.sum(), (done.bool() & ~invalid).sum(),
                                       (ground & ~invalid).sum(), invalid.sum()))
         rates = self.env.reward_manager._step_reward[:, self.term_indices]
-        self.stats[4:] += rates.masked_fill(invalid[:, None], 0.).sum(0) * self.env.step_dt
+        self.stats[4:4+len(TERMS)] += rates.masked_fill(invalid[:, None], 0.).sum(0) * self.env.step_dt
+        # A world can trip several checks. Only the union counts as invalid.
+        b = self.samples
+        self.stats[-len(INVALID_CAUSES):] += torch.stack(
+            (b.bad_position, b.bad_velocity, b.bad_sensor, bad_reward)).sum(1)
         if self.on_step:
             self.on_step(self.env, reward, ground, rates * self.env.step_dt)
         return obs, reward, done, extras
@@ -92,6 +99,8 @@ class Trainer(LadderOnPolicyRunner):
             seed += state["iter"]
         elapsed = state["infos"].get("curriculum_updates", 0) if state else 0
         env = G6VecEnv(count, device, seed, random_fraction, mix, elapsed)
+        self.on_exploration = None
+        self.exploration_state = state["infos"].get("exploration", {}) if state else {}
         self.on_curriculum = None
         super().__init__(env, cfg, str(log_dir) if log_dir else None, device)
         self.alg.optimizer.register_step_pre_hook(self._guard_gradients)
@@ -122,7 +131,9 @@ class Trainer(LadderOnPolicyRunner):
         self.env.stats.zero_()
         if self.is_distributed:
             torch.distributed.all_reduce(stats)
-        total, episodes, falls, invalid, *terms = stats.tolist()
+        total, episodes, falls, invalid, *values = stats.tolist()
+        terms = values[:len(TERMS)]
+        causes = dict(zip(INVALID_CAUSES, values[len(TERMS):], strict=True))
         size = self.env.num_envs * self.cfg["num_steps_per_env"] * self.gpu_world_size
         metrics = dict(reward=total/max(1, size-invalid), episodes=episodes, falls=falls,
                        invalid_transitions=invalid, collect_s=kwargs["collect_time"],
@@ -130,16 +141,22 @@ class Trainer(LadderOnPolicyRunner):
                        **kwargs["loss_dict"])
         metrics.update({f"reward_terms/{name}": value / max(1, size-invalid)
                         for name, value in zip(TERMS, terms)})
+        metrics.update({f"invalid/{name}": value for name, value in causes.items()})
+        metrics["invalid_per_million"] = invalid * 1e6 / size
         if sampler.curriculum:
             from ..mdp.g6_curriculum import FAMILIES
             metrics.update({f"draws/{k}": sampler.families[k] for k in FAMILIES})
+        if self.on_exploration:
+            metrics.update(self.on_exploration(self, kwargs["it"], kwargs["total_it"]))
         if self.on_iteration is None:
             self.history.append(metrics)
         if self.logger.writer is not None:
             for key, value in metrics.items():
                 self.logger.writer.add_scalar("G6/"+key, value, kwargs["it"])
             if invalid:
-                print(f"G6 reset {int(invalid)} invalid transitions", flush=True)
+                checks = ", ".join(f"{key}={int(n)}" for key, n in causes.items() if n)
+                print(f"G6 iteration {kwargs['it']} | invalid transitions "
+                      f"{int(invalid)}/{size} | {checks}", flush=True)
         super()._log_one_based_iteration(**kwargs)
         if self.on_iteration and self.gpu_global_rank == 0:
             self.on_iteration(self, metrics)
@@ -157,6 +174,7 @@ class Trainer(LadderOnPolicyRunner):
         tmp = path.with_suffix(".tmp")
         curriculum = self.env.sampler.curriculum
         super().save(str(tmp), {**(infos or {}), "task": TASK, "layout": LAYOUT,
+                                "exploration": self.exploration_state,
                                 "curriculum_updates": curriculum.elapsed if curriculum else 0,
                                 "mix": curriculum.mix if curriculum else None})
         tmp.replace(path)

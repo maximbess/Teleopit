@@ -30,6 +30,15 @@ def parse_args(argv=None):
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ascent_fraction", type=float, default=.4)
     mode.add_argument("--g6_2", action="store_true", help="Use the live five-family curriculum")
+    parser.add_argument("--g6_3", action="store_true", help="Discover reachable targets on CPU")
+    parser.add_argument("--g6_4", action="store_true", help="Replay bank targets at episode reset")
+    parser.add_argument("--g6_5", action="store_true", help="Enable discovery with DeepSeek proposals")
+    parser.add_argument("--probe_interval", type=int, default=500)
+    parser.add_argument("--probe_count", type=int, default=30,
+                        help="Hard movements sought per DeepSeek cycle, or local test count offline")
+    parser.add_argument("--probe_max_rounds", type=int, default=6,
+                        help="Maximum DeepSeek calls per discovery cycle")
+    parser.add_argument("--bank_fraction", type=float, default=.30)
     parser.add_argument("--mix", help="Live JSON file for --g6_2 (default: run-local mix.json)")
     parser.add_argument("--eval_interval", type=int, help="0 disables, defaults to 500 with --g6_2")
     parser.add_argument("--no_eval_video", action="store_true")
@@ -37,6 +46,10 @@ def parse_args(argv=None):
     parser.add_argument("--video_interval", type=int, default=2000)
     parser.add_argument("--video_length", type=int, default=300)
     args = parser.parse_args(argv)
+    if not 0 <= args.bank_fraction <= 1 or args.probe_interval < 1 or not 1 <= args.probe_count <= 100:
+        parser.error("Expected bank_fraction in [0,1], positive probe_interval and probe_count 1..100")
+    if args.probe_max_rounds < 1:
+        parser.error("--probe_max_rounds must be positive")
     if args.mix and not args.g6_2:
         parser.error("--mix requires --g6_2")
     if args.eval_interval is None:
@@ -77,6 +90,7 @@ def _run_worker(args):
     folder = None
     external = None
     experiment = None
+    exploration = None
     try:
         if rank == 0:
             stamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S_%f")
@@ -97,6 +111,9 @@ def _run_worker(args):
                           save_interval=args.save_interval, max_iterations=args.max_iterations,
                           logger="tensorboard" if args.logger == "swanlab" else args.logger)
 
+        if args.g6_3 or args.g6_4 or args.g6_5:
+            from train_mimic.scripts.g6_exploration import Exploration
+            exploration = Exploration(args, folder, trainer, seed)
         experiment.start(trainer)
 
         def on_iteration(runner, metrics):
@@ -112,6 +129,8 @@ def _run_worker(args):
         trainer.on_iteration = on_iteration
         trainer.learn(args.max_iterations)
     finally:
+        if exploration:
+            exploration.close()
         if external:
             external.finish()
         shared_train._destroy_process_group(torch)
