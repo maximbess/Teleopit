@@ -53,6 +53,7 @@ class G6VecEnv(RslRlVecEnvWrapper):
         self.samples = self.env.command_manager.get_term("ladder").samples
         self.sampler = self.samples.sampler
         self.stats = torch.zeros(4 + len(TERMS) + len(INVALID_CAUSES), device=device)
+        self.bank_history = None
         self.on_step = None
         self.term_indices = [list(cfg.rewards).index(key) for key in TERMS]
 
@@ -86,10 +87,15 @@ class G6VecEnv(RslRlVecEnvWrapper):
         return " ".join(parts)
 
     def step(self, actions):
+        # Automatic resets inside step can replace the task on terminal transitions.
+        if self.bank_history is not None:
+            self.bank_history.append(self.samples.bank_ids.clone())
         obs, reward, done, extras = super().step(actions)
         term = self.env.termination_manager
         bad_reward = ~torch.isfinite(reward)
         invalid = term.get_term("invalid_state") | bad_reward
+        if self.bank_history is not None:
+            self.bank_history[-1].masked_fill_(invalid, -1)
         ground = term.get_term("touched_ground")
         extras["time_outs"] = extras["time_outs"] & ~ground & ~invalid
         reward = reward.masked_fill(invalid, 0.)

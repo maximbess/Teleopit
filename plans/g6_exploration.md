@@ -1,4 +1,22 @@
-# G6.3–6.5 movement exploration
+# G6 movement exploration
+
+## G6.6 advantage-based sampling
+
+Use `--g6_6` to replay an existing checkpoint bank offline. Add `--g6_3` for local discovery or `--g6_5` for DeepSeek and local discovery. G6.6 enables replay by itself. With an empty bank, the ordinary reset distribution runs until discovery supplies entries. Pass the flags again on resume.
+
+```bash
+python train_mimic/scripts/train_ladder.py --gpu_ids 0 --num_envs 4096 \
+  --resume "${CHECKPOINT:?Set CHECKPOINT to the G6 model path}" --max_iterations 50000 \
+  --g6_5 --g6_6
+```
+
+By default, 30% of resets draw a bank command. Change this with `--bank_fraction`. Each command has two checkpointed scores in original and mirrored order. After each PPO rollout, each observed score moves 10% toward the mean absolute raw GAE for its transitions across all ranks. Raw GAE is the stored return minus the rollout value estimate. Invalid simulator steps are excluded from scoring. The five targets, rewards, PPO minibatches and loss are unchanged.
+
+Within the bank, 95% of draws use scores weighted by the configured orientation probabilities. The remaining 5% use uniform rows and the original orientation probabilities. New entries start at the bank mean. Legacy banks start uniform and use the first observed batch mean to initialize the scale. Near duplicates retain the existing command and scores. Above 512 rows, the higher of each row's two scores determines retention. TensorBoard reports `G6/bank/mean_priority` and `G6/bank/max_priority`. High absolute advantages can reflect critic error or noise. Evaluate left and right tracking independently.
+
+DeepSeek can choose any default start, including transitional poses, without per-pose quotas. It gets support rungs and validation duration and proposes plausible single-point commands or holds. The worker seeks `--probe_count` distinct valid agent requests per cycle. It keeps requested targets even on falls or poor tracking, records diagnostic failures under `trial_issue` or `fell`, and skips invalid simulations. Acceptance does not certify reachability. Local probes use fresh bounded displacements from default starts to avoid accumulating unverified offsets.
+
+## G6.3–6.5 without G6.6
 
 Resume the current five-point PPO controller on the GPU server from the repository root.
 Set `CHECKPOINT` to the server's model path first.

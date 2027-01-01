@@ -153,6 +153,7 @@ class PhysicalSamples:
         self.host = host
         self.reset_sources = {p["source"]: i for i, p in enumerate(self.sampler.static_poses)}
         self.reset_families = {}
+        self.bank_ids = torch.full((count,), -1, dtype=torch.long, device=device)
         self.reset_info = torch.zeros((count, 6), device=device)
         self.fault_seen = torch.zeros(count, dtype=torch.bool, device=device)
         self.fault_data = {}
@@ -232,12 +233,12 @@ class PhysicalSamples:
                     s.get("window_start", -1), s.get("window_end", -1),
                     -1 if s["swing"] is None else s["swing"])
             rows.append((q, v, s["ctrl"], target, s["weights"], s["grip"], support,
-                         demo, frame, end, moving, info))
+                         demo, frame, end, moving, info, s.get("bank_id", -1)))
         # One host transfer per reset batch. All discrete fields are small
         # integers (rungs and frame indices) exactly representable in float32.
         destinations = (self.pos, self.vel, self.ctrl, self.targets, self.weights,
                         self.static_grip, self.static_rungs, self.demo, self.frames,
-                        self.end_frames, self.moving, self.reset_info)
+                        self.end_frames, self.moving, self.reset_info, self.bank_ids)
         columns = [np.asarray(values, dtype=np.float32).reshape(len(ids), -1)
                    for values in zip(*rows)]
         packed = self.tensor(np.concatenate(columns, axis=1))

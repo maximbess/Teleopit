@@ -25,8 +25,18 @@ class Exploration:
         self.seed = seed
         self.process = None
         self.first = trainer.current_learning_iteration
-        self.bank = PoseBank(trainer.env.sampler, args.bank_fraction if args.g6_4 else 0.,
-                             seed + self.first)
+        self.bank = PoseBank(trainer.env.sampler, args.bank_fraction if args.g6_4 or args.g6_6 else 0.,
+                             seed + self.first, adaptive=args.g6_6)
+        if args.g6_6:
+            trainer.env.bank_history = []
+
+            def on_returns(storage):
+                # RSL-RL may already have normalized storage.advantages.
+                ids = torch.stack(trainer.env.bank_history)
+                trainer.env.bank_history.clear()
+                self.bank.update_scores(ids, storage.returns - storage.values, trainer.is_distributed)
+
+            trainer.on_returns = on_returns
         trainer.env.sampler.bank = self.bank
         state = trainer.exploration_state
         self.bank.install(state.get("rows", []))
@@ -46,6 +56,8 @@ class Exploration:
         (self.folder / "input.json").write_text(json.dumps(trainer.exploration_state))
         cmd = [sys.executable, "-m", "train_mimic.scripts.g6_discover", str(self.folder),
                str(step), str(self.count), str(self.seed+step)]
+        if self.bank.adaptive:
+            cmd.append("--requested")
         if self.agent:
             cmd.extend(["--agent", "--max-rounds", str(self.max_rounds)])
         with (self.folder / f"{step}.log").open("w") as log:
@@ -81,6 +93,10 @@ class Exploration:
 
     def update(self, trainer, step, total):
         metrics = {"bank/size": len(self.bank.rows), "bank/draws": self.bank.draws}
+        if self.bank.adaptive and self.bank.rows:
+            scores = [v for row in self.bank.rows for v in row["scores"]]
+            metrics.update({"bank/mean_priority": sum(scores)/len(scores),
+                            "bank/max_priority": max(scores)})
         if not self.discover:
             return metrics
         due = (step-self.first) % self.interval == 0
@@ -89,14 +105,14 @@ class Exploration:
         update = self.poll() if self.folder else None
         # Only rank zero prunes. Per-rank sampling counts can differ.
         if update is not None:
-            update["rows"] = merge(self.bank.rows, update.pop("candidates"))
+            update["rows"] = merge(self.bank.rows, update.pop("candidates"), adaptive=self.bank.adaptive)
         if trainer.is_distributed:
             data = [update]
             torch.distributed.broadcast_object_list(data, src=0)
             update = data[0]
         if update is not None:
             self.results = update["results"]
-            self.bank.install(update["rows"])
+            self.bank.install(update["rows"], trainer.env.samples.bank_ids if self.bank.adaptive else None)
             accepted = sum(x["accepted"] for x in self.results)
             trainer.exploration_state = dict(rows=self.bank.rows, results=self.results)
             metrics.update({"bank/size": len(self.bank.rows),
@@ -117,7 +133,7 @@ class Exploration:
                 path.with_suffix(".tmp").write_text(json.dumps(trainer.exploration_state))
                 path.with_suffix(".tmp").replace(path)
                 if self.agent:
-                    print(f"DeepSeek found {update['hard_count']}/{self.count} hard movements "
+                    print(f"DeepSeek found {update['hard_count']} hard movements "
                           f"in {update['agent_calls']} calls ({update['stop']})", flush=True)
                 print(f"G6 tested {len(self.results)} movements, accepted {accepted}, "
                       f"bank size {len(self.bank.rows)}", flush=True)

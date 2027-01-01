@@ -73,8 +73,20 @@ def choices(pose):
     return [j for j in free if j not in (2, 3) or not {0, 1} <= set(free)]
 
 
-def propose(poses, previous, count, usage_log=None):
-    prompt = f"""Invent {count} distinct, useful climbing tests for a humanoid on a ladder.
+def propose(poses, previous, count, usage_log=None, *, requested=False):
+    if requested:
+        task = f"""Propose {count} distinct movements you believe a humanoid can physically perform.
+Choose any starting pose for each test. Move one point while the others stay near
+their starting positions. Include intermediate steps, corrections, lateral motion
+and diagonals across different limbs, not just full rung climbs. A rung is about
+26 cm up and 10 cm forward. Check starting coordinates, supports (nonpositive
+rungs are free), reach and clearance. Short validation_s indicates a transitional
+start. Avoid repeats. A previous failure may reflect controller limitations.
+Accepted means queued for practice, not proof of feasibility."""
+        catalog = [dict(id=i, xyz=p["xyz"], rungs=p["rungs"], validation_s=p["validation_s"],
+                        choices=[POINT_NAMES[j] for j in choices(p)]) for i, p in enumerate(poses)]
+    else:
+        task = f"""Invent {count} distinct, useful climbing tests for a humanoid on a ladder.
 Choose ONE point per test to isolate what the controller struggles with. Other points
 hold still. Each pose has a "slots" count. Generate exactly that many tests for
 each pose in order, then move on. Think of everyday moves and challenging ones.
@@ -87,7 +99,12 @@ For upward reaches try straight up as well as angled. Feet start on rungs, so
 clear the rung before moving up. Avoid commanding a foot down through its rung.
 Seek new realistic weak spots. Avoid repeats and near copies of previous commands.
 Do not maximize distance to force failures. High error, jitter
-or drift is bad. Accepted includes partial reaches saved for practice.
+or drift is bad. Accepted includes partial reaches saved for practice."""
+        base, extra = divmod(count, len(poses))
+        catalog = [dict(id=i, slots=base + int(i < extra), xyz=p.get("xyz"),
+                        choices=[POINT_NAMES[j] for j in choices(p)])
+                   for i, p in enumerate(poses) if base or i < extra]
+    prompt = f"""{task}
 
 Use only the named choices for the selected pose id. xyz lists absolute cm in order
 {POINT_NAMES}. Head moves with torso. Give RELATIVE integer cm [forward,left,up].
@@ -95,15 +112,11 @@ Negative values mean back, right, down. Limit vector length to 50 cm for limbs,
 20 cm for head. Use "hold" with [0,0,0] to test stillness.
 Return JSON only, e.g. {{"tests":[{{"pose":0,"point":"right_hand","cm":[0,-4,24]}},
 {{"pose":2,"point":"left_foot","cm":[-6,0,12]}}]}}."""
-    base, extra = divmod(count, len(poses))
-    catalog = [dict(id=i, slots=base + int(i < extra), xyz=p.get("xyz"),
-                    choices=[POINT_NAMES[j] for j in choices(p)])
-               for i, p in enumerate(poses) if base or i < extra]
     feedback = []
     for row in previous:
         result = {k: row[k] for k in (
             "pose", "error_cm", "jitter_cm", "drift_cm", "joint_span_deg",
-            "rejected", "fell", "invalid", "accepted", "hard") if k in row}
+            "rejected", "trial_issue", "fell", "invalid", "accepted", "hard") if k in row}
         result["requested_cm"] = {POINT_NAMES[int(k)]: v for k, v in row["offsets"].items()}
         if "achieved_cm" in row:
             result["moved_cm"] = {POINT_NAMES[int(j)]: row["achieved_cm"][int(j)]
@@ -240,14 +253,18 @@ def weak_spot(metrics):
 
 
 @torch.inference_mode()
-def discover(path, previous, count, seed, agent, max_rounds=6):
+def discover(path, previous, count, seed, agent, max_rounds=6, *, requested=False):
     torch.set_num_threads(1)
     rng = np.random.default_rng(seed)
     policy = load_checkpoint(path)
     env = G6ClimbEnv(episode_length_s=3.)
     poses = [p for p in env.static_poses if p["validation_s"] >= 5]
+    if requested:
+        # Append transitional starts so legacy feedback keeps its original IDs.
+        poses.extend(p for p in env.static_poses if p["validation_s"] < 5)
     starts = [env.reset(pose=p)["points"] for p in poses]
     catalog = [dict(id=i, xyz=np.rint(x*100).astype(int).tolist(),
+                    rungs=p.get("actual_rungs_1based"), validation_s=p["validation_s"],
                     movable=[j for j in range(5) if j >= 2 or not p["latched"][j]])
                for i, (p, x) in enumerate(zip(poses, starts))]
     results, candidates = [], []
@@ -261,6 +278,12 @@ def discover(path, previous, count, seed, agent, max_rounds=6):
             drift.add(i)
         hard = weak_spot(metrics)
         accepted = entry is not None and (origin != "agent" or hard)
+        if requested:
+            accepted = not metrics.get("invalid", False)
+            entry = dict(source=poses[i]["source"], target=(starts[i]+delta).tolist(),
+                         active=np.flatnonzero(delta.any(axis=1)).tolist(), difficulty=0.)
+            if "rejected" in metrics:
+                metrics["trial_issue"] = metrics.pop("rejected")
         results.append(dict(pose=i, name=name, origin=origin,
                             offsets={str(j): np.rint(x*100).astype(int).tolist()
                                      for j, x in enumerate(delta) if np.linalg.norm(x) > .005},
@@ -279,7 +302,11 @@ def discover(path, previous, count, seed, agent, max_rounds=6):
             calls += 1
             feedback = (previous["results"] + results)[-50:]
             try:
-                proposals = propose(catalog, feedback, min(30, max(len(poses), count-hard_count)), api_usage)
+                if requested:
+                    proposals = propose(catalog, feedback, min(30, count-len(candidates)),
+                                        api_usage, requested=True)
+                else:
+                    proposals = propose(catalog, feedback, min(30, max(len(poses), count-hard_count)), api_usage)
             except Exception as exc:
                 print("DeepSeek unavailable, using local proposals", type(exc).__name__, flush=True)
                 stop = "api_error"
@@ -295,18 +322,21 @@ def discover(path, previous, count, seed, agent, max_rounds=6):
                     continue
                 attempts.append(delta)
                 hard_count += int(evaluate(i, delta, name, "agent"))
-                if hard_count == count:
+                progress = len(candidates) if requested else hard_count
+                if progress == count:
                     stop = "target_reached"
                     break
-            print(f"DeepSeek round {calls}: {hard_count}/{count} hard movements", flush=True)
-            if hard_count == count:
+            progress = len(candidates) if requested else hard_count
+            label = "requested" if requested else "hard"
+            print(f"DeepSeek round {calls}: {progress}/{count} {label} movements", flush=True)
+            if progress == count:
                 break
 
     # Always reserve local exploration, including extensions of previous reaches.
     by_source = {p["source"]: i for i, p in enumerate(poses)}
     seeds = [e for e in previous["rows"] if e["source"] in by_source]
     for k in range(max(count-len(results), count//3)):
-        if seeds and k % 2 == 0:
+        if not requested and seeds and k % 2 == 0:
             row = seeds[rng.integers(len(seeds))]
             i = by_source[row["source"]]
             delta = row["target"] - starts[i]
@@ -320,7 +350,7 @@ def discover(path, previous, count, seed, agent, max_rounds=6):
     for i in sorted(drift - holds):
         evaluate(i, np.zeros((5, 3)), "hold", "control")
     return dict(results=results, candidates=candidates, hard_count=hard_count,
-                hard_target=count if agent else 0, agent_calls=calls, api_usage=api_usage, stop=stop)
+                hard_target=count if agent and not requested else 0, agent_calls=calls, api_usage=api_usage, stop=stop)
 
 
 if __name__ == "__main__":
@@ -331,7 +361,9 @@ if __name__ == "__main__":
     parser.add_argument("seed", type=int)
     parser.add_argument("--max-rounds", type=int, default=6)
     parser.add_argument("--agent", action="store_true")
+    parser.add_argument("--requested", action="store_true")
     args = parser.parse_args()
     prior = json.loads((args.folder / "input.json").read_text())
-    output = discover(args.folder / "actor.pt", prior, args.count, args.seed, args.agent, args.max_rounds)
+    output = discover(args.folder / "actor.pt", prior, args.count, args.seed, args.agent, args.max_rounds,
+                      requested=args.requested)
     (args.folder / f"{args.step}.json").write_text(json.dumps(output, allow_nan=False))

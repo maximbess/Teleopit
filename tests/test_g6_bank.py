@@ -234,3 +234,88 @@ def test_startup_failure_is_safe(monkeypatch, capsys, error, expected):
     output = capsys.readouterr().out
     assert "DeepSeek FAILED" in output
     assert "dummy-secret" not in output + json.dumps(status)
+
+
+def test_priority_by_orientation_and_live_remap():
+    import torch
+
+    sampler = load_training_sampler(seed=10)
+    bank = PoseBank(sampler, 1., 10, adaptive=True)
+    a, b = [candidate(p["source"]) for p in sampler.static_poses[:2]]
+    bank.install(merge([], [a, b], adaptive=True))
+    bank.update_scores(torch.tensor([0, 0, 1, -1, 3]),
+                       torch.tensor([-1., 3., 8., 100., float("nan")]))
+    # First batch mean = 4. Each orientation gets one EMA update.
+    assert bank.rows[0]["scores"] == pytest.approx([3.8, 4.4])
+    assert bank.rows[1]["scores"] == [4., 4.]
+    c = candidate(sampler.static_poses[2]["source"])
+    rows = merge(bank.rows, [c, a], adaptive=True)
+    assert len(rows) == 3 and rows[2]["scores"] == pytest.approx([4.05, 4.05])
+    live = torch.tensor([0, 1, 2, 3, -1])
+    bank.install([rows[2], rows[0]], live)
+    assert live.tolist() == [2, 3, -1, -1, -1]
+    bank.rows[0]["scores"] = [0., 0.]
+    bank.rows[1]["scores"] = [0., 1.]
+    bank.refresh()
+    assert np.diff([0., *bank.cdf]) == pytest.approx([.0125]*3 + [.9625])
+    draws = [bank.draw() for _ in range(500)]
+    assert sum(s["bank_id"] == 3 and s["mirrored"] for s in draws) > 450
+
+
+def test_requested_discovery_keeps_failed_destination(monkeypatch):
+    poses = [dict(source=str(t), latched=[True, True], validation_s=t,
+                  actual_rungs_1based=[8, 8, 4, 4]) for t in (.3, 5)]
+    env = SimpleNamespace(static_poses=poses, reset=lambda pose: {"points": np.zeros((5, 3))})
+    monkeypatch.setattr(worker, "G6ClimbEnv", lambda **kwargs: env)
+    monkeypatch.setattr(worker, "load_checkpoint", lambda path: None)
+
+    def chat(body, timeout):
+        catalog = json.loads(body["messages"][1]["content"])["poses"]
+        assert [p["validation_s"] for p in catalog] == [5, .3]
+        assert all("slots" not in p for p in catalog)
+        tests = [dict(pose=1, point="left_foot", cm=[-3, 0, 20])]
+        return dict(choices=[dict(message=dict(content=json.dumps(dict(tests=tests))))])
+
+    monkeypatch.setattr(worker, "chat", chat)
+    monkeypatch.setattr(worker, "trial", lambda *args: (dict(rejected="no_progress"), None))
+    result = worker.discover(None, dict(rows=[], results=[]), 1, 42, True, requested=True)
+    assert result["agent_calls"] == 1
+    row, = result["candidates"]
+    assert row["source"] == "0.3" and row["active"] == [2]
+    assert row["target"][2] == [-.03, 0., .2]
+    assert result["results"][0]["trial_issue"] == "no_progress"
+
+
+def test_priority_ppo_and_resume(tmp_path):
+    import torch
+    from train_mimic.scripts.g6_exploration import Exploration
+    from train_mimic.tasks.tracking.rl.g6_ppo import Trainer
+
+    trainer = Trainer(2, "cpu", 42, horizon=4)
+    samples = trainer.env.samples
+    source = samples.sampler.static_poses[0]["source"]
+    row = dict(source=source, target=samples.static[source, False][2].tolist(),
+               active=[], difficulty=1., draws=0, scores=[1., 1.])
+    trainer.exploration_state = dict(rows=[row], results=[])
+    args = parse_args(["--g6_6", "--bank_fraction", "1"])
+    exploration = Exploration(args, None, trainer, 42)
+    trainer.env.unwrapped.reset()
+    samples.bank_ids.copy_(torch.tensor([0, 1]))
+    trainer.env.unwrapped.episode_length_buf[:] = trainer.env.unwrapped.max_episode_length - 1
+    ids = []
+    original = trainer.on_returns
+
+    def inspect(storage):
+        ids.extend(torch.stack(trainer.env.bank_history).tolist())
+        original(storage)
+
+    trainer.on_returns = inspect
+    trainer.train_step()
+    assert ids[0] == [0, 1] and ids[1] == samples.bank_ids.tolist()
+    storage = trainer.alg.storage
+    raw = (storage.returns-storage.values).abs().squeeze(-1)
+    expected = [.9 + .1*raw[torch.tensor(ids) == i].mean().item() for i in (0, 1)]
+    assert exploration.bank.rows[0]["scores"] == pytest.approx(expected)
+    resumed = Trainer(2, "cpu", 42, resume=trainer.save(tmp_path), horizon=4)
+    restored = Exploration(args, None, resumed, 42)
+    assert restored.bank.rows == exploration.bank.rows

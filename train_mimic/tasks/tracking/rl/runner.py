@@ -352,6 +352,8 @@ class LadderOnPolicyRunner(MjlabOnPolicyRunner):
                 collect_time = stop - start
                 start = stop
                 self.alg.compute_returns(obs)
+                if getattr(self, "on_returns", None) is not None:
+                    self.on_returns(self.alg.storage)
 
             loss_dict = self.alg.update()
             self._project_actor_std()

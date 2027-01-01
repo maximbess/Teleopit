@@ -33,9 +33,11 @@ def parse_args(argv=None):
     parser.add_argument("--g6_3", action="store_true", help="Discover reachable targets on CPU")
     parser.add_argument("--g6_4", action="store_true", help="Replay bank targets at episode reset")
     parser.add_argument("--g6_5", action="store_true", help="Enable discovery with DeepSeek proposals")
+    parser.add_argument("--g6_6", action="store_true",
+                        help="Enable replay prioritized by absolute GAE and retain requested discovery targets")
     parser.add_argument("--probe_interval", type=int, default=500)
     parser.add_argument("--probe_count", type=int, default=30,
-                        help="Hard movements sought per DeepSeek cycle, or local test count offline")
+                        help="Tests per cycle (hard tests only for DeepSeek without G6.6)")
     parser.add_argument("--probe_max_rounds", type=int, default=6,
                         help="Maximum DeepSeek calls per discovery cycle")
     parser.add_argument("--bank_fraction", type=float, default=.30)
@@ -117,7 +119,7 @@ def _run_worker(args):
                           save_interval=args.save_interval, max_iterations=args.max_iterations,
                           logger="tensorboard" if args.logger == "swanlab" else args.logger)
 
-        if args.g6_3 or args.g6_4 or args.g6_5:
+        if args.g6_3 or args.g6_4 or args.g6_5 or args.g6_6:
             from train_mimic.scripts.g6_exploration import Exploration
             exploration = Exploration(args, folder, trainer, seed)
         experiment.start(trainer)
